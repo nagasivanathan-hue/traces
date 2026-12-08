@@ -1,0 +1,78 @@
+"use client";
+
+import { useId, useState, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+export interface AccordionItem {
+  id: string;
+  question: string;
+  answer: ReactNode;
+}
+
+export interface AccordionProps {
+  items: AccordionItem[];
+  allowMultiple?: boolean;
+  defaultOpenIds?: string[];
+  className?: string;
+}
+
+export function Accordion({
+  items,
+  allowMultiple = false,
+  defaultOpenIds = [],
+  className,
+}: AccordionProps) {
+  const uid = useId();
+  const [openIds, setOpenIds] = useState<string[]>(defaultOpenIds);
+
+  const toggle = (id: string) => {
+    setOpenIds((prev) => {
+      const isOpen = prev.includes(id);
+      if (isOpen) return prev.filter((item) => item !== id);
+      return allowMultiple ? [...prev, id] : [id];
+    });
+  };
+
+  return (
+    <div className={cn("divide-y divide-[var(--ink)]/12 rounded-[var(--radius-lg)] border border-[var(--ink)]/12 bg-[var(--ivory)]", className)}>
+      {items.map((item) => {
+        const isOpen = openIds.includes(item.id);
+        const btnId = `${uid}-btn-${item.id}`;
+        const panelId = `${uid}-panel-${item.id}`;
+        return (
+          <div key={item.id} className="px-5 py-1 sm:px-6">
+            <h3>
+              <button
+                id={btnId}
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() => toggle(item.id)}
+                className="flex min-h-12 w-full items-center justify-between gap-4 py-4 text-left font-[family-name:var(--font-display)] text-base font-bold text-[var(--ink)] sm:text-lg"
+              >
+                <span>{item.question}</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn(
+                    "h-5 w-5 shrink-0 text-[var(--blue)] transition-transform duration-[var(--dur-2)]",
+                    isOpen && "rotate-180"
+                  )}
+                />
+              </button>
+            </h3>
+            <div
+              id={panelId}
+              role="region"
+              aria-labelledby={btnId}
+              hidden={!isOpen}
+              className="pb-5 text-sm leading-relaxed text-[var(--muted)] sm:text-base"
+            >
+              {item.answer}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,0 +1,44 @@
+import { getEnv } from "./env";
+
+/** Fest start timestamp in IST (2027-01-23 06:00:00 +05:30). */
+export const LIVE_MODE_START_ISO = "2027-01-23T06:00:00+05:30";
+
+export interface FeatureFlags {
+  registration: boolean;
+  payments: boolean;
+  liveMode: boolean;
+  results: boolean;
+  certificates: boolean;
+  myTrace: boolean;
+  i18nTamil: boolean;
+  nightTheme: boolean;
+  pwa: boolean;
+  maintenanceMode: boolean;
+  designSystem: boolean;
+}
+
+export function isLiveModeActive(
+  mode: "auto" | "true" | "false",
+  now: Date = new Date()
+): boolean {
+  if (mode === "true") return true;
+  if (mode === "false") return false;
+  return now.getTime() >= new Date(LIVE_MODE_START_ISO).getTime();
+}
+
+export function getFeatureFlags(now: Date = new Date()): FeatureFlags {
+  const env = getEnv();
+  return {
+    registration: env.ENABLE_REGISTRATION,
+    payments: env.ENABLE_PAYMENTS,
+    liveMode: isLiveModeActive(env.ENABLE_LIVE_MODE, now),
+    results: env.ENABLE_RESULTS,
+    certificates: env.ENABLE_CERTIFICATES,
+    myTrace: env.ENABLE_MY_TRACE,
+    i18nTamil: env.ENABLE_I18N_TA,
+    nightTheme: env.ENABLE_NIGHT_THEME,
+    pwa: env.ENABLE_PWA,
+    maintenanceMode: env.MAINTENANCE_MODE,
+    designSystem: env.NODE_ENV !== "production" || env.NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM,
+  };
+}

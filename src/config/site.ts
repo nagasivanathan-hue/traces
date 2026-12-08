@@ -1,0 +1,241 @@
+export interface CategoryConfig {
+  id: string;
+  slug: string;
+  name: string;
+  shortName: string;
+  colorToken: "magenta" | "orange" | "blue" | "teal" | "purple";
+  cssVar: string;
+  iconName: "music" | "drama" | "palette" | "book-open" | "star";
+  tagline: string;
+}
+
+export interface SdgConfig {
+  number: 4 | 5 | 8;
+  title: string;
+  cssVar: string;
+  statement: string;
+}
+
+export interface AccreditationConfig {
+  id: string;
+  title: string;
+  subtitle?: string;
+  logo: string;
+  verified: boolean;
+}
+
+/** Strip query/tracking params from any social URL before rendering. */
+export function cleanSocialUrl(rawUrl: string): string {
+  try {
+    const parsed = new URL(rawUrl);
+    parsed.search = "";
+    parsed.hash = "";
+    return parsed.toString().replace(/\/$/, "");
+  } catch {
+    return rawUrl.split("?")[0] ?? rawUrl;
+  }
+}
+
+export const siteConfig = {
+  name: "TRACES",
+  descriptor: "A National Level Cultural Fest",
+  subtitle: "Two-Day Intercollegiate Cultural Festival",
+  tagline: "Celebrate Culture, Create Memories",
+  // TODO(owner): logo reads "SHRISHTI" — confirm spelling
+  presentedBy: "Shristhi Cultural Association",
+  college: "Thiagarajar College of Engineering",
+  collegeShort: "TCE",
+  since: 1957,
+  motto: "where quality and ethics matter",
+  timezone: "Asia/Kolkata",
+  dates: {
+    day1: "2027-01-23",
+    day2: "2027-01-24",
+    startIso: "2027-01-23T09:00:00+05:30",
+    endIso: "2027-01-24T20:00:00+05:30",
+    display: "23 & 24 January 2027",
+    displayShort: "23 & 24 JAN 2027",
+  },
+  venue: "TCE, Madurai",
+  venueFull: "Thiagarajar College of Engineering, Madurai, Tamil Nadu",
+  prizePool: "₹1,00,000+",
+  registrationDeadline: {
+    iso: "2027-01-10T23:59:59+05:30",
+    display: "JAN 10, 2027",
+    overrideClosed: false as boolean | undefined,
+  },
+  urls: {
+    site: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+    // TODO(owner): replace placeholder URLs once poster QR destinations are confirmed
+    registration:
+      process.env.NEXT_PUBLIC_REGISTRATION_URL || "https://traces.tce.edu/register-placeholder",
+    rulebook:
+      process.env.NEXT_PUBLIC_RULEBOOK_URL || "https://traces.tce.edu/rulebook-placeholder",
+  },
+  logos: {
+    tce: "/brand/tce-logo.svg",
+    shristhi: "/brand/shristhi-logo.svg",
+  },
+  contact: {
+    instagram: {
+      handle: "@tracescultural",
+      url: cleanSocialUrl("https://www.instagram.com/tracescultural"),
+    },
+    email: "tracescultural@gmail.com",
+    enquiryPhone: {
+      display: "+91 90032 14100",
+      e164: "+919003214100",
+      tel: "tel:+919003214100",
+      label: "Enquiries",
+    },
+    whatsapp: {
+      // TODO(owner): set enabled=true only after confirming the number is on WhatsApp
+      enabled: false,
+      url: "https://wa.me/919003214100?text=Hi%20TRACES%20Team%2C%20I%20have%20an%20enquiry",
+    },
+  },
+  categories: [
+    {
+      id: "music-dance",
+      slug: "music-and-dance",
+      name: "Music & Dance",
+      shortName: "Music & Dance",
+      colorToken: "magenta",
+      cssVar: "var(--magenta)",
+      iconName: "music",
+      tagline: "Rhythm, vocals, classical & contemporary stage energy",
+    },
+    {
+      id: "theatre-stage",
+      slug: "theatre-and-stage",
+      name: "Theatre & Stage Performances",
+      shortName: "Theatre & Stage",
+      colorToken: "orange",
+      cssVar: "var(--orange)",
+      iconName: "drama",
+      tagline: "Drama, mime, street play & spotlight storytelling",
+    },
+    {
+      id: "fine-arts",
+      slug: "fine-arts",
+      name: "Fine Arts",
+      shortName: "Fine Arts",
+      colorToken: "blue",
+      cssVar: "var(--blue)",
+      iconName: "palette",
+      tagline: "Brushwork, sketching, craft & visual expression",
+    },
+    {
+      id: "literary",
+      slug: "literary-competitions",
+      name: "Literary Competitions",
+      shortName: "Literary",
+      colorToken: "teal",
+      cssVar: "var(--teal)",
+      iconName: "book-open",
+      tagline: "Debate, creative writing, poetry & wordcraft",
+    },
+    {
+      id: "other",
+      slug: "other-competitions",
+      name: "Other Competitions",
+      shortName: "Other Events",
+      colorToken: "purple",
+      cssVar: "var(--purple)",
+      iconName: "star",
+      tagline: "Quizzes, photography, film & signature surprises",
+    },
+  ] satisfies CategoryConfig[],
+  sdgs: [
+    {
+      number: 4,
+      title: "Quality Education",
+      cssVar: "var(--sdg-4)",
+      statement: "Celebrating student creativity, arts education, and peer learning across campuses.",
+    },
+    {
+      number: 5,
+      title: "Gender Equality",
+      cssVar: "var(--sdg-5)",
+      statement: "Ensuring inclusive stages, equal representation, and safe participation for all.",
+    },
+    {
+      number: 8,
+      title: "Decent Work and Economic Growth",
+      cssVar: "var(--sdg-8)",
+      statement: "Nurturing creative leadership, event management, and cultural entrepreneurship.",
+    },
+  ] satisfies SdgConfig[],
+  // TODO(owner): verify each accreditation and supply official logos in /public/brand/ before flipping verified=true
+  accreditations: [
+    {
+      id: "nirf-eng",
+      title: "NIRF 2025 Engineering",
+      subtitle: "101–150",
+      logo: "/brand/nirf.svg",
+      verified: false,
+    },
+    {
+      id: "the",
+      title: "THE World University Rankings 2026",
+      subtitle: "1501+",
+      logo: "/brand/the.svg",
+      verified: false,
+    },
+    {
+      id: "qs",
+      title: "QS World University Rankings Asia 2026",
+      subtitle: "1101–1200",
+      logo: "/brand/qs.svg",
+      verified: false,
+    },
+    {
+      id: "naac",
+      title: "NAAC A++",
+      subtitle: "3.56/4.00",
+      logo: "/brand/naac.svg",
+      verified: false,
+    },
+    {
+      id: "nirf-arch",
+      title: "NIRF 2025 Architecture",
+      subtitle: "33rd",
+      logo: "/brand/nirf.svg",
+      verified: false,
+    },
+    {
+      id: "qcfi",
+      title: "QCFI Education Sector Award",
+      logo: "/brand/qcfi.svg",
+      verified: false,
+    },
+    {
+      id: "nba",
+      title: "NBA accredited",
+      logo: "/brand/nba.svg",
+      verified: false,
+    },
+    {
+      id: "5s",
+      title: "5S Platinum",
+      logo: "/brand/5s.svg",
+      verified: false,
+    },
+    {
+      id: "iic",
+      title: "Institution's Innovation Council",
+      subtitle: "MoE's Innovation Cell",
+      logo: "/brand/iic.svg",
+      verified: false,
+    },
+  ] satisfies AccreditationConfig[],
+} as const;
+
+export function getVerifiedAccreditations(): AccreditationConfig[] {
+  return siteConfig.accreditations.filter((item) => item.verified);
+}
+
+export function isRegistrationClosed(now: Date = new Date()): boolean {
+  if (siteConfig.registrationDeadline.overrideClosed) return true;
+  return now.getTime() > new Date(siteConfig.registrationDeadline.iso).getTime();
+}

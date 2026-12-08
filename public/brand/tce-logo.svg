@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="TCE Logo Placeholder">
+  <rect x="4" y="4" width="112" height="112" rx="56" fill="#F3EFE6" stroke="#1D2DBA" stroke-width="3" stroke-dasharray="6 4"/>
+  <text x="60" y="54" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#141A3C">TCE</text>
+  <text x="60" y="74" text-anchor="middle" font-family="sans-serif" font-size="10" font-weight="600" fill="#5B607A">PLACEHOLDER</text>
+</svg>
