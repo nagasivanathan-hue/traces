@@ -1,0 +1,38 @@
+[
+  {
+    "path": "/",
+    "performance": 93,
+    "accessibility": 97,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcpMs": 1328,
+    "cls": 0
+  },
+  {
+    "path": "/events",
+    "performance": 78,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcpMs": 1379,
+    "cls": 0
+  },
+  {
+    "path": "/schedule",
+    "performance": 70,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcpMs": 3548,
+    "cls": 0
+  },
+  {
+    "path": "/lookup",
+    "performance": 72,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "lcpMs": 3555,
+    "cls": 0
+  }
+]

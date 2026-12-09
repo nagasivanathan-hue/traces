@@ -1,24 +1,32 @@
 # Owner Action Items (`OWNER_TODO.md`)
 
-Everything listed here requires confirmation or real assets from the festival organising team before final launch. No content has been fabricated.
+Everything below requires organiser input, credentials, artwork, or written confirmation before going live. No placeholder content will be invented or fabricated.
 
-## Brand & Assets
-- [ ] **Official Logos (`/public/brand/`)**: Replace the clearly marked placeholder SVGs in `public/brand/` with real PNG/SVG files (`tce-logo`, `shristhi-logo`, `nirf`, `the`, `qs`, `naac`, `qcfi`, `nba`, `5s`, `iic`). See `public/brand/README.md`.
-- [ ] **Association Name Spelling**: Poster emblem reads `"SHRISHTI"`, while text copy reads `"Shristhi Cultural Association"` — confirm final spelling in `src/config/site.ts`.
-- [ ] **Accreditations Verification**: Each entry in `siteConfig.accreditations` (`src/config/site.ts`) is `verified: false` and hidden in production until confirmed by TCE administration.
+## 1. Architecture, Accounts & Hosting Decisions
+- [ ] **Backend Platform Confirmation**: Confirm whether P1 should provision a fresh **Supabase** project (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, Supabase Auth MFA) OR retain the already-provisioned **Neon Postgres + Better Auth** stack with PostgreSQL RLS + TOTP MFA added.
+- [ ] **Hosting Plan Decision**: Note that **Vercel Free Hobby** prohibits commercial/paid-event usage (`₹531`/`₹79` Razorpay collection) and **Supabase Free** pauses after 7 days of inactivity — confirm upgrade path to Vercel Pro / Supabase Pro (or paid Neon plan) before production launch.
+- [ ] **Admin Email Allowlist**: Supply the exact list of authorised email addresses and roles (`super_admin`, `coordinator`, `registration_staff`, `judge`) for `/admin` MFA access.
+- [ ] **Turnstile & Upstash Credentials**: Supply Cloudflare Turnstile keys (`TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`) and optional Upstash Redis (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`) + optional free-tier email provider credentials (e.g. Resend/Brevo) for optional-email receipts.
+- [ ] **Production Feature Flag Audit**: Confirm setting `ENABLE_REGISTRATION=false` immediately in Vercel Production while P2–P3 payment & lookup security are built (currently set to `true` in production).
 
-## Destinations & Contact
-- [x] **Registration URL & Fee**: Configured `https://forms.gle/A482mAVn6yXdbnBt6` and `₹531` (inclusive of GST). Confirm `NEXT_PUBLIC_RULEBOOK_URL` if a single combined PDF replaces `/events`.
-- [ ] **WhatsApp Confirmation**: Confirm whether `+91 90032 14100` is active on WhatsApp before setting `siteConfig.contact.whatsapp.enabled = true`.
-- [ ] **Enquiry Hours & Gate Info**: Confirm helpline hours and campus entry gate details beyond `08:30 – 10:00 AM` registration at College Entrance.
+## 2. Payments, Pricing & Legal Policy (L1 / L2 / P2)
+- [ ] **Razorpay Gateway Account & Keys**: Supply **TEST** keys first (`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`), then **LIVE** keys only after TEST-mode approval.
+- [ ] **GST Status & Invoice Wording**: Confirm `GST_INCLUSIVE=true|false` (controls appending `"(inclusive of GST)"` to fee copy) and official GST billing details if applicable.
+- [ ] **Refund & Cancellation Policy Text**: Review and approve legal copy for `/legal/terms`, `/legal/privacy`, `/legal/refund` (required by payment gateways).
+- [ ] **`MAX_EVENTS_PER_PARTICIPANT`**: Confirm maximum competitions one participant may select in an order (L1 config parameter) and confirm whether team events count against each member's personal limit/fee.
+- [ ] **`PRICING_CUTOVER_AT` & Google Form Cutoff**: Supply the exact IST cutover timestamp (`YYYY-MM-DDTHH:mm:ss+05:30`) and export the final **existing Google Form responses CSV** for `entitlement = 'all_events'` legacy import (L2).
 
-## Deployment & Environments
-- [ ] **Vercel Production Env (`NEXT_PUBLIC_SITE_URL`)**: Set `NEXT_PUBLIC_SITE_URL=https://traces-2027.vercel.app` (or custom domain) in Vercel Environment Variables and confirm Deployment Protection (`ssoProtection`) visibility before public launch.
+## 3. Content, Events, Rulebooks & Team (L6–L8 / P4–P6)
+- [ ] **Master Events Data & Combined Rulebook PDF**: Supply `/data/rulebook.pdf` (if updating rules/capacities/timings beyond the existing 22 PDFs in `public/rulebooks/`) and confirm `NEXT_PUBLIC_RULEBOOK_URL` for the public rulebook destination (button stays hidden with empty state until set).
+- [ ] **Venues, Campus Photos & Map Coordinates**: Supply real TCE campus venue descriptions, photos, and verified `(map_x, map_y)` coordinates for `/explore`.
+- [ ] **Staff Coordinators Source (Google Form 5)**: Export and approve Google Form 5 CSV responses (or Sheets API service account credentials) + confirm explicit consent before listing staff coordinator names/contacts on `/team`.
+- [ ] **Student Coordinators Spelling & Designations (L8)**: Confirm exact names & titles (`Nagasivanan` / `Nagasivanathan S N`, `Jishnu` / `Jishnu Dev U K`, `"Student Coordinator"` vs `"Student Convener"` vs `"Students in Charge"`).
+- [ ] **Association Name Spelling (L8)**: Confirm `"Shristhi Cultural Association"` vs poster emblem `"SHRISHTI"`.
+- [ ] **Official Tagline (L6)**: Confirm keeping poster tagline `"Celebrate Culture, Create Memories"` vs `"Where Creativity Takes Flight"`.
+- [ ] **WhatsApp Confirmation (L7)**: Confirm whether `+91 90032 14100` is active on WhatsApp before setting `contact.whatsapp.enabled = true`.
+- [ ] **Verified Accreditation List (L8)**: Confirm all 9 claims (`NIRF 2025 Engineering 101–150`, `THE 2026 1501+`, `QS Asia 2026 1101–1200`, `NAAC A++ 3.56/4.00`, `NIRF 2025 Architecture 33rd`, `QCFI`, `NBA`, `5S Platinum`, `IIC`) before toggling `verified: true`.
 
-## Content & Data (Upcoming Phases)
-- [x] **Events, Rules & Rulebooks**: Populated 22 competitions and 22 official PDF rulebooks under `public/rulebooks/` from the official festival bundle. Supply remaining coordinator phone numbers and prize breakdown per event if applicable.
-- [x] **Schedule**: Populated 25 Day 1 / Day 2 slots with timings and venues (`KS Auditorium`, `KK Auditorium`, `Open Auditorium`, seminar halls, `A/B Halls`).
-- [ ] **Campus Map Coordinates & Sponsors / Gallery**: Supply sponsor tiers/logos, campus zone coordinates, and approved media photos.
-- [x] **Organising Team (Core Leads)**: Populated Faculty Coordinators and Students in Charge; supply portrait photos and remaining committee profiles if desired.
-- [ ] **Legal & Tamil Copy Review**: Review Code of Conduct / Privacy / Terms templates (Phase A) and Tamil translations once enabled in Phase D.
-- [ ] **Certificate Signature Image**: Supply official signatory PNG for Phase C certificates.
+## 4. Brand Artwork, Intro & Media (L9 / P6)
+- [ ] **Official Logos (`/public/brand/`)**: Replace placeholder SVGs (`tce-logo.svg`, `shristhi-logo.svg`, accreditation badges) with approved PNG/SVG files.
+- [ ] **Sponsors & Gallery Media**: Supply confirmed sponsor tiers/logos and approved festival photos/aftermovie links.
+- [ ] **P6 Throne Character Intro Artwork & Rights**: Supply layered AVIF/WebP character/throne artwork (`<= 250 KB` first frame) in `/public/intro/` and confirm usage rights/consent (`ENABLE_INTRO`).
