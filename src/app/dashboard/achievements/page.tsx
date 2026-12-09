@@ -25,12 +25,12 @@ export default async function DashboardAchievementsPage() {
         <Card className="p-6">
           <div className="flex items-center gap-2 text-[var(--teal)]">
             <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-            <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+            <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)]">
               Participation &amp; Check-In Records ({bundle.attendance.length})
             </h2>
           </div>
           {bundle.attendance.length === 0 ? (
-            <p className="mt-2 text-sm text-[var(--muted)]">
+            <p className="mt-2 text-sm text-[var(--text-muted)]">
               Venue attendance records appear automatically once your QR pass is scanned at a competition.
             </p>
           ) : (
@@ -38,9 +38,9 @@ export default async function DashboardAchievementsPage() {
               {bundle.attendance.map((a, idx) => (
                 <li
                   key={idx}
-                  className="flex items-center justify-between rounded-[var(--radius-sm)] bg-[var(--paper)] px-3 py-2"
+                  className="flex items-center justify-between rounded-[var(--radius-sm)] bg-[var(--bg-alt)] px-3 py-2"
                 >
-                  <span className="font-semibold text-[var(--ink)]">
+                  <span className="font-semibold text-[var(--text)]">
                     {a.eventSlug ?? a.checkType}
                   </span>
                   <Badge tone="teal">{a.status}</Badge>
@@ -65,15 +65,15 @@ export default async function DashboardAchievementsPage() {
                     <Award className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{ach.awardCategory}</span>
                   </Badge>
-                  <span className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--blue)]">
+                  <span className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--blue-text)]">
                     Position #{ach.position}
                   </span>
                 </div>
-                <h3 className="mt-3 font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+                <h3 className="mt-3 font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
                   {ach.eventSlug}
                 </h3>
                 {ach.points > 0 ? (
-                  <p className="mt-1 text-xs text-[var(--muted)]">
+                  <p className="mt-1 text-xs text-[var(--text-muted)]">
                     Points contributed: {ach.points}
                   </p>
                 ) : null}

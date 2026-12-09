@@ -47,19 +47,19 @@ export function Drawer({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-[var(--ink)]/55 backdrop-blur-xs"
+        className="fixed inset-0 bg-[var(--night-deep)]/75 backdrop-blur-xs"
       />
       <aside
         className={cn(
-          "relative z-10 flex h-full w-full max-w-sm flex-col bg-[var(--ivory)] p-6 shadow-[var(--shadow-4)]",
-          side === "right" ? "ml-auto border-l border-[var(--ink)]/15" : "mr-auto border-r border-[var(--ink)]/15",
+          "relative z-10 flex h-full w-full max-w-sm flex-col bg-[var(--surface)] text-[var(--text)] p-6 shadow-[var(--shadow-4)]",
+          side === "right" ? "ml-auto border-l border-[var(--border-strong)]/40" : "mr-auto border-r border-[var(--border-strong)]/40",
           className
         )}
       >
-        <div className="flex items-center justify-between gap-4 border-b border-[var(--ink)]/10 pb-4">
+        <div className="flex items-center justify-between gap-4 border-b border-[var(--border-soft)] pb-4">
           <h2
             id={titleId}
-            className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)]"
+            className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ivory)]"
           >
             {title}
           </h2>
@@ -68,7 +68,7 @@ export function Drawer({
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--ink)]/15 text-[var(--ink)] hover:bg-[var(--paper)]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-strong)]/50 text-[var(--ivory)] hover:bg-[var(--raised)]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

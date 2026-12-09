@@ -161,8 +161,8 @@ export function LookupClient({
             {turnstileSiteKey ? <div id="traces-turnstile-box" className="pt-1" /> : null}
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
-                <Lock className="h-3.5 w-3.5 text-[var(--blue)]" aria-hidden="true" />
+              <p className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                <Lock className="h-3.5 w-3.5 text-[var(--blue-text)]" aria-hidden="true" />
                 <span>
                   15-minute signed session cookie · 5 failed attempts locks lookup for 15 minutes.
                 </span>
@@ -170,7 +170,7 @@ export function LookupClient({
               <button
                 type="submit"
                 disabled={loading || !participantId.trim() || !dob.trim()}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-[var(--ivory)] hover:opacity-95 disabled:opacity-50"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
                 <span>{loading ? "Verifying..." : "View My Registration"}</span>
@@ -182,28 +182,28 @@ export function LookupClient({
 
       {errorMsg ? (
         <Card accentVar="var(--crimson)" className="p-5">
-          <p className="text-sm font-semibold text-[var(--crimson)]">{errorMsg}</p>
+          <p className="text-sm font-semibold text-[var(--red)]">{errorMsg}</p>
         </Card>
       ) : null}
 
       {participant ? (
         <div className="space-y-6">
           <Card accentVar="var(--teal)" className="p-6 sm:p-8">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--ink)]/10 pb-5">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-strong)]/10 pb-5">
               <div>
                 <Badge tone="teal">Verified Participant Session</Badge>
-                <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+                <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
                   {participant.fullName}
                 </h2>
-                <p className="mt-1 font-[family-name:var(--font-mono)] text-sm font-bold text-[var(--blue)]">
+                <p className="mt-1 font-[family-name:var(--font-mono)] text-sm font-bold text-[var(--blue-text)]">
                   {participant.publicId}
                 </p>
-                <p className="mt-1 text-sm text-[var(--muted)]">
+                <p className="mt-1 text-sm text-[var(--text-muted)]">
                   {participant.collegeName}
                   {participant.department ? ` · ${participant.department}` : ""}
                   {participant.yearOfStudy ? ` · ${participant.yearOfStudy}` : ""}
                 </p>
-                <p className="mt-1 text-xs text-[var(--muted)]">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   Mobile: {participant.maskedMobile} · Package: <strong>{participant.packageLabel}</strong> ·
                   Payment: <strong className="uppercase">{participant.paymentStatus}</strong>
                 </p>
@@ -211,7 +211,7 @@ export function LookupClient({
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 px-4 py-1.5 text-xs font-bold text-[var(--ink)]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 px-4 py-1.5 text-xs font-bold text-[var(--text)]"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Exit Session</span>
@@ -219,21 +219,21 @@ export function LookupClient({
             </div>
 
             <dl className="mt-5 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-[var(--radius-md)] bg-[var(--paper)] p-4">
-                <dt className="text-xs font-bold text-[var(--muted)] uppercase">Total Events</dt>
-                <dd className="mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+              <div className="rounded-[var(--radius-md)] bg-[var(--bg-alt)] p-4">
+                <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">Total Events</dt>
+                <dd className="mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
                   {participant.counters.totalEvents}
                 </dd>
               </div>
-              <div className="rounded-[var(--radius-md)] bg-[var(--paper)] p-4">
-                <dt className="text-xs font-bold text-[var(--muted)] uppercase">Completed</dt>
-                <dd className="mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--teal-deep)]">
+              <div className="rounded-[var(--radius-md)] bg-[var(--bg-alt)] p-4">
+                <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">Completed</dt>
+                <dd className="mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--aqua)]">
                   {participant.counters.completedEvents}
                 </dd>
               </div>
-              <div className="rounded-[var(--radius-md)] bg-[var(--paper)] p-4">
-                <dt className="text-xs font-bold text-[var(--muted)] uppercase">Remaining</dt>
-                <dd className="mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--blue)]">
+              <div className="rounded-[var(--radius-md)] bg-[var(--bg-alt)] p-4">
+                <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">Remaining</dt>
+                <dd className="mt-1 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--blue-text)]">
                   {participant.counters.remainingEvents}
                 </dd>
               </div>
@@ -241,11 +241,11 @@ export function LookupClient({
           </Card>
 
           <Card className="space-y-4 p-6">
-            <h3 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+            <h3 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
               Registered Events &amp; Live Status
             </h3>
             {participant.events.length === 0 ? (
-              <p className="text-sm text-[var(--muted)]">
+              <p className="text-sm text-[var(--text-muted)]">
                 No competition rows assigned yet. Contact the registration desk with your ID if
                 expecting events.
               </p>
@@ -254,11 +254,11 @@ export function LookupClient({
                 {participant.events.map((ev) => (
                   <div
                     key={ev.slug}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--paper)] p-4"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)] p-4"
                   >
                     <div>
-                      <p className="font-bold text-[var(--ink)]">{ev.title}</p>
-                      <p className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--muted)]">
+                      <p className="font-bold text-[var(--text)]">{ev.title}</p>
+                      <p className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
                         <span className="inline-flex items-center gap-1">
                           <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                           {ev.dateDisplay} · {ev.timeDisplay}

@@ -104,22 +104,22 @@ export function TeamCarouselClient({
   return (
     <div className="space-y-8">
       {/* Group Selector Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--paper)] p-4 text-[var(--ink)] shadow-[var(--shadow-1)] sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--bg-alt)] p-4 text-[var(--text)] shadow-[var(--shadow-1)] sm:px-6">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={prev}
             aria-label="Previous team group"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue)] transition-colors hover:bg-[var(--blue-tint)]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue-text)] transition-colors hover:bg-[var(--blue-tint)]"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
 
           <div className="min-w-[12rem] text-center sm:min-w-[16rem]">
-            <p className="font-[family-name:var(--font-mono)] text-[11px] font-bold tracking-widest text-[var(--blue)] uppercase">
+            <p className="font-[family-name:var(--font-mono)] text-[11px] font-bold tracking-widest text-[var(--blue-text)] uppercase">
               Group {groupIndex + 1} of {groups.length}
             </p>
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
               {activeGroup.title}
             </h2>
           </div>
@@ -128,7 +128,7 @@ export function TeamCarouselClient({
             type="button"
             onClick={next}
             aria-label="Next team group"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue)] transition-colors hover:bg-[var(--blue-tint)]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue-text)] transition-colors hover:bg-[var(--blue-tint)]"
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -137,7 +137,7 @@ export function TeamCarouselClient({
         <button
           type="button"
           onClick={() => setShowAll((v) => !v)}
-          className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] px-4 py-1.5 text-xs font-bold text-[var(--blue)] transition-colors hover:bg-[var(--blue-tint)]"
+          className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] px-4 py-1.5 text-xs font-bold text-[var(--blue-text)] transition-colors hover:bg-[var(--blue-tint)]"
         >
           {showAll ? "Show Carousel Group" : "View Full Directory"}
         </button>
@@ -146,12 +146,12 @@ export function TeamCarouselClient({
       {(showAll ? groups : [activeGroup]).map((grp) => (
         <section key={grp.id} className="space-y-4">
           <div>
-            <h3 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+            <h3 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
               {grp.title}
             </h3>
-            <p className="text-sm text-[var(--muted)]">{grp.subtitle}</p>
+            <p className="text-sm text-[var(--text-muted)]">{grp.subtitle}</p>
             {grp.emptyNotice ? (
-              <p className="mt-2 inline-block rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--paper)] px-3 py-1.5 text-xs font-medium text-[var(--muted)]">
+              <p className="mt-2 inline-block rounded-[var(--radius-md)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)]">
                 {grp.emptyNotice}
               </p>
             ) : null}
@@ -163,28 +163,28 @@ export function TeamCarouselClient({
                 accentVar="var(--magenta)"
                 className="flex flex-col items-center p-6 text-center"
               >
-                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-t-full rounded-b-[var(--radius-md)] border border-[var(--blue)]/25 bg-[var(--blue-tint)] text-[var(--blue)]">
+                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-t-full rounded-b-[var(--radius-md)] border border-[var(--blue)]/25 bg-[var(--blue-tint)] text-[var(--blue-text)]">
                   {m.photoUrl ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img src={m.photoUrl} alt={m.name} className="h-full w-full object-cover" />
                   ) : (
-                    <Users className="h-7 w-7 text-[var(--blue)]" aria-hidden="true" />
+                    <Users className="h-7 w-7 text-[var(--blue-text)]" aria-hidden="true" />
                   )}
                 </div>
                 <Badge tone="paper" className="mt-4">
                   {grp.title}
                 </Badge>
-                <h4 className="mt-3 font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+                <h4 className="mt-3 font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
                   {m.name}
                 </h4>
-                <p className="mt-1 text-sm text-[var(--muted)]">{m.role}</p>
+                <p className="mt-1 text-sm text-[var(--text-muted)]">{m.role}</p>
                 {m.department ? (
-                  <p className="mt-0.5 text-xs font-medium text-[var(--muted)]">{m.department}</p>
+                  <p className="mt-0.5 text-xs font-medium text-[var(--text-muted)]">{m.department}</p>
                 ) : null}
                 {m.phone ? (
                   <a
                     href={`tel:${m.phone.replace(/\s+/g, "")}`}
-                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--blue)] hover:underline"
+                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--blue-text)] hover:underline"
                   >
                     <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{m.phone}</span>

@@ -23,7 +23,7 @@ export function LiveFestModeStrip({
   return (
     <section
       aria-label="Live festival command strip"
-      className="relative z-20 border-b-2 border-[var(--magenta-deep)]/35 bg-[var(--ink)] text-[var(--ivory)]"
+      className="relative z-20 border-b-2 border-[var(--magenta-deep)]/35 bg-[var(--blue)] text-white"
     >
       {/* Announcements Ticker */}
       <div className="border-b border-[var(--ivory)]/15 bg-[var(--night)] px-3 py-1.5 text-xs font-semibold">
@@ -59,7 +59,7 @@ export function LiveFestModeStrip({
 
           <a
             href={siteConfig.contact.enquiryPhone.tel}
-            className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--gold)] bg-[var(--gold)] px-4 py-1.5 text-xs font-extrabold text-[var(--ink)] transition-transform hover:scale-[1.02]"
+            className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--gold)] bg-[var(--gold)] px-4 py-1.5 text-xs font-extrabold text-[var(--night)] transition-transform hover:scale-[1.02]"
           >
             <Phone className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Helpline: {siteConfig.contact.enquiryPhone.display}</span>

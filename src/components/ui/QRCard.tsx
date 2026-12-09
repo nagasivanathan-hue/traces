@@ -57,14 +57,14 @@ export function QRCard({
     return (
       <div
         className={cn(
-          "inline-flex min-w-0 max-w-full flex-col items-center justify-center gap-3 rounded-[var(--radius-lg)] border border-dashed border-[var(--ink)]/20 bg-[var(--paper)] p-5 text-center shadow-[var(--shadow-1)]",
+          "inline-flex min-w-0 max-w-full flex-col items-center justify-center gap-3 rounded-[var(--radius-lg)] border border-dashed border-[var(--border-strong)]/50 bg-[var(--surface-card)] p-5 text-center shadow-[var(--shadow-1)]",
           className
         )}
       >
-        <p className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--magenta-deep)] uppercase">
+        <p className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--magenta-text)] uppercase">
           {caption}
         </p>
-        <p className="max-w-[14rem] text-xs leading-relaxed text-[var(--muted)]">
+        <p className="max-w-[14rem] text-xs leading-relaxed text-[var(--soft)]">
           {emptyLabel}
         </p>
       </div>
@@ -74,14 +74,14 @@ export function QRCard({
   return (
     <div
       className={cn(
-        "inline-flex min-w-0 max-w-full flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--ink)]/12 bg-[var(--ivory)] p-4 text-center shadow-[var(--shadow-1)] sm:p-5",
+        "inline-flex min-w-0 max-w-full flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--border-soft)] bg-[var(--surface-card)] p-4 text-center shadow-[var(--shadow-1)] sm:p-5",
         className
       )}
     >
-      <p className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--magenta-deep)] uppercase">
+      <p className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--magenta-text)] uppercase">
         {caption}
       </p>
-      <div className="flex items-center justify-center rounded-[var(--radius-md)] border border-[var(--ink)]/10 bg-white p-3">
+      <div className="flex items-center justify-center rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-white p-3">
         {dataUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -97,7 +97,7 @@ export function QRCard({
             target="_blank"
             rel="noopener noreferrer"
             style={{ width: size, height: size }}
-            className="flex items-center justify-center bg-[var(--paper)] p-3 text-center text-xs font-bold text-[var(--blue)] underline"
+            className="flex items-center justify-center bg-white p-3 text-center text-xs font-bold text-[#1D2DBA] underline"
           >
             Open QR destination directly
           </a>
@@ -108,7 +108,7 @@ export function QRCard({
           href={value}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 px-4 py-2 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--ink)] hover:text-[var(--ivory)]"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ivory)]/50 px-4 py-2 text-sm font-semibold text-[var(--ivory)] transition-colors hover:border-[var(--gold)] hover:bg-[var(--raised)] hover:text-[var(--gold)]"
         >
           <span>{ctaLabel}</span>
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

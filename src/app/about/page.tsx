@@ -24,18 +24,18 @@ export default function AboutPage() {
           { name: "About", path: "/about" },
         ])}
       />
-      <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
+      <main className="min-h-[70vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl space-y-16 px-4 sm:px-8">
           <section className="max-w-3xl">
             <Badge tone="ink">{siteConfig.presentedBy}</Badge>
-            <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+            <h1 className="text-display-lg mt-4 text-[var(--text)]">
               About {siteConfig.name} 2027
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+            <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
               {siteConfig.name} is {siteConfig.descriptor.toLowerCase()} — a{" "}
               {siteConfig.subtitle.toLowerCase()} presented by {siteConfig.presentedBy} at{" "}
               {siteConfig.college}, Madurai (Since {siteConfig.since}, guided by the motto{" "}
-              <span className="italic text-[var(--ink)]">&ldquo;{siteConfig.motto}&rdquo;</span>).
+              <span className="italic text-[var(--text)]">&ldquo;{siteConfig.motto}&rdquo;</span>).
             </p>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Stat value="2 Days" label={siteConfig.dates.display} />
@@ -46,10 +46,10 @@ export default function AboutPage() {
           </section>
 
           <section aria-labelledby="about-sdgs">
-            <h2 id="about-sdgs" className="text-display-md text-[var(--ink)]">
+            <h2 id="about-sdgs" className="text-display-md text-[var(--text)]">
               Values &amp; UN SDG Alignment
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[var(--muted)] sm:text-base">
+            <p className="mt-2 max-w-2xl text-sm text-[var(--text-muted)] sm:text-base">
               Our programming supports student wellbeing, inclusive representation, and creative
               craft aligned with three Sustainable Development Goals.
             </p>
@@ -63,11 +63,11 @@ export default function AboutPage() {
                     >
                       {sdg.number}
                     </span>
-                    <h3 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+                    <h3 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)]">
                       {sdg.title}
                     </h3>
                   </div>
-                  <p className="mt-3 text-sm text-[var(--muted)]">{sdg.statement}</p>
+                  <p className="mt-3 text-sm text-[var(--text-muted)]">{sdg.statement}</p>
                 </Card>
               ))}
             </div>
@@ -75,7 +75,7 @@ export default function AboutPage() {
 
           {verifiedAccreditations.length > 0 ? (
             <section aria-labelledby="about-accreditations">
-              <h2 id="about-accreditations" className="text-display-md text-[var(--ink)]">
+              <h2 id="about-accreditations" className="text-display-md text-[var(--text)]">
                 Institutional Accreditations
               </h2>
               <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -84,9 +84,9 @@ export default function AboutPage() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={acc.logo} alt={acc.title} className="h-10 w-auto" />
                     <div>
-                      <p className="font-bold text-[var(--ink)]">{acc.title}</p>
+                      <p className="font-bold text-[var(--text)]">{acc.title}</p>
                       {acc.subtitle ? (
-                        <p className="text-xs text-[var(--muted)]">{acc.subtitle}</p>
+                        <p className="text-xs text-[var(--text-muted)]">{acc.subtitle}</p>
                       ) : null}
                     </div>
                   </Card>
@@ -98,16 +98,16 @@ export default function AboutPage() {
           <section aria-labelledby="about-team">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <h2 id="about-team" className="text-display-md text-[var(--ink)]">
+                <h2 id="about-team" className="text-display-md text-[var(--text)]">
                   Organising Team
                 </h2>
-                <p className="mt-2 text-sm text-[var(--muted)] sm:text-base">
+                <p className="mt-2 text-sm text-[var(--text-muted)] sm:text-base">
                   Student office bearers and faculty coordinators of {siteConfig.presentedBy}.
                 </p>
               </div>
               <Link
                 href="/events"
-                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--blue)] hover:underline"
+                className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--blue-text)] hover:underline"
               >
                 <span>Browse competitions</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -130,14 +130,14 @@ export default function AboutPage() {
                           {member.group}
                         </Badge>
                       ) : null}
-                      <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ink)]">
+                      <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--text)]">
                         {member.name}
                       </h3>
-                      <p className="text-sm font-semibold text-[var(--magenta-deep)]">
+                      <p className="text-sm font-semibold text-[var(--magenta-text)]">
                         {member.role}
                       </p>
                       {member.department ? (
-                        <p className="mt-1 text-xs text-[var(--muted)]">{member.department}</p>
+                        <p className="mt-1 text-xs text-[var(--text-muted)]">{member.department}</p>
                       ) : null}
                     </Card>
                   ))}

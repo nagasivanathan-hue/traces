@@ -34,7 +34,7 @@ export function DashboardShell({
   };
 
   return (
-    <main className="min-h-[75vh] bg-[var(--ivory)] py-10 sm:py-14">
+    <main className="min-h-[75vh] bg-[var(--bg)] py-10 sm:py-14">
       <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
@@ -44,13 +44,13 @@ export function DashboardShell({
                 <Badge tone="magenta">{bundle.participant.participantCode}</Badge>
               ) : null}
             </div>
-            <h1 className="text-display-lg mt-3 text-[var(--ink)]">
+            <h1 className="text-display-lg mt-3 text-[var(--text)]">
               {bundle.participant
                 ? `Welcome, ${bundle.participant.fullName}`
                 : "My TRACES Dashboard"}
             </h1>
             {bundle.participant ? (
-              <p className="mt-1 text-sm text-[var(--muted)]">
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
                 {bundle.participant.collegeName}
                 {bundle.participant.department ? ` · ${bundle.participant.department}` : ""}
               </p>
@@ -61,7 +61,7 @@ export function DashboardShell({
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 px-4 py-1.5 text-xs font-bold text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--ivory)]"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 px-4 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Sign Out</span>
@@ -72,7 +72,7 @@ export function DashboardShell({
         {/* Sub-route tabs */}
         <nav
           aria-label="Participant dashboard navigation"
-          className="flex flex-wrap gap-2 border-b border-[var(--ink)]/12 pb-3"
+          className="flex flex-wrap gap-2 border-b border-[var(--border-strong)]/12 pb-3"
         >
           {DASHBOARD_TABS.map((tab) => {
             const active = pathname === tab.href;
@@ -84,8 +84,8 @@ export function DashboardShell({
                 className={cn(
                   "inline-flex min-h-10 items-center rounded-[var(--radius-pill)] px-4 py-1.5 text-sm font-bold transition-colors",
                   active
-                    ? "bg-[var(--ink)] text-[var(--ivory)]"
-                    : "bg-[var(--paper)] text-[var(--ink)] hover:bg-[var(--ink)]/10"
+                    ? "bg-[var(--blue)] text-white"
+                    : "bg-[var(--bg-alt)] text-[var(--text)] hover:bg-[var(--raised)]/10"
                 )}
               >
                 {tab.label}
@@ -96,10 +96,10 @@ export function DashboardShell({
 
         {!bundle.authReady ? (
           <Card accentVar="var(--blue)" className="p-6">
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
               Database &amp; Sign-in Pending Provisioning
             </h2>
-            <p className="mt-2 text-sm text-[var(--muted)]">
+            <p className="mt-2 text-sm text-[var(--text-muted)]">
               Private participant records load securely once the server database and authentication
               services are connected. You can browse all competitions, plan your schedule with the
               local conflict detector, and use the official registration portal in the meantime.
@@ -109,17 +109,17 @@ export function DashboardShell({
           <Card accentVar="var(--purple)" className="p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+                <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
                   Sign in required to access your private records
                 </h2>
-                <p className="mt-1 text-sm text-[var(--muted)]">
+                <p className="mt-1 text-sm text-[var(--text-muted)]">
                   Sign in with your registered email to view your TRACES27-XXXXX ID, personal
                   schedule, digital QR pass, and achievements.
                 </p>
               </div>
               <Link
                 href="/login"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--ivory)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white"
               >
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 <span>Sign In</span>

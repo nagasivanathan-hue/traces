@@ -95,10 +95,10 @@ export function ContactFormClient({
 
       <div>
         <Badge tone="teal">Send a Message</Badge>
-        <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+        <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
           Festival Enquiry Form
         </h2>
-        <p className="mt-1 text-sm text-[var(--muted)]">
+        <p className="mt-1 text-sm text-[var(--text-muted)]">
           Questions on college contingents, event rules, or registration support? Submit below or
           open a direct email draft to {siteConfig.contact.email}.
         </p>
@@ -123,8 +123,8 @@ export function ContactFormClient({
           placeholder="e.g., Contingent registration query"
         />
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-[var(--ink)]">
-            Message <span className="text-[var(--crimson)]">*</span>
+          <span className="mb-1.5 block text-sm font-semibold text-[var(--text)]">
+            Message <span className="text-[var(--red)]">*</span>
           </span>
           <textarea
             rows={4}
@@ -132,7 +132,7 @@ export function ContactFormClient({
             minLength={10}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-white p-3 text-sm text-[var(--ink)]"
+            className="w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--surface-card)] p-3 text-sm text-[var(--text)]"
           />
         </label>
 
@@ -142,7 +142,7 @@ export function ContactFormClient({
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-[var(--ivory)] disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-white disabled:opacity-50"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
             <span>{submitting ? "Sending..." : "Submit Enquiry"}</span>
@@ -151,7 +151,7 @@ export function ContactFormClient({
           {fallbackMailto ? (
             <a
               href={fallbackMailto}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--magenta-deep)] px-5 py-2 text-sm font-bold text-[var(--magenta-deep)]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--magenta-deep)] px-5 py-2 text-sm font-bold text-[var(--magenta-text)]"
             >
               <Mail className="h-4 w-4" aria-hidden="true" />
               <span>Open Prepared Email App</span>

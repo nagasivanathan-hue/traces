@@ -39,11 +39,11 @@ export function HandprintLoader({
       )}
     >
       {visible ? (
-        <div className="flex flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-6 py-5 shadow-[var(--shadow-2)]">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--magenta-tint)] text-[var(--magenta-deep)] motion-safe:animate-pulse">
+        <div className="flex flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--border-strong)]/40 bg-[var(--surface-card)] px-6 py-5 shadow-[var(--glow-magenta)]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--magenta)]/15 text-[var(--magenta-text)] motion-safe:animate-pulse">
             <HandPrint className="h-8 w-8" />
           </div>
-          <p className="text-xs font-bold tracking-wider text-[var(--ink)] uppercase">
+          <p className="text-xs font-bold tracking-wider text-[var(--ivory)] uppercase">
             {label}
           </p>
         </div>

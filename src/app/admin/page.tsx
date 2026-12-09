@@ -200,11 +200,11 @@ export default async function AdminPage() {
   }
 
   return (
-    <main className="min-h-[75vh] bg-[var(--ivory)] py-12 sm:py-16">
+    <main className="min-h-[75vh] bg-[var(--bg)] py-12 sm:py-16">
       <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-8">
         <div>
           <Badge tone="ink">Staff Console · RBAC</Badge>
-          <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+          <h1 className="text-display-lg mt-4 text-[var(--text)]">
             {siteConfig.name} Organiser Admin
           </h1>
         </div>
@@ -212,12 +212,12 @@ export default async function AdminPage() {
         {!authReady ? (
           <Card accentVar="var(--crimson)" className="p-6">
             <div className="flex items-start gap-3">
-              <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-[var(--crimson)]" aria-hidden="true" />
+              <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-[var(--red)]" aria-hidden="true" />
               <div>
-                <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+                <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
                   Database &amp; Auth Pending Provisioning
                 </h2>
-                <p className="mt-2 text-sm text-[var(--muted)]">
+                <p className="mt-2 text-sm text-[var(--text-muted)]">
                   Configure Neon Postgres (`DATABASE_URL`) and `BETTER_AUTH_SECRET` in Vercel
                   environment variables to activate coordinator sign-in, participant search, event
                   lifecycle management, QR check-in scanning, and live results publishing.
@@ -229,14 +229,14 @@ export default async function AdminPage() {
           <Card accentVar="var(--crimson)" className="p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-start gap-3">
-                <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-[var(--crimson)]" aria-hidden="true" />
+                <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-[var(--red)]" aria-hidden="true" />
                 <div>
-                  <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+                  <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
                     {adminEval.code === "NOT_ALLOWLISTED"
                       ? "Account Not on Admin Allowlist"
                       : "Staff Authorisation Required"}
                   </h2>
-                  <p className="mt-1 text-sm text-[var(--muted)]">
+                  <p className="mt-1 text-sm text-[var(--text-muted)]">
                     {adminEval.code === "NOT_ALLOWLISTED"
                       ? adminEval.error
                       : `Access to participant management, QR gate scanners, and result publishing is restricted to allowlisted ${siteConfig.presentedBy} committee accounts with MFA enabled.`}
@@ -245,7 +245,7 @@ export default async function AdminPage() {
               </div>
               <Link
                 href="/login"
-                className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--ivory)]"
+                className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white"
               >
                 Staff Sign In
               </Link>

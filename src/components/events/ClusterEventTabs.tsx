@@ -10,12 +10,12 @@ export function ClusterEventTabs({
   activeSlug?: string;
 }) {
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--paper)] p-4 text-[var(--ink)] shadow-[var(--shadow-1)]">
+    <div className="rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--bg-alt)] p-4 text-[var(--text)] shadow-[var(--shadow-1)]">
       <div className="mb-2.5 flex items-center justify-between gap-2">
-        <span className="rounded-[var(--radius-pill)] bg-[var(--gold)] px-3 py-0.5 font-[family-name:var(--font-mono)] text-xs font-extrabold text-[var(--ink)] uppercase">
+        <span className="rounded-[var(--radius-pill)] bg-[var(--gold)] px-3 py-0.5 font-[family-name:var(--font-mono)] text-xs font-extrabold text-[var(--night)] uppercase">
           Events in this Cluster ({events.length})
         </span>
-        <span className="text-xs font-semibold text-[var(--muted)]">
+        <span className="text-xs font-semibold text-[var(--text-muted)]">
           {siteConfig.dates.displayShort}
         </span>
       </div>
@@ -29,8 +29,8 @@ export function ClusterEventTabs({
               aria-current={active ? "page" : undefined}
               className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-1.5 text-xs font-bold transition-colors ${
                 active
-                  ? "bg-[var(--ink)] text-[var(--ivory)] ring-2 ring-[var(--accent,var(--blue))] ring-offset-1 shadow-[var(--shadow-1)]"
-                  : "border border-[var(--border)] bg-[var(--surface-card)] text-[var(--ink)] hover:border-[var(--accent,var(--blue))] hover:bg-[var(--blue-tint)]"
+                  ? "bg-[var(--blue)] text-white ring-2 ring-[var(--accent,var(--blue))] ring-offset-1 shadow-[var(--shadow-1)]"
+                  : "border border-[var(--border)] bg-[var(--surface-card)] text-[var(--text)] hover:border-[var(--accent,var(--blue))] hover:bg-[var(--blue-tint)]"
               }`}
             >
               {active ? (

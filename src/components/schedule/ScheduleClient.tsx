@@ -251,24 +251,24 @@ export function ScheduleClient({
           role={conflictReport.overallSeverity === "overlap_error" ? "alert" : "status"}
           className={
             conflictReport.overallSeverity === "overlap_error"
-              ? "rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--ink)]"
+              ? "rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--text)]"
               : conflictReport.overallSeverity === "buffer_warning"
-                ? "rounded-[var(--radius-md)] border border-[var(--gold)] bg-[var(--gold-tint)] p-4 text-sm text-[var(--ink)]"
-                : "rounded-[var(--radius-md)] border border-[var(--teal-deep)]/40 bg-[var(--teal-tint)] p-3 text-xs font-semibold text-[var(--ink)]"
+                ? "rounded-[var(--radius-md)] border border-[var(--gold)] bg-[var(--gold-tint)] p-4 text-sm text-[var(--text)]"
+                : "rounded-[var(--radius-md)] border border-[var(--teal-deep)]/40 bg-[var(--teal-tint)] p-3 text-xs font-semibold text-[var(--text)]"
           }
         >
           {conflictReport.overallSeverity === "none" ? (
             <p className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-[var(--teal-deep)]" aria-hidden="true" />
+              <CheckCircle2 className="h-4 w-4 text-[var(--aqua)]" aria-hidden="true" />
               <span>No schedule conflicts detected in your personal timetable.</span>
             </p>
           ) : (
             <div>
-              <p className="flex items-center gap-2 font-bold text-[var(--ink)]">
+              <p className="flex items-center gap-2 font-bold text-[var(--text)]">
                 <AlertTriangle
                   className={
                     conflictReport.overallSeverity === "overlap_error"
-                      ? "h-4 w-4 shrink-0 text-[var(--crimson)]"
+                      ? "h-4 w-4 shrink-0 text-[var(--red)]"
                       : "h-4 w-4 shrink-0 text-[var(--orange)]"
                   }
                   aria-hidden="true"
@@ -289,7 +289,7 @@ export function ScheduleClient({
         </div>
       ) : null}
 
-      <div className="no-print space-y-4 rounded-[var(--radius-lg)] border border-[var(--ink)]/12 bg-[var(--paper)]/70 p-4 sm:p-5">
+      <div className="no-print space-y-4 rounded-[var(--radius-lg)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)]/70 p-4 sm:p-5">
         <div className="grid gap-4 md:grid-cols-12 md:items-end">
           <div className="md:col-span-4">
             <Input
@@ -301,14 +301,14 @@ export function ScheduleClient({
           </div>
           <div className="md:col-span-4">
             <label className="block">
-              <span className="mb-1.5 block text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
+              <span className="mb-1.5 block text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
                 Filter by venue
               </span>
               <select
                 aria-label="Filter schedule by venue"
                 value={venueFilter}
                 onChange={(e) => setVenueFilter(e.target.value)}
-                className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-medium text-[var(--ink)]"
+                className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-2 text-sm font-medium text-[var(--text)]"
               >
                 <option value="all">All Campus Venues</option>
                 {venues.map((venue) => (
@@ -324,7 +324,7 @@ export function ScheduleClient({
               type="button"
               disabled={exportingPdf}
               onClick={handleDownloadPdf}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-sm font-semibold text-[var(--ivory)] hover:opacity-95 disabled:opacity-50"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
             >
               <FileDown className="h-4 w-4" aria-hidden="true" />
               <span>{exportingPdf ? "Generating…" : "Download PDF"}</span>
@@ -332,7 +332,7 @@ export function ScheduleClient({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--ink)] bg-[var(--ivory)] px-4 py-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--ivory)]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] bg-[var(--bg)] px-4 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               <span>Print</span>
@@ -340,7 +340,7 @@ export function ScheduleClient({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--ink)]/10 pt-3">
+        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border-strong)]/10 pt-3">
           {registeredEventSlugs.length > 0 ? (
             <Chip
               selected={onlyRegistered}

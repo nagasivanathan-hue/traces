@@ -12,14 +12,14 @@ export interface StatProps {
 export function Stat({
   value,
   label,
-  accent = "var(--blue)",
+  accent = "var(--gold)",
   icon,
   className,
 }: StatProps) {
   return (
     <div
       className={cn(
-        "rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--ivory)] p-5 shadow-[var(--shadow-1)]",
+        "rounded-[var(--radius-md)] border border-[var(--border-soft)] bg-[var(--surface-card)] p-5 shadow-[var(--shadow-1)]",
         className
       )}
     >
@@ -30,9 +30,9 @@ export function Stat({
         >
           {value}
         </span>
-        {icon ? <span className="text-[var(--muted)]">{icon}</span> : null}
+        {icon ? <span className="text-[var(--dim)]">{icon}</span> : null}
       </div>
-      <p className="mt-1.5 text-sm font-semibold tracking-wide text-[var(--muted)] uppercase">
+      <p className="mt-1.5 text-sm font-semibold tracking-wide text-[var(--dim)] uppercase">
         {label}
       </p>
     </div>

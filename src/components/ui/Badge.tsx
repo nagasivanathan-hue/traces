@@ -15,22 +15,22 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const TONE_CLASSES: Record<NonNullable<BadgeProps["tone"]>, string> = {
-  ink: "bg-[var(--ink)] text-[var(--ivory)]",
-  paper: "border border-[var(--border)] bg-[var(--paper)] text-[var(--ink)]",
+  ink: "border border-[var(--border-strong)]/50 bg-[var(--raised)] text-[var(--ivory)]",
+  paper: "border border-[var(--border-strong)]/40 bg-[var(--raised)] text-[var(--ivory)]",
   blue: "bg-[var(--blue)] text-white",
-  magenta: "bg-[var(--magenta-hover)] text-white",
-  teal: "bg-[var(--teal-deep)] text-white",
-  orange: "bg-[var(--orange)] text-[var(--ink)]",
-  purple: "bg-[var(--purple)] text-white",
-  gold: "bg-[var(--gold)] text-[var(--ink)]",
-  crimson: "bg-[var(--crimson)] text-white",
+  magenta: "bg-[var(--magenta)] text-[var(--night)]",
+  teal: "bg-[var(--aqua)] text-[var(--night)]",
+  orange: "bg-[var(--orange)] text-[var(--night)]",
+  purple: "bg-[var(--violet)] text-[var(--night)]",
+  gold: "bg-[var(--gold)] text-[var(--night)]",
+  crimson: "bg-[var(--red)] text-[var(--night)]",
 };
 
 export function Badge({ tone = "ink", className, children, ...props }: BadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] px-3 py-1 text-xs font-bold tracking-wide uppercase",
+        "inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] px-3 py-1 text-xs font-extrabold tracking-wide uppercase",
         TONE_CLASSES[tone],
         className
       )}

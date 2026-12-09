@@ -25,7 +25,7 @@ export default async function DashboardProfilePage() {
         <ProfileFormClient participant={bundle.participant} />
       ) : (
         <Card className="p-6">
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-[var(--text-muted)]">
             No participant registration is linked to {bundle.userEmail} yet.
           </p>
         </Card>

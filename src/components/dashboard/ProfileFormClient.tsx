@@ -46,23 +46,23 @@ export function ProfileFormClient({
 
   return (
     <Card className="p-6">
-      <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+      <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
         Personal &amp; College Information
       </h2>
-      <dl className="mt-4 grid gap-3 rounded-[var(--radius-md)] bg-[var(--paper)] p-4 text-sm sm:grid-cols-3">
+      <dl className="mt-4 grid gap-3 rounded-[var(--radius-md)] bg-[var(--bg-alt)] p-4 text-sm sm:grid-cols-3">
         <div>
-          <dt className="text-xs font-bold text-[var(--muted)] uppercase">Participant ID</dt>
-          <dd className="font-[family-name:var(--font-mono)] font-extrabold text-[var(--magenta-deep)]">
+          <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">Participant ID</dt>
+          <dd className="font-[family-name:var(--font-mono)] font-extrabold text-[var(--magenta-text)]">
             {participant.participantCode}
           </dd>
         </div>
         <div>
-          <dt className="text-xs font-bold text-[var(--muted)] uppercase">Email</dt>
-          <dd className="font-semibold text-[var(--ink)]">{participant.email}</dd>
+          <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">Email</dt>
+          <dd className="font-semibold text-[var(--text)]">{participant.email}</dd>
         </div>
         <div>
-          <dt className="text-xs font-bold text-[var(--muted)] uppercase">College</dt>
-          <dd className="font-semibold text-[var(--ink)]">{participant.collegeName}</dd>
+          <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">College</dt>
+          <dd className="font-semibold text-[var(--text)]">{participant.collegeName}</dd>
         </div>
       </dl>
 
@@ -97,7 +97,7 @@ export function ProfileFormClient({
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2 text-sm font-bold text-[var(--ivory)] disabled:opacity-50"
+          className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2 text-sm font-bold text-white disabled:opacity-50"
         >
           <span>{saving ? "Saving…" : "Save Changes"}</span>
         </button>

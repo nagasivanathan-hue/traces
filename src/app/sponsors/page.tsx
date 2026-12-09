@@ -39,15 +39,15 @@ export default function SponsorsPage() {
           { name: "Sponsors", path: "/sponsors" },
         ])}
       />
-      <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
+      <main className="min-h-[70vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl space-y-12 px-4 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-3xl">
               <Badge tone="gold">Partnerships</Badge>
-              <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+              <h1 className="text-display-lg mt-4 text-[var(--text)]">
                 Sponsors &amp; Partners
               </h1>
-              <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
+              <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
                 Brands and institutions supporting student culture, creativity, and the{" "}
                 {siteConfig.prizePool} prize pool at {siteConfig.name} 2027.
               </p>
@@ -58,7 +58,7 @@ export default function SponsorsPage() {
                 href={sponsorProspectusUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-[var(--ivory)] shadow-[var(--shadow-1)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-1)]"
               >
                 <span>Sponsorship Prospectus</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -81,7 +81,7 @@ export default function SponsorsPage() {
                   <section key={tier} aria-labelledby={`tier-${tier}`}>
                     <h2
                       id={`tier-${tier}`}
-                      className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]"
+                      className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]"
                     >
                       {TIER_LABELS[tier]}
                     </h2>
@@ -95,7 +95,7 @@ export default function SponsorsPage() {
                             className="h-12 w-auto shrink-0 object-contain"
                           />
                           <div>
-                            <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ink)]">
+                            <h3 className="font-[family-name:var(--font-display)] text-lg font-bold text-[var(--text)]">
                               {sponsor.name}
                             </h3>
                             {sponsor.websiteUrl ? (
@@ -103,7 +103,7 @@ export default function SponsorsPage() {
                                 href={sponsor.websiteUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--blue)] hover:underline"
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--blue-text)] hover:underline"
                               >
                                 <span>Visit website</span>
                                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -119,22 +119,22 @@ export default function SponsorsPage() {
             </div>
           )}
 
-          <Card className="bg-[var(--paper)] p-6 sm:p-8">
-            <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+          <Card className="bg-[var(--bg-alt)] p-6 sm:p-8">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
               Partner with {siteConfig.name} 2027
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[var(--muted)] sm:text-base">
+            <p className="mt-2 max-w-2xl text-sm text-[var(--text-muted)] sm:text-base">
               Connect with {siteConfig.presentedBy} at {siteConfig.college} for stage
               partnerships, category sponsorships, and campus stalls.
             </p>
             <div className="mt-5 flex flex-wrap gap-6 text-sm">
-              <span className="inline-flex items-center gap-2 font-semibold text-[var(--ink)]">
-                <Mail className="h-4 w-4 text-[var(--magenta-deep)]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 font-semibold text-[var(--text)]">
+                <Mail className="h-4 w-4 text-[var(--magenta-text)]" aria-hidden="true" />
                 <EmailAddress subject={`${siteConfig.name} 2027 Sponsorship Enquiry`} />
               </span>
               <a
                 href={siteConfig.contact.enquiryPhone.tel}
-                className="inline-flex items-center gap-2 font-semibold text-[var(--blue)] hover:underline"
+                className="inline-flex items-center gap-2 font-semibold text-[var(--blue-text)] hover:underline"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />
                 <span>{siteConfig.contact.enquiryPhone.display}</span>

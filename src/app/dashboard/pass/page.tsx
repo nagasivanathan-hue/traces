@@ -25,7 +25,7 @@ export default async function DashboardPassPage() {
         <DigitalPassCard pass={bundle.pass} />
       ) : (
         <Card className="p-6">
-          <p className="text-sm text-[var(--muted)]">
+          <p className="text-sm text-[var(--text-muted)]">
             No digital QR pass is active for your account yet. Complete registration to receive your
             permanent TRACES27-XXXXX pass.
           </p>

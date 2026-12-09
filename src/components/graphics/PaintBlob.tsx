@@ -82,7 +82,9 @@ export function PaintBlob({
       <span
         className={cn(
           "relative z-10",
-          colorToken === "orange" ? "text-[var(--ink)]" : "text-[var(--ivory)]"
+          colorToken === "orange" || colorToken === "teal" || colorToken === "magenta"
+            ? "text-[var(--night)]"
+            : "text-[var(--ivory)]"
         )}
       >
         {renderCategoryIcon(iconName, dims.icon)}

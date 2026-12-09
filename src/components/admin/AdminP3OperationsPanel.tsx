@@ -185,28 +185,28 @@ export function AdminP3OperationsPanel({
       <div className="grid gap-6 lg:grid-cols-2">
         <Card accentVar="var(--teal)" className="space-y-4 p-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+            <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)]">
               Payments &amp; Revenue Overview
             </h2>
             <Badge tone="teal">{paymentStats.revenueDisplay}</Badge>
           </div>
           <dl className="grid grid-cols-3 gap-3 text-center text-sm">
             <div className="rounded-[var(--radius-md)] bg-[var(--teal-tint)] p-3">
-              <dt className="text-xs font-bold text-[var(--teal-deep)] uppercase">Paid</dt>
-              <dd className="mt-1 text-xl font-extrabold text-[var(--ink)]">{paymentStats.paid}</dd>
+              <dt className="text-xs font-bold text-[var(--aqua)] uppercase">Paid</dt>
+              <dd className="mt-1 text-xl font-extrabold text-[var(--text)]">{paymentStats.paid}</dd>
             </div>
             <div className="rounded-[var(--radius-md)] bg-[var(--gold-tint)] p-3">
-              <dt className="text-xs font-bold text-[var(--ink)] uppercase">Pending</dt>
-              <dd className="mt-1 text-xl font-extrabold text-[var(--ink)]">{paymentStats.pending}</dd>
+              <dt className="text-xs font-bold text-[var(--text)] uppercase">Pending</dt>
+              <dd className="mt-1 text-xl font-extrabold text-[var(--text)]">{paymentStats.pending}</dd>
             </div>
             <div className="rounded-[var(--radius-md)] bg-[var(--crimson-tint)] p-3">
-              <dt className="text-xs font-bold text-[var(--crimson)] uppercase">Failed</dt>
-              <dd className="mt-1 text-xl font-extrabold text-[var(--ink)]">{paymentStats.failed}</dd>
+              <dt className="text-xs font-bold text-[var(--red)] uppercase">Failed</dt>
+              <dd className="mt-1 text-xl font-extrabold text-[var(--text)]">{paymentStats.failed}</dd>
             </div>
           </dl>
 
-          <div className="space-y-2 border-t border-[var(--ink)]/10 pt-4">
-            <p className="text-xs font-bold text-[var(--muted)] uppercase">
+          <div className="space-y-2 border-t border-[var(--border-strong)]/10 pt-4">
+            <p className="text-xs font-bold text-[var(--text-muted)] uppercase">
               Admin-Only Reports (CSV / PDF / PNG — Audit Logged)
             </p>
             <div className="flex flex-wrap gap-2">
@@ -215,7 +215,7 @@ export function AdminP3OperationsPanel({
                   <a
                     key={`${scope}-${fmt}`}
                     href={`/api/admin/exports/report?scope=${scope}&format=${fmt}`}
-                    className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-1 text-xs font-bold text-[var(--ink)] hover:bg-[var(--paper)]"
+                    className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-1 text-xs font-bold text-[var(--text)] hover:bg-[var(--bg-alt)]"
                   >
                     <Download className="h-3 w-3" aria-hidden="true" />
                     <span>
@@ -229,16 +229,16 @@ export function AdminP3OperationsPanel({
         </Card>
 
         <Card accentVar="var(--blue)" className="space-y-3 p-6">
-          <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+          <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)]">
             Per-Event Registration Counts ({perEventCounts.length})
           </h2>
           <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1 text-xs">
             {perEventCounts.map((ev) => (
               <div
                 key={ev.slug}
-                className="flex items-center justify-between rounded-[var(--radius-sm)] bg-[var(--paper)] px-3 py-2"
+                className="flex items-center justify-between rounded-[var(--radius-sm)] bg-[var(--bg-alt)] px-3 py-2"
               >
-                <span className="font-semibold text-[var(--ink)]">
+                <span className="font-semibold text-[var(--text)]">
                   {ev.title}{" "}
                   {!ev.isPublished ? (
                     <Badge tone="gold" className="ml-1">
@@ -246,7 +246,7 @@ export function AdminP3OperationsPanel({
                     </Badge>
                   ) : null}
                 </span>
-                <span className="font-[family-name:var(--font-mono)] font-bold text-[var(--blue)]">
+                <span className="font-[family-name:var(--font-mono)] font-bold text-[var(--blue-text)]">
                   {ev.count}
                 </span>
               </div>
@@ -257,9 +257,9 @@ export function AdminP3OperationsPanel({
 
       {/* College Approval & Alias Merge */}
       <Card accentVar="var(--purple)" className="space-y-4 p-6">
-        <div className="flex items-center gap-2 text-[var(--purple)]">
+        <div className="flex items-center gap-2 text-[var(--violet-text)]">
           <Building2 className="h-5 w-5" aria-hidden="true" />
-          <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+          <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)]">
             College Approval &amp; Duplicate Alias Merge
           </h2>
         </div>
@@ -269,11 +269,11 @@ export function AdminP3OperationsPanel({
             {collegeRows.map((col) => (
               <div
                 key={col.id}
-                className="flex items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--ink)]/10 bg-[var(--paper)] px-3 py-2"
+                className="flex items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border-strong)]/10 bg-[var(--bg-alt)] px-3 py-2"
               >
                 <div>
-                  <p className="font-bold text-[var(--ink)]">{col.name}</p>
-                  <p className="text-[var(--muted)]">
+                  <p className="font-bold text-[var(--text)]">{col.name}</p>
+                  <p className="text-[var(--text-muted)]">
                     {col.city || "City pending"} · {col.status}
                   </p>
                 </div>
@@ -292,8 +292,8 @@ export function AdminP3OperationsPanel({
             ))}
           </div>
 
-          <form onSubmit={mergeColleges} className="space-y-3 rounded-[var(--radius-md)] bg-[var(--paper)] p-4">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-[var(--ink)] uppercase">
+          <form onSubmit={mergeColleges} className="space-y-3 rounded-[var(--radius-md)] bg-[var(--bg-alt)] p-4">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-[var(--text)] uppercase">
               <Merge className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Merge Duplicate College</span>
             </p>
@@ -301,7 +301,7 @@ export function AdminP3OperationsPanel({
               aria-label="Duplicate college to merge"
               value={mergeSourceId}
               onChange={(e) => setMergeSourceId(e.target.value)}
-              className="min-h-10 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-white px-3 text-xs font-semibold"
+              className="min-h-10 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--surface-card)] px-3 text-xs font-semibold"
             >
               <option value="">Select duplicate source college...</option>
               {collegeRows.map((c) => (
@@ -314,7 +314,7 @@ export function AdminP3OperationsPanel({
               aria-label="Target canonical college"
               value={mergeTargetId}
               onChange={(e) => setMergeTargetId(e.target.value)}
-              className="min-h-10 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-white px-3 text-xs font-semibold"
+              className="min-h-10 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--surface-card)] px-3 text-xs font-semibold"
             >
               <option value="">Select canonical target college...</option>
               {collegeRows.map((c) => (
@@ -335,7 +335,7 @@ export function AdminP3OperationsPanel({
 
       {/* Event CSV Draft Stager */}
       <Card accentVar="var(--orange)" className="space-y-3 p-6">
-        <div className="flex items-center gap-2 text-[var(--ink)]">
+        <div className="flex items-center gap-2 text-[var(--text)]">
           <FileSpreadsheet className="h-5 w-5 text-[var(--orange)]" aria-hidden="true" />
           <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold">
             Event CSV Import (Staged as DRAFT for Review)
@@ -351,13 +351,13 @@ export function AdminP3OperationsPanel({
           value={draftCsv}
           onChange={(e) => setDraftCsv(e.target.value)}
           placeholder="slug,categorySlug,title,description..."
-          className="w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] p-3 font-mono text-xs text-[var(--ink)]"
+          className="w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] p-3 font-mono text-xs text-[var(--text)]"
         />
         <button
           type="button"
           disabled={busyDraft}
           onClick={stageDraftEvents}
-          className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] bg-[var(--ink)] px-5 py-2 text-xs font-bold text-[var(--ivory)] disabled:opacity-50"
+          className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
         >
           {busyDraft ? "Staging..." : "Stage Events into DRAFT Queue"}
         </button>
@@ -365,8 +365,8 @@ export function AdminP3OperationsPanel({
 
       {/* Staff Coordinator Import (Google Form 5 — Strictly Whitelisted) */}
       <Card accentVar="var(--magenta)" className="space-y-3 p-6">
-        <div className="flex items-center gap-2 text-[var(--ink)]">
-          <Users className="h-5 w-5 text-[var(--magenta-deep)]" aria-hidden="true" />
+        <div className="flex items-center gap-2 text-[var(--text)]">
+          <Users className="h-5 w-5 text-[var(--magenta-text)]" aria-hidden="true" />
           <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold">
             Staff Coordinator Import (Google Form 5 · Whitelisted Fields Only)
           </h2>
@@ -381,28 +381,28 @@ export function AdminP3OperationsPanel({
           value={staffCsv}
           onChange={(e) => setStaffCsv(e.target.value)}
           placeholder="name,designation,department,photoUrl"
-          className="w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] p-3 font-mono text-xs text-[var(--ink)]"
+          className="w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] p-3 font-mono text-xs text-[var(--text)]"
         />
         <button
           type="button"
           disabled={busyStaff}
           onClick={stageDraftStaff}
-          className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
+          className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-5 py-2 text-xs font-bold text-[var(--night)] font-extrabold disabled:opacity-50"
         >
           {busyStaff ? "Importing..." : "Stage Staff Profiles (Unpublished)"}
         </button>
         {stagedStaff.length > 0 ? (
-          <ul className="space-y-2 border-t border-[var(--ink)]/10 pt-3 text-xs">
+          <ul className="space-y-2 border-t border-[var(--border-strong)]/10 pt-3 text-xs">
             {stagedStaff.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] bg-[var(--paper)] px-3 py-2">
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] bg-[var(--bg-alt)] px-3 py-2">
                 <div>
-                  <span className="font-bold text-[var(--ink)]">{row.name}</span> · {row.designation}
+                  <span className="font-bold text-[var(--text)]">{row.name}</span> · {row.designation}
                   {row.department ? ` (${row.department})` : ""}
                 </div>
                 <button
                   type="button"
                   onClick={() => toggleStaffPublish(row.id, !row.isPublic)}
-                  className="rounded-[var(--radius-pill)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-1 font-bold text-[var(--ink)]"
+                  className="rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-1 font-bold text-[var(--text)]"
                 >
                   {row.isPublic ? "Hide from /team" : "Publish to /team"}
                 </button>
@@ -414,19 +414,19 @@ export function AdminP3OperationsPanel({
 
       {/* Audit Log Viewer */}
       <Card className="space-y-4 p-6">
-        <div className="flex items-center gap-2 text-[var(--blue)]">
+        <div className="flex items-center gap-2 text-[var(--blue-text)]">
           <History className="h-5 w-5" aria-hidden="true" />
-          <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+          <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)]">
             Security &amp; Operations Audit Log
           </h2>
         </div>
         {auditEntries.length === 0 ? (
-          <p className="text-sm text-[var(--muted)]">No audit entries recorded yet.</p>
+          <p className="text-sm text-[var(--text-muted)]">No audit entries recorded yet.</p>
         ) : (
           <div className="max-h-72 overflow-x-auto overflow-y-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[var(--ink)]/15 font-bold text-[var(--muted)] uppercase">
+                <tr className="border-b border-[var(--border-strong)]/15 font-bold text-[var(--text-muted)] uppercase">
                   <th className="py-2 pr-3">Time (IST)</th>
                   <th className="py-2 pr-3">Actor</th>
                   <th className="py-2 pr-3">Action</th>
@@ -434,14 +434,14 @@ export function AdminP3OperationsPanel({
                   <th className="py-2">Record</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--ink)]/10">
+              <tbody className="divide-y divide-[var(--ivory)]/10">
                 {auditEntries.map((row) => (
                   <tr key={row.id}>
-                    <td className="py-2 pr-3 font-mono text-[var(--muted)]">
+                    <td className="py-2 pr-3 font-mono text-[var(--text-muted)]">
                       {row.createdAtIst}
                     </td>
                     <td className="py-2 pr-3">{row.actorEmail ?? "system"}</td>
-                    <td className="py-2 pr-3 font-bold text-[var(--blue)]">{row.action}</td>
+                    <td className="py-2 pr-3 font-bold text-[var(--blue-text)]">{row.action}</td>
                     <td className="py-2 pr-3">{row.entity}</td>
                     <td className="py-2 font-mono">{row.entityId ?? "—"}</td>
                   </tr>

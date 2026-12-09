@@ -28,22 +28,22 @@ export default async function TeamPage() {
           { name: "Our Team", path: "/team" },
         ])}
       />
-      <main className="min-h-[75vh] bg-[var(--ivory)] py-12 sm:py-16">
+      <main className="min-h-[75vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-3xl">
               <Badge tone="magenta">{siteConfig.presentedBy}</Badge>
-              <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+              <h1 className="text-display-lg mt-4 text-[var(--text)]">
                 Our Team
               </h1>
-              <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
+              <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
                 Meet the student coordinators, faculty advisors, and competition leads organising{" "}
                 {siteConfig.name} 2027 at {siteConfig.college}.
               </p>
             </div>
             <Link
               href="/contact"
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--blue)] hover:underline"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--blue-text)] hover:underline"
             >
               <span>Official Contact &amp; Helpdesk</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

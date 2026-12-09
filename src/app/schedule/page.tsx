@@ -29,15 +29,15 @@ export default async function SchedulePage() {
           { name: "Schedule", path: "/schedule" },
         ])}
       />
-      <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
+      <main className="min-h-[70vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-5xl px-4 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-2xl">
               <Badge tone="blue">2-Day Timeline · IST</Badge>
-              <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+              <h1 className="text-display-lg mt-4 text-[var(--text)]">
                 Festival Schedule
               </h1>
-              <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
+              <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
                 {siteConfig.dates.display} at {siteConfig.venueFull}. Filter by category or
                 view your saved shortlist.
               </p>

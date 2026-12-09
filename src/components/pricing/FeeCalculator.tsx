@@ -49,28 +49,28 @@ export function FeeCalculator({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Badge tone="gold">Transparent Tiered Fee</Badge>
-          <h2 className="mt-2 flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)] sm:text-xl">
-            <Calculator className="h-5 w-5 text-[var(--blue)]" aria-hidden="true" />
+          <h2 className="mt-2 flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)] sm:text-xl">
+            <Calculator className="h-5 w-5 text-[var(--blue-text)]" aria-hidden="true" />
             <span>{title}</span>
           </h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
             {buildFeeShortLine(gstInclusive)}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--ink)]/15 bg-[var(--paper)] p-1.5">
+        <div className="flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/15 bg-[var(--bg-alt)] p-1.5">
           <button
             type="button"
             aria-label="Decrease number of events"
             disabled={eventCount <= 1}
             onClick={() => setEventCount((c) => Math.max(1, c - 1))}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[var(--ink)] shadow-xs transition hover:bg-[var(--blue-tint)] disabled:opacity-40"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--surface-card)] text-[var(--text)] shadow-xs transition hover:bg-[var(--blue-tint)] disabled:opacity-40"
           >
             <Minus className="h-4 w-4" aria-hidden="true" />
           </button>
           <span
             data-testid="fee-calc-count"
-            className="min-w-[6.5rem] text-center font-[family-name:var(--font-mono)] text-sm font-bold text-[var(--ink)]"
+            className="min-w-[6.5rem] text-center font-[family-name:var(--font-mono)] text-sm font-bold text-[var(--text)]"
           >
             {eventCount} {eventCount === 1 ? "event" : "events"}
           </span>
@@ -79,45 +79,45 @@ export function FeeCalculator({
             aria-label="Increase number of events"
             disabled={eventCount >= safeMax}
             onClick={() => setEventCount((c) => Math.min(safeMax, c + 1))}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[var(--ink)] shadow-xs transition hover:bg-[var(--blue-tint)] disabled:opacity-40"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--surface-card)] text-[var(--text)] shadow-xs transition hover:bg-[var(--blue-tint)] disabled:opacity-40"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <dl className="mt-5 grid gap-3 border-t border-[var(--ink)]/10 pt-4 text-sm sm:grid-cols-3">
-        <div className="rounded-[var(--radius-md)] bg-[var(--paper)] px-3.5 py-2.5">
-          <dt className="text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
+      <dl className="mt-5 grid gap-3 border-t border-[var(--border-strong)]/10 pt-4 text-sm sm:grid-cols-3">
+        <div className="rounded-[var(--radius-md)] bg-[var(--bg-alt)] px-3.5 py-2.5">
+          <dt className="text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
             Base (up to {INCLUDED_EVENTS} events)
           </dt>
           <dd
             data-testid="fee-calc-base"
-            className="mt-1 font-[family-name:var(--font-mono)] text-base font-bold text-[var(--ink)]"
+            className="mt-1 font-[family-name:var(--font-mono)] text-base font-bold text-[var(--text)]"
           >
             {formatInrFromPaise(BASE_FEE_PAISE)}
           </dd>
         </div>
 
-        <div className="rounded-[var(--radius-md)] bg-[var(--paper)] px-3.5 py-2.5">
-          <dt className="text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
+        <div className="rounded-[var(--radius-md)] bg-[var(--bg-alt)] px-3.5 py-2.5">
+          <dt className="text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
             Extra ({extraEvents} × {formatInrFromPaise(EXTRA_EVENT_FEE_PAISE)})
           </dt>
           <dd
             data-testid="fee-calc-extra"
-            className="mt-1 font-[family-name:var(--font-mono)] text-base font-bold text-[var(--ink)]"
+            className="mt-1 font-[family-name:var(--font-mono)] text-base font-bold text-[var(--text)]"
           >
             {formatInrFromPaise(breakdown.extraFeePaise)}
           </dd>
         </div>
 
         <div className="rounded-[var(--radius-md)] border border-[var(--blue)]/25 bg-[var(--blue-tint)] px-3.5 py-2.5">
-          <dt className="text-xs font-bold tracking-wider text-[var(--blue)] uppercase">
+          <dt className="text-xs font-bold tracking-wider text-[var(--blue-text)] uppercase">
             Total Payable
           </dt>
           <dd
             data-testid="fee-calc-total"
-            className="mt-1 font-[family-name:var(--font-mono)] text-xl font-extrabold text-[var(--blue)]"
+            className="mt-1 font-[family-name:var(--font-mono)] text-xl font-extrabold text-[var(--blue-text)]"
           >
             {formatInrFromPaise(breakdown.totalPaise)}
           </dd>

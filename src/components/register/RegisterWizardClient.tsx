@@ -454,10 +454,10 @@ export function RegisterWizardClient({
             key={item.num}
             className={`rounded-[var(--radius-md)] border px-3 py-2 text-center text-xs font-extrabold ${
               step === item.num
-                ? "border-[var(--blue)] bg-[var(--blue)] text-[var(--ivory)]"
+                ? "border-[var(--blue)] bg-[var(--blue)] text-white"
                 : step > item.num
-                  ? "border-[var(--teal)] bg-[var(--teal-tint)] text-[var(--teal-deep)]"
-                  : "border-[var(--ink)]/15 bg-[var(--paper)] text-[var(--muted)]"
+                  ? "border-[var(--teal)] bg-[var(--teal-tint)] text-[var(--aqua)]"
+                  : "border-[var(--border-strong)]/15 bg-[var(--bg-alt)] text-[var(--text-muted)]"
             }`}
           >
             {item.label}
@@ -469,10 +469,10 @@ export function RegisterWizardClient({
         <Card className="space-y-5 p-6 sm:p-8">
           <div>
             <Badge tone="blue">Step 1 · Autosaved</Badge>
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
               Participant Details
             </h2>
-            <p className="mt-1 text-xs text-[var(--muted)]">
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               Your Date of Birth + permanent Participant ID will be your credentials on Participant
               Lookup.
             </p>
@@ -512,7 +512,7 @@ export function RegisterWizardClient({
             />
           </div>
 
-          <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--paper)] p-4">
+          <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)] p-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <Input
                 label="Search Approved Colleges"
@@ -521,13 +521,13 @@ export function RegisterWizardClient({
                 placeholder="Filter college list..."
               />
               <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-semibold text-[var(--ink)]">
-                  Select College <span className="text-[var(--crimson)]">*</span>
+                <span className="text-sm font-semibold text-[var(--text)]">
+                  Select College <span className="text-[var(--red)]">*</span>
                 </span>
                 <select
                   value={collegeSelection}
                   onChange={(e) => setCollegeSelection(e.target.value)}
-                  className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-white px-3 text-sm font-semibold text-[var(--ink)]"
+                  className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--surface-card)] px-3 text-sm font-semibold text-[var(--text)]"
                 >
                   {filteredColleges.map((col) => (
                     <option key={col.id ?? col.name} value={col.id ? String(col.id) : "other"}>
@@ -559,13 +559,13 @@ export function RegisterWizardClient({
               placeholder="e.g., B.E. CSE / B.A. English"
             />
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-semibold text-[var(--ink)]">
-                Year of Study <span className="text-[var(--crimson)]">*</span>
+              <span className="text-sm font-semibold text-[var(--text)]">
+                Year of Study <span className="text-[var(--red)]">*</span>
               </span>
               <select
                 value={yearOfStudy}
                 onChange={(e) => setYearOfStudy(e.target.value)}
-                className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-white px-3 text-sm font-semibold text-[var(--ink)]"
+                className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--surface-card)] px-3 text-sm font-semibold text-[var(--text)]"
               >
                 <option value="">Select year</option>
                 <option value="1st Year">1st Year</option>
@@ -583,7 +583,7 @@ export function RegisterWizardClient({
               type="button"
               disabled={!step1Valid}
               onClick={() => setStep(2)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-[var(--ivory)] disabled:opacity-45"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-white disabled:opacity-45"
             >
               <span>Continue to Event Selection</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -594,21 +594,21 @@ export function RegisterWizardClient({
 
       {step === 2 ? (
         <Card className="space-y-6 p-6 sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--ink)]/10 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-strong)]/10 pb-4">
             <div>
               <Badge tone="purple">Step 2 · Up to {maxEvents} Events</Badge>
-              <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+              <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
                 Select Competitions
               </h2>
-              <p className="mt-1 text-xs text-[var(--muted)]">{buildFeeShortLine(gstInclusive)}</p>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">{buildFeeShortLine(gstInclusive)}</p>
             </div>
             <div className="rounded-[var(--radius-md)] border border-[var(--blue)]/25 bg-[var(--blue-tint)] px-4 py-2 text-right">
-              <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--blue)] uppercase">
+              <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--blue-text)] uppercase">
                 Selected: {selectedSlugs.length} / {maxEvents}
               </p>
               <p
                 data-testid="wizard-live-total"
-                className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]"
+                className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]"
               >
                 {feeBreakdown ? formatInrFromPaise(feeBreakdown.totalPaise) : "₹0"}
               </p>
@@ -618,9 +618,9 @@ export function RegisterWizardClient({
           {conflictReport.overlaps.length > 0 ? (
             <div
               role="alert"
-              className="rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--ink)]"
+              className="rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--text)]"
             >
-              <p className="flex items-center gap-2 font-bold text-[var(--crimson)]">
+              <p className="flex items-center gap-2 font-bold text-[var(--red)]">
                 <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                 <span>Schedule Overlap Blocked</span>
               </p>
@@ -633,7 +633,7 @@ export function RegisterWizardClient({
           <div className="space-y-6">
             {eventsByCategory.map(({ category, items }) => (
               <div key={category.slug} className="space-y-2.5">
-                <h3 className="font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--ink)]">
+                <h3 className="font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--text)]">
                   {category.name}
                 </h3>
                 <div className="flex flex-wrap gap-2">
@@ -658,13 +658,13 @@ export function RegisterWizardClient({
           </div>
 
           {requiresTeamDetails ? (
-            <div className="space-y-4 rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--paper)] p-4">
+            <div className="space-y-4 rounded-[var(--radius-md)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--ink)]">
+                  <h3 className="font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--text)]">
                     Team Details
                   </h3>
-                  <p className="text-xs text-[var(--muted)]">
+                  <p className="text-xs text-[var(--text-muted)]">
                     {teamEventWithMin
                       ? `${teamEventWithMin.title} requires ${teamEventWithMin.teamSize.min}–${teamEventWithMin.teamSize.max} total members (including you).`
                       : "Add team members if participating in a group competition."}
@@ -678,7 +678,7 @@ export function RegisterWizardClient({
                       { fullName: "", mobile: "", collegeName: resolvedCollegeDisplay },
                     ])
                   }
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--ink)] px-3.5 py-1.5 text-xs font-bold text-[var(--ivory)]"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-3.5 py-1.5 text-xs font-bold text-white"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Add Member</span>
@@ -695,7 +695,7 @@ export function RegisterWizardClient({
               {teamMembers.map((member, idx) => (
                 <div
                   key={idx}
-                  className="grid gap-3 rounded-[var(--radius-md)] border border-[var(--ink)]/10 bg-white p-3 sm:grid-cols-3"
+                  className="grid gap-3 rounded-[var(--radius-md)] border border-[var(--border-strong)]/10 bg-[var(--surface-card)] p-3 sm:grid-cols-3"
                 >
                   <Input
                     label={`Member ${idx + 2} Name`}
@@ -724,7 +724,7 @@ export function RegisterWizardClient({
                       onClick={() =>
                         setTeamMembers((prev) => prev.filter((_, i) => i !== idx))
                       }
-                      className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[var(--crimson)]"
+                      className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[var(--red)]"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                       <span>Remove</span>
@@ -739,7 +739,7 @@ export function RegisterWizardClient({
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/25 px-5 py-2 text-sm font-bold text-[var(--ink)]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/25 px-5 py-2 text-sm font-bold text-[var(--text)]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Back</span>
@@ -748,7 +748,7 @@ export function RegisterWizardClient({
               type="button"
               disabled={!step2Valid}
               onClick={() => setStep(3)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-[var(--ivory)] disabled:opacity-45"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-white disabled:opacity-45"
             >
               <span>Review &amp; Consent</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -761,66 +761,66 @@ export function RegisterWizardClient({
         <Card className="space-y-6 p-6 sm:p-8">
           <div>
             <Badge tone="gold">Step 3 · Review &amp; Payment</Badge>
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
               Review Details &amp; Proceed to Payment
             </h2>
           </div>
 
-          <dl className="grid gap-4 rounded-[var(--radius-md)] bg-[var(--paper)] p-5 text-sm sm:grid-cols-2">
+          <dl className="grid gap-4 rounded-[var(--radius-md)] bg-[var(--bg-alt)] p-5 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs font-bold text-[var(--muted)] uppercase">Participant</dt>
-              <dd className="mt-0.5 font-bold text-[var(--ink)]">
+              <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">Participant</dt>
+              <dd className="mt-0.5 font-bold text-[var(--text)]">
                 {fullName} ({dob})
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-bold text-[var(--muted)] uppercase">Mobile &amp; Email</dt>
-              <dd className="mt-0.5 font-bold text-[var(--ink)]">
+              <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">Mobile &amp; Email</dt>
+              <dd className="mt-0.5 font-bold text-[var(--text)]">
                 {normalizeIndianMobile(mobile)} {email ? `· ${email}` : "· No email provided"}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-bold text-[var(--muted)] uppercase">College &amp; Dept</dt>
-              <dd className="mt-0.5 font-bold text-[var(--ink)]">
+              <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">College &amp; Dept</dt>
+              <dd className="mt-0.5 font-bold text-[var(--text)]">
                 {resolvedCollegeDisplay} · {department} ({yearOfStudy})
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-bold text-[var(--muted)] uppercase">
+              <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">
                 Selected Events ({selectedEvents.length})
               </dt>
-              <dd className="mt-0.5 font-bold text-[var(--ink)]">
+              <dd className="mt-0.5 font-bold text-[var(--text)]">
                 {selectedEvents.map((e) => e.title).join(", ")}
               </dd>
             </div>
           </dl>
 
-          <dl className="grid gap-3 rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-white p-5 text-sm sm:grid-cols-3">
+          <dl className="grid gap-3 rounded-[var(--radius-md)] border border-[var(--border-strong)]/15 bg-[var(--surface-card)] p-5 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-xs font-bold text-[var(--muted)] uppercase">
+              <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">
                 Base Fee (up to {INCLUDED_EVENTS} events)
               </dt>
-              <dd className="mt-1 font-[family-name:var(--font-mono)] text-lg font-bold text-[var(--ink)]">
+              <dd className="mt-1 font-[family-name:var(--font-mono)] text-lg font-bold text-[var(--text)]">
                 {formatInrFromPaise(BASE_FEE_PAISE)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-bold text-[var(--muted)] uppercase">
+              <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">
                 Extra Events ({feeBreakdown.extraEventCount} × {formatInrFromPaise(EXTRA_EVENT_FEE_PAISE)})
               </dt>
-              <dd className="mt-1 font-[family-name:var(--font-mono)] text-lg font-bold text-[var(--ink)]">
+              <dd className="mt-1 font-[family-name:var(--font-mono)] text-lg font-bold text-[var(--text)]">
                 {formatInrFromPaise(feeBreakdown.extraFeePaise)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-bold text-[var(--blue)] uppercase">Total Payable</dt>
-              <dd className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-extrabold text-[var(--blue)]">
+              <dt className="text-xs font-bold text-[var(--blue-text)] uppercase">Total Payable</dt>
+              <dd className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-extrabold text-[var(--blue-text)]">
                 {formatInrFromPaise(feeBreakdown.totalPaise)}
               </dd>
             </div>
           </dl>
 
-          <label className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-[var(--paper)] p-4 text-sm text-[var(--ink)]">
+          <label className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--border-strong)]/15 bg-[var(--bg-alt)] p-4 text-sm text-[var(--text)]">
             <input
               type="checkbox"
               checked={consentAccepted}
@@ -829,15 +829,15 @@ export function RegisterWizardClient({
             />
             <span>
               I confirm these registration details are accurate and accept the{" "}
-              <Link href="/legal/terms" className="font-bold text-[var(--blue)] underline">
+              <Link href="/legal/terms" className="font-bold text-[var(--blue-text)] underline">
                 Terms of Participation
               </Link>
               ,{" "}
-              <Link href="/legal/privacy" className="font-bold text-[var(--blue)] underline">
+              <Link href="/legal/privacy" className="font-bold text-[var(--blue-text)] underline">
                 Privacy Notice
               </Link>
               , and{" "}
-              <Link href="/legal/refund" className="font-bold text-[var(--blue)] underline">
+              <Link href="/legal/refund" className="font-bold text-[var(--blue-text)] underline">
                 Refund &amp; Cancellation Policy
               </Link>{" "}
               (Consent version {CONSENT_VERSION}).
@@ -848,7 +848,7 @@ export function RegisterWizardClient({
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/25 px-5 py-2 text-sm font-bold text-[var(--ink)]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/25 px-5 py-2 text-sm font-bold text-[var(--text)]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Edit Events</span>
@@ -857,7 +857,7 @@ export function RegisterWizardClient({
               type="button"
               disabled={submitting || !consentAccepted}
               onClick={handlePayNow}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-7 py-2.5 text-sm font-bold text-white shadow-[var(--shadow-magenta)] disabled:opacity-45"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-7 py-2.5 text-sm font-bold text-[var(--night)] font-extrabold shadow-[var(--shadow-magenta)] disabled:opacity-45"
             >
               <CreditCard className="h-4 w-4" aria-hidden="true" />
               <span>
@@ -872,57 +872,57 @@ export function RegisterWizardClient({
 
       {step === 4 && confirmation ? (
         <Card accentVar="var(--teal)" className="space-y-6 p-6 sm:p-8">
-          <div className="flex items-center gap-2 text-[var(--teal-deep)]">
+          <div className="flex items-center gap-2 text-[var(--aqua)]">
             <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-            <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
               Registration Confirmed!
             </h2>
           </div>
 
           <div className="rounded-[var(--radius-md)] border border-[var(--blue)]/25 bg-[var(--blue-tint)] p-5">
-            <p className="text-xs font-bold tracking-wider text-[var(--blue)] uppercase">
+            <p className="text-xs font-bold tracking-wider text-[var(--blue-text)] uppercase">
               Your Permanent TRACES &apos;27 Participant ID
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-3">
               <span
                 data-testid="confirmed-public-id"
-                className="font-[family-name:var(--font-mono)] text-2xl font-extrabold text-[var(--ink)]"
+                className="font-[family-name:var(--font-mono)] text-2xl font-extrabold text-[var(--text)]"
               >
                 {confirmation.publicId}
               </span>
               <button
                 type="button"
                 onClick={handleCopyId}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--ink)] px-4 py-1.5 text-xs font-bold text-[var(--ivory)]"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-white"
               >
                 {copiedId ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copiedId ? "Copied" : "Copy ID"}</span>
               </button>
             </div>
-            <p className="mt-2 text-xs text-[var(--muted)]">
+            <p className="mt-2 text-xs text-[var(--text-muted)]">
               Save this ID along with your Date of Birth to check your events anytime on Participant
               Lookup.
             </p>
           </div>
 
-          <dl className="grid gap-4 rounded-[var(--radius-md)] bg-[var(--paper)] p-5 text-sm sm:grid-cols-2">
+          <dl className="grid gap-4 rounded-[var(--radius-md)] bg-[var(--bg-alt)] p-5 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs font-bold text-[var(--muted)] uppercase">Participant</dt>
-              <dd className="mt-0.5 font-bold text-[var(--ink)]">
+              <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">Participant</dt>
+              <dd className="mt-0.5 font-bold text-[var(--text)]">
                 {confirmation.participantName} · {confirmation.collegeName}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-bold text-[var(--muted)] uppercase">
+              <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">
                 Amount Paid &amp; Gateway Receipt
               </dt>
-              <dd className="mt-0.5 font-[family-name:var(--font-mono)] font-bold text-[var(--ink)]">
+              <dd className="mt-0.5 font-[family-name:var(--font-mono)] font-bold text-[var(--text)]">
                 {confirmation.formattedAmount} · {confirmation.gatewayPaymentId}
               </dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="text-xs font-bold text-[var(--muted)] uppercase">Confirmed Events</dt>
-              <dd className="mt-0.5 font-bold text-[var(--ink)]">
+              <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">Confirmed Events</dt>
+              <dd className="mt-0.5 font-bold text-[var(--text)]">
                 {confirmation.eventTitles.join(", ")}
               </dd>
             </div>
@@ -931,13 +931,13 @@ export function RegisterWizardClient({
           <div className="flex flex-wrap gap-3">
             <Link
               href="/lookup"
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--ivory)]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white"
             >
               <span>Open Participant Lookup</span>
             </Link>
             <Link
               href="/schedule"
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--ink)]/25 px-5 py-2 text-sm font-bold text-[var(--ink)]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/25 px-5 py-2 text-sm font-bold text-[var(--text)]"
             >
               <span>View Festival Schedule</span>
             </Link>

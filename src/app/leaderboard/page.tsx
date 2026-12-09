@@ -27,27 +27,27 @@ export default async function LeaderboardPage() {
           { name: "Leaderboard", path: "/leaderboard" },
         ])}
       />
-      <main className="min-h-[75vh] bg-[var(--ivory)] py-12 sm:py-16">
+      <main className="min-h-[75vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-3xl">
               <Badge tone="gold">Official Trophy Standings</Badge>
-              <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+              <h1 className="text-display-lg mt-4 text-[var(--text)]">
                 Leaderboard
               </h1>
-              <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
+              <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
                 Verified college standings compiled strictly from published judge results via the
                 append-only points ledger across {siteConfig.name} 2027 ({siteConfig.dates.display}).
               </p>
               {lastPublishedAtIst ? (
-                <p className="mt-1 font-mono text-xs font-bold text-[var(--blue)]">
+                <p className="mt-1 font-mono text-xs font-bold text-[var(--blue-text)]">
                   Last result publish: {lastPublishedAtIst}
                 </p>
               ) : null}
             </div>
             <Link
               href="/results"
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--blue)] hover:underline"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--blue-text)] hover:underline"
             >
               <span>Event-by-Event Results</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -9,7 +9,7 @@ import type { RankedCollegeStanding } from "@/lib/leaderboard";
 function RankChangeBadge({ delta }: { delta: number | null }) {
   if (delta === null) {
     return (
-      <span className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--blue-tint)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--blue)] uppercase">
+      <span className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--blue-tint)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--blue-text)] uppercase">
         <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
         NEW
       </span>
@@ -17,7 +17,7 @@ function RankChangeBadge({ delta }: { delta: number | null }) {
   }
   if (delta > 0) {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-[var(--radius-pill)] bg-[var(--teal-tint)] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[var(--teal-deep)]">
+      <span className="inline-flex items-center gap-0.5 rounded-[var(--radius-pill)] bg-[var(--teal-tint)] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[var(--aqua)]">
         <ArrowUp className="h-2.5 w-2.5" aria-hidden="true" />
         +{delta}
       </span>
@@ -25,14 +25,14 @@ function RankChangeBadge({ delta }: { delta: number | null }) {
   }
   if (delta < 0) {
     return (
-      <span className="inline-flex items-center gap-0.5 rounded-[var(--radius-pill)] bg-[var(--crimson-tint)] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[var(--crimson)]">
+      <span className="inline-flex items-center gap-0.5 rounded-[var(--radius-pill)] bg-[var(--crimson-tint)] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[var(--red)]">
         <ArrowDown className="h-2.5 w-2.5" aria-hidden="true" />
         {delta}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-0.5 font-mono text-[11px] font-semibold text-[var(--muted)]">
+    <span className="inline-flex items-center gap-0.5 font-mono text-[11px] font-semibold text-[var(--text-muted)]">
       <Minus className="h-3 w-3" aria-hidden="true" />
     </span>
   );
@@ -58,14 +58,14 @@ export function LeaderboardClient({ standings }: { standings: RankedCollegeStand
           <div className="flex flex-wrap justify-center gap-3">
             <Link
               href="/events"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--ink)] px-5 py-2 text-sm font-semibold text-[var(--ivory)]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-white"
             >
               <span>Browse 22 Competitions</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <Link
               href="/schedule"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 px-5 py-2 text-sm font-semibold text-[var(--ink)]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 px-5 py-2 text-sm font-semibold text-[var(--text)]"
             >
               <span>View Schedule</span>
             </Link>
@@ -76,14 +76,14 @@ export function LeaderboardClient({ standings }: { standings: RankedCollegeStand
   }
 
   return (
-    <Card className="border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 text-[var(--ink)] shadow-[var(--shadow-2)] sm:p-8">
+    <Card className="border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 text-[var(--text)] shadow-[var(--shadow-2)] sm:p-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
         <div>
           <Badge tone="gold">Approved Standings</Badge>
-          <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
             College Leaderboard ({filtered.length})
           </h2>
-          <p className="mt-1 text-xs text-[var(--muted)]">
+          <p className="mt-1 text-xs text-[var(--text-muted)]">
             Tie-break: Total Points → 1st Places → 2nd Places → 3rd Places (shared rank shown as T-rank).
           </p>
         </div>
@@ -100,7 +100,7 @@ export function LeaderboardClient({ standings }: { standings: RankedCollegeStand
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-[var(--border-subtle)] text-xs font-bold text-[var(--blue)] uppercase">
+            <tr className="border-b border-[var(--border-subtle)] text-xs font-bold text-[var(--blue-text)] uppercase">
               <th className="py-3 pr-4">Rank</th>
               <th className="py-3 pr-4">College</th>
               <th className="py-3 pr-4 text-right">Participants</th>
@@ -113,12 +113,12 @@ export function LeaderboardClient({ standings }: { standings: RankedCollegeStand
             {filtered.map((row) => {
               const rowClass =
                 row.rank === 1
-                  ? "bg-[var(--gold-tint)] text-[var(--ink)]"
+                  ? "bg-[var(--gold-tint)] text-[var(--text)]"
                   : row.rank === 2
-                    ? "bg-[var(--blue-tint)] text-[var(--ink)]"
+                    ? "bg-[var(--blue-tint)] text-[var(--text)]"
                     : row.rank === 3
-                      ? "bg-[var(--magenta-tint)] text-[var(--ink)]"
-                      : "text-[var(--ink)]";
+                      ? "bg-[var(--magenta-tint)] text-[var(--text)]"
+                      : "text-[var(--text)]";
               const isExpanded = expandedCollegeKey === row.collegeKey;
               const initials = row.college
                 .split(/\s+/)
@@ -145,12 +145,12 @@ export function LeaderboardClient({ standings }: { standings: RankedCollegeStand
                           <img
                             src={row.logoUrl}
                             alt=""
-                            className="h-8 w-8 shrink-0 rounded-full border border-[var(--ink)]/15 bg-white object-contain p-0.5"
+                            className="h-8 w-8 shrink-0 rounded-full border border-[var(--border-strong)]/15 bg-[var(--surface-card)] object-contain p-0.5"
                           />
                         ) : (
                           <span
                             aria-hidden="true"
-                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--ink)]/15 bg-[var(--paper)] font-mono text-xs font-extrabold text-[var(--ink)]"
+                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)]/15 bg-[var(--bg-alt)] font-mono text-xs font-extrabold text-[var(--text)]"
                           >
                             {initials || "TC"}
                           </span>
@@ -163,11 +163,11 @@ export function LeaderboardClient({ standings }: { standings: RankedCollegeStand
                     </td>
                     <td className="py-3 pr-4 text-right">
                       <span className="font-mono font-bold">{row.achievementsCount}</span>
-                      <span className="ml-1.5 text-[11px] text-[var(--muted)]">
+                      <span className="ml-1.5 text-[11px] text-[var(--text-muted)]">
                         ({row.gold}G / {row.silver}S / {row.bronze}B)
                       </span>
                     </td>
-                    <td className="py-3 pr-4 text-right font-mono font-extrabold text-[var(--blue)]">
+                    <td className="py-3 pr-4 text-right font-mono font-extrabold text-[var(--blue-text)]">
                       {row.points}
                     </td>
                     <td className="py-3 text-right">
@@ -177,7 +177,7 @@ export function LeaderboardClient({ standings }: { standings: RankedCollegeStand
                         onClick={() =>
                           setExpandedCollegeKey(isExpanded ? null : row.collegeKey)
                         }
-                        className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 bg-white px-3 py-1 text-xs font-bold text-[var(--ink)] hover:bg-[var(--paper)]"
+                        className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 bg-[var(--surface-card)] px-3 py-1 text-xs font-bold text-[var(--text)] hover:bg-[var(--bg-alt)]"
                       >
                         <span>Ledger ({row.history.length})</span>
                         {isExpanded ? (
@@ -190,13 +190,13 @@ export function LeaderboardClient({ standings }: { standings: RankedCollegeStand
                   </tr>
 
                   {isExpanded ? (
-                    <tr className="bg-[var(--paper)]/70">
+                    <tr className="bg-[var(--bg-alt)]/70">
                       <td colSpan={6} className="px-4 py-3">
-                        <p className="mb-2 font-mono text-[11px] font-bold tracking-wider text-[var(--blue)] uppercase">
+                        <p className="mb-2 font-mono text-[11px] font-bold tracking-wider text-[var(--blue-text)] uppercase">
                           Append-Only Points History — {row.college}
                         </p>
                         {row.history.length === 0 ? (
-                          <p className="text-xs text-[var(--muted)]">
+                          <p className="text-xs text-[var(--text-muted)]">
                             No ledger entries recorded.
                           </p>
                         ) : (
@@ -204,25 +204,25 @@ export function LeaderboardClient({ standings }: { standings: RankedCollegeStand
                             {row.history.map((h) => (
                               <li
                                 key={h.id}
-                                className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--ink)]/10 bg-white px-3 py-2"
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--border-strong)]/10 bg-[var(--surface-card)] px-3 py-2"
                               >
                                 <div>
-                                  <span className="font-bold text-[var(--ink)]">
+                                  <span className="font-bold text-[var(--text)]">
                                     {h.eventTitle}
                                   </span>{" "}
-                                  · <span className="text-[var(--muted)]">{h.reason}</span>
+                                  · <span className="text-[var(--text-muted)]">{h.reason}</span>
                                 </div>
                                 <div className="flex items-center gap-3 font-mono">
                                   <span
                                     className={
                                       h.pointsDelta < 0
-                                        ? "font-extrabold text-[var(--crimson)]"
-                                        : "font-extrabold text-[var(--teal-deep)]"
+                                        ? "font-extrabold text-[var(--red)]"
+                                        : "font-extrabold text-[var(--aqua)]"
                                     }
                                   >
                                     {h.pointsDelta >= 0 ? `+${h.pointsDelta}` : h.pointsDelta} pts
                                   </span>
-                                  <span className="text-[11px] text-[var(--muted)]">
+                                  <span className="text-[11px] text-[var(--text-muted)]">
                                     {h.createdAtIst}
                                   </span>
                                 </div>

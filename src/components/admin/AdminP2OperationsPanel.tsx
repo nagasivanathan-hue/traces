@@ -156,10 +156,10 @@ export function AdminP2OperationsPanel() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <Badge tone="gold">L2 Grandfathering · Google Form CSV</Badge>
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
               Legacy Registration Import (all_events entitlement)
             </h2>
-            <p className="mt-1 text-xs text-[var(--muted)]">
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
               Deduplicates by mobile + DOB + name, marks <code>source=&apos;legacy_import&apos;</code>{" "}
               and <code>entitlement=&apos;all_events&apos;</code> without re-charging, and assigns
               permanent <code>TRACESTONE_27_XXXXXXXX</code> IDs.
@@ -167,7 +167,7 @@ export function AdminP2OperationsPanel() {
           </div>
           <a
             href="/api/admin/id-delivery"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--ink)] px-4 py-2 text-xs font-bold text-[var(--ivory)]"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-xs font-bold text-white"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Export ID Delivery List CSV</span>
@@ -183,18 +183,18 @@ export function AdminP2OperationsPanel() {
           <Input label="Events Col (Optional)" value={eventsCol} onChange={(e) => setEventsCol(e.target.value)} />
           <Input label="UTR Ref Col (Optional)" value={utrCol} onChange={(e) => setUtrCol(e.target.value)} />
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold text-[var(--ink)]">Upload CSV File</span>
+            <span className="text-sm font-semibold text-[var(--text)]">Upload CSV File</span>
             <input
               type="file"
               accept=".csv,text/csv"
               onChange={handleFileChange}
-              className="text-xs text-[var(--muted)]"
+              className="text-xs text-[var(--text-muted)]"
             />
           </label>
         </div>
 
         <label className="block">
-          <span className="mb-1 block text-xs font-bold text-[var(--muted)] uppercase">
+          <span className="mb-1 block text-xs font-bold text-[var(--text-muted)] uppercase">
             CSV Contents
           </span>
           <textarea
@@ -202,7 +202,7 @@ export function AdminP2OperationsPanel() {
             value={csvText}
             onChange={(e) => setCsvText(e.target.value)}
             placeholder="Full Name,Date of Birth,Mobile,College Name,Payment Status,Events"
-            className="w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] p-3 font-mono text-xs text-[var(--ink)]"
+            className="w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] p-3 font-mono text-xs text-[var(--text)]"
           />
         </label>
 
@@ -211,7 +211,7 @@ export function AdminP2OperationsPanel() {
             type="button"
             disabled={busyImport}
             onClick={() => runImport("dry_run")}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/25 px-5 py-2 text-xs font-bold text-[var(--ink)]"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/25 px-5 py-2 text-xs font-bold text-[var(--text)]"
           >
             <Upload className="h-4 w-4" aria-hidden="true" />
             <span>Dry-Run Preview</span>
@@ -220,15 +220,15 @@ export function AdminP2OperationsPanel() {
             type="button"
             disabled={busyImport || !preview || preview.validNewCount === 0}
             onClick={() => runImport("commit")}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-xs font-bold text-[var(--ivory)] disabled:opacity-45"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-xs font-bold text-white disabled:opacity-45"
           >
             <span>Commit Valid Rows ({preview?.validNewCount ?? 0})</span>
           </button>
         </div>
 
         {preview ? (
-          <div className="rounded-[var(--radius-md)] bg-[var(--paper)] p-4 text-xs">
-            <p className="font-bold text-[var(--ink)]">
+          <div className="rounded-[var(--radius-md)] bg-[var(--bg-alt)] p-4 text-xs">
+            <p className="font-bold text-[var(--text)]">
               Dry Run: {preview.totalRows} total · {preview.validNewCount} new ·{" "}
               {preview.duplicateCsvCount} CSV dupes · {preview.duplicateDbCount} DB dupes ·{" "}
               {preview.invalidCount} invalid
@@ -237,7 +237,7 @@ export function AdminP2OperationsPanel() {
         ) : null}
 
         {commitResult ? (
-          <div className="rounded-[var(--radius-md)] border border-[var(--teal)] bg-[var(--teal-tint)] p-4 text-xs text-[var(--ink)]">
+          <div className="rounded-[var(--radius-md)] border border-[var(--teal)] bg-[var(--teal-tint)] p-4 text-xs text-[var(--text)]">
             <p className="font-bold">
               Committed {commitResult.importedCount} participant(s) with Legacy pass (all events).
             </p>
@@ -249,7 +249,7 @@ export function AdminP2OperationsPanel() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Badge tone="blue">P2 Reconciliation</Badge>
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
               Payment &amp; Order Mismatch Report
             </h2>
           </div>
@@ -258,7 +258,7 @@ export function AdminP2OperationsPanel() {
               type="button"
               disabled={busyRecon}
               onClick={() => runReconciliation(false)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/25 px-4 py-2 text-xs font-bold text-[var(--ink)]"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/25 px-4 py-2 text-xs font-bold text-[var(--text)]"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Check DB Integrity</span>
@@ -267,7 +267,7 @@ export function AdminP2OperationsPanel() {
               type="button"
               disabled={busyRecon}
               onClick={() => runReconciliation(true)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-xs font-bold text-[var(--ivory)]"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-xs font-bold text-white"
             >
               <span>Cross-Check Gateway</span>
             </button>
@@ -275,7 +275,7 @@ export function AdminP2OperationsPanel() {
         </div>
 
         {recon ? (
-          <div className="grid gap-3 rounded-[var(--radius-md)] bg-[var(--paper)] p-4 text-xs sm:grid-cols-2">
+          <div className="grid gap-3 rounded-[var(--radius-md)] bg-[var(--bg-alt)] p-4 text-xs sm:grid-cols-2">
             <p>
               Orders: <strong>{recon.summary.totalOrders}</strong> · Payments:{" "}
               <strong>{recon.summary.totalPayments}</strong> · Mode:{" "}

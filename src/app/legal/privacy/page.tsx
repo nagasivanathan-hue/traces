@@ -13,11 +13,11 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
+    <main className="min-h-[70vh] bg-[var(--bg)] py-12 sm:py-16">
       <div className="mx-auto max-w-3xl px-4 sm:px-8">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--blue)] hover:underline"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--blue-text)] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to Home</span>
@@ -25,18 +25,18 @@ export default function PrivacyPage() {
 
         <div className="mt-6">
           <Badge tone="ink">Legal · Owner-Reviewed Template</Badge>
-          <h1 className="text-display-lg mt-3 text-[var(--ink)]">Privacy Notice</h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">
+          <h1 className="text-display-lg mt-3 text-[var(--text)]">Privacy Notice</h1>
+          <p className="mt-2 text-sm text-[var(--text-muted)]">
             {siteConfig.name} 2027 · {siteConfig.presentedBy}, {siteConfig.college}
           </p>
         </div>
 
         <Card className="mt-8 space-y-6 p-6 sm:p-8">
           <section>
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)]">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--text)]">
               1. Participant &amp; Registration Data
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
               {siteConfig.presentedBy} collects only the details required to verify participant
               eligibility, allocate unique competition IDs, and manage festival check-in (full name,
               date of birth, institution, department, year, mobile number, and optional email).
@@ -45,10 +45,10 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)]">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--text)]">
               2. Lookup &amp; Local Storage
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
               Shortlists and draft registration progress stay in browser storage until submitted.
               Participant lookup verifies only your Participant ID + Date of Birth and hides
               sensitive fields from public responses.
@@ -56,12 +56,12 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)]">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--text)]">
               3. Contact
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
               For privacy questions regarding {siteConfig.name} 2027, email{" "}
-              <EmailAddress className="font-semibold text-[var(--ink)]" />.
+              <EmailAddress className="font-semibold text-[var(--text)]" />.
             </p>
           </section>
         </Card>

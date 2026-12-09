@@ -316,42 +316,42 @@ export function AdminDashboardClient({
       {/* KPI Metrics */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Card accentVar="var(--magenta)" className="p-5">
-          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)] uppercase">
+          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)] uppercase">
             Participants
           </p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--ink)]">
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--text)]">
             {metrics.participants}
           </p>
         </Card>
         <Card accentVar="var(--blue)" className="p-5">
-          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)] uppercase">
+          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)] uppercase">
             Registrations
           </p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--ink)]">
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--text)]">
             {metrics.registrations}
           </p>
         </Card>
         <Card accentVar="var(--purple)" className="p-5">
-          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)] uppercase">
+          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)] uppercase">
             Colleges
           </p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--ink)]">
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--text)]">
             {metrics.colleges}
           </p>
         </Card>
         <Card accentVar="var(--teal)" className="p-5">
-          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)] uppercase">
+          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)] uppercase">
             Check-Ins
           </p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--ink)]">
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--text)]">
             {metrics.attendance}
           </p>
         </Card>
         <Card accentVar="var(--gold)" className="p-5">
-          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)] uppercase">
+          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)] uppercase">
             Results Live
           </p>
-          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--ink)]">
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--text)]">
             {metrics.publishedResults}
           </p>
         </Card>
@@ -360,14 +360,14 @@ export function AdminDashboardClient({
       <div className="flex flex-wrap gap-3">
         <Link
           href="/admin/scanner"
-          className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-5 py-2 text-sm font-bold text-[var(--ivory)]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta)] px-5 py-2 text-sm font-bold text-[var(--night)]"
         >
           <QrCode className="h-4 w-4" aria-hidden="true" />
           <span>Open Event QR Check-In Scanner</span>
         </Link>
         <Link
           href="/lookup"
-          className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 px-5 py-2 text-sm font-bold text-[var(--ink)]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 px-5 py-2 text-sm font-bold text-[var(--text)]"
         >
           <Search className="h-4 w-4" aria-hidden="true" />
           <span>Participant Lookup</span>
@@ -391,13 +391,13 @@ export function AdminDashboardClient({
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
                     <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold text-[var(--muted)] uppercase">
+                      <span className="mb-1.5 block text-xs font-bold text-[var(--text-muted)] uppercase">
                         College
                       </span>
                       <select
                         value={collegeFilter}
                         onChange={(e) => setCollegeFilter(e.target.value)}
-                        className="min-h-11 rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-semibold"
+                        className="min-h-11 rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-2 text-sm font-semibold"
                       >
                         <option value="all">All Colleges</option>
                         {colleges.map((c) => (
@@ -408,13 +408,13 @@ export function AdminDashboardClient({
                       </select>
                     </label>
                     <label className="block">
-                      <span className="mb-1.5 block text-xs font-bold text-[var(--muted)] uppercase">
+                      <span className="mb-1.5 block text-xs font-bold text-[var(--text-muted)] uppercase">
                         Event
                       </span>
                       <select
                         value={eventFilter}
                         onChange={(e) => setEventFilter(e.target.value)}
-                        className="min-h-11 rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-semibold"
+                        className="min-h-11 rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-2 text-sm font-semibold"
                       >
                         <option value="all">All Events</option>
                         {events.map((ev) => (
@@ -427,7 +427,7 @@ export function AdminDashboardClient({
                   </div>
                   <a
                     href="/api/admin/exports/report?scope=participants&format=csv"
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--ink)] px-4 py-1.5 text-xs font-bold text-[var(--ivory)]"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-white"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Export Audit-Logged CSV</span>
@@ -435,14 +435,14 @@ export function AdminDashboardClient({
                 </div>
 
                 {filteredParticipants.length === 0 ? (
-                  <p className="text-sm text-[var(--muted)]">
+                  <p className="text-sm text-[var(--text-muted)]">
                     No participant records match your filter.
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
                       <thead>
-                        <tr className="border-b border-[var(--ink)]/15 text-xs font-bold text-[var(--muted)] uppercase">
+                        <tr className="border-b border-[var(--border-strong)]/15 text-xs font-bold text-[var(--text-muted)] uppercase">
                           <th className="py-2 pr-4">Participant ID</th>
                           <th className="py-2 pr-4">Name &amp; Mobile</th>
                           <th className="py-2 pr-4">College</th>
@@ -451,17 +451,17 @@ export function AdminDashboardClient({
                           <th className="py-2">Admin ID Card</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[var(--ink)]/10">
+                      <tbody className="divide-y divide-[var(--ivory)]/10">
                         {filteredParticipants.slice(0, 50).map((p) => (
                           <tr key={p.participantCode}>
-                            <td className="py-2.5 pr-4 font-[family-name:var(--font-mono)] font-bold text-[var(--magenta-deep)]">
+                            <td className="py-2.5 pr-4 font-[family-name:var(--font-mono)] font-bold text-[var(--magenta-text)]">
                               {p.participantCode}
                             </td>
                             <td className="py-2.5 pr-4">
                               <p className="font-semibold">{p.fullName}</p>
-                              <p className="font-mono text-xs text-[var(--muted)]">{p.phone}</p>
+                              <p className="font-mono text-xs text-[var(--text-muted)]">{p.phone}</p>
                             </td>
-                            <td className="py-2.5 pr-4 text-[var(--muted)]">{p.collegeName}</td>
+                            <td className="py-2.5 pr-4 text-[var(--text-muted)]">{p.collegeName}</td>
                             <td className="py-2.5 pr-4">
                               <select
                                 aria-label={`Payment status for ${p.fullName}`}
@@ -469,7 +469,7 @@ export function AdminDashboardClient({
                                 onChange={(e) =>
                                   void handleUpdatePaymentStatus(p.id, e.target.value)
                                 }
-                                className="min-h-8 rounded-[var(--radius-sm)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-2 py-1 text-xs font-bold"
+                                className="min-h-8 rounded-[var(--radius-sm)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-2 py-1 text-xs font-bold"
                               >
                                 <option value="pending">pending</option>
                                 <option value="paid">paid</option>
@@ -483,13 +483,13 @@ export function AdminDashboardClient({
                               <div className="flex gap-1.5">
                                 <a
                                   href={`/api/admin/exports/card?participantId=${encodeURIComponent(p.participantCode)}&format=pdf`}
-                                  className="rounded border border-[var(--ink)]/20 px-2 py-1 text-xs font-bold text-[var(--blue)] hover:bg-[var(--paper)]"
+                                  className="rounded border border-[var(--border-strong)]/20 px-2 py-1 text-xs font-bold text-[var(--blue-text)] hover:bg-[var(--bg-alt)]"
                                 >
                                   PDF
                                 </a>
                                 <a
                                   href={`/api/admin/exports/card?participantId=${encodeURIComponent(p.participantCode)}&format=png`}
-                                  className="rounded border border-[var(--ink)]/20 px-2 py-1 text-xs font-bold text-[var(--ink)] hover:bg-[var(--paper)]"
+                                  className="rounded border border-[var(--border-strong)]/20 px-2 py-1 text-xs font-bold text-[var(--text)] hover:bg-[var(--bg-alt)]"
                                 >
                                   PNG
                                 </a>
@@ -509,9 +509,9 @@ export function AdminDashboardClient({
             label: "Events & Live Status",
             content: (
               <Card className="space-y-4 p-6">
-                <div className="flex items-center gap-2 text-[var(--blue)]">
+                <div className="flex items-center gap-2 text-[var(--blue-text)]">
                   <Sliders className="h-4 w-4" aria-hidden="true" />
-                  <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+                  <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)]">
                     Live Event &amp; Registration Status Control
                   </h2>
                 </div>
@@ -519,11 +519,11 @@ export function AdminDashboardClient({
                   {eventRows.map((ev) => (
                     <div
                       key={ev.slug}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--ink)]/10 bg-[var(--paper)] px-4 py-3 text-sm"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-strong)]/10 bg-[var(--bg-alt)] px-4 py-3 text-sm"
                     >
                       <div>
-                        <p className="font-bold text-[var(--ink)]">{ev.title}</p>
-                        <p className="text-xs text-[var(--muted)]">
+                        <p className="font-bold text-[var(--text)]">{ev.title}</p>
+                        <p className="text-xs text-[var(--text-muted)]">
                           Day {ev.day} · {ev.timeDisplay} · {ev.venueName}
                         </p>
                       </div>
@@ -533,7 +533,7 @@ export function AdminDashboardClient({
                         onChange={(e) =>
                           void handleStatusChange(ev.slug, e.target.value as EventLifecycleStatus)
                         }
-                        className="min-h-10 rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-1.5 text-xs font-bold"
+                        className="min-h-10 rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-1.5 text-xs font-bold"
                       >
                         {(Object.keys(EVENT_STATUS_LABELS) as EventLifecycleStatus[]).map((st) => (
                           <option key={st} value={st}>
@@ -555,19 +555,19 @@ export function AdminDashboardClient({
                 <Card className="p-6">
                   <div className="flex items-center gap-2 text-[var(--gold)]">
                     <Trophy className="h-5 w-5" aria-hidden="true" />
-                    <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+                    <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)]">
                       Publish Competition Result
                     </h2>
                   </div>
                   <form onSubmit={handlePublishResult} className="mt-4 space-y-3">
                     <label className="block">
-                      <span className="mb-1 block text-xs font-bold text-[var(--muted)] uppercase">
+                      <span className="mb-1 block text-xs font-bold text-[var(--text-muted)] uppercase">
                         Event
                       </span>
                       <select
                         value={resEventSlug}
                         onChange={(e) => setResEventSlug(e.target.value)}
-                        className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-semibold"
+                        className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-2 text-sm font-semibold"
                       >
                         {events.map((ev) => (
                           <option key={ev.slug} value={ev.slug}>
@@ -609,7 +609,7 @@ export function AdminDashboardClient({
                         onChange={(e) => setResPoints(Number(e.target.value) || 0)}
                       />
                     </div>
-                    <label className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
+                    <label className="flex items-center gap-2 text-xs font-semibold text-[var(--text)]">
                       <input
                         type="checkbox"
                         checked={resPublishNow}
@@ -619,14 +619,14 @@ export function AdminDashboardClient({
                     </label>
                     <button
                       type="submit"
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--ivory)]"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white"
                     >
                       {resPublishNow ? "Save & Publish Result" : "Save Result Draft"}
                     </button>
                   </form>
 
-                  <form onSubmit={handleSavePointsConfig} className="mt-6 space-y-3 border-t border-[var(--ink)]/10 pt-5">
-                    <h3 className="font-[family-name:var(--font-display)] text-sm font-extrabold text-[var(--ink)] uppercase">
+                  <form onSubmit={handleSavePointsConfig} className="mt-6 space-y-3 border-t border-[var(--border-strong)]/10 pt-5">
+                    <h3 className="font-[family-name:var(--font-display)] text-sm font-extrabold text-[var(--text)] uppercase">
                       Editable Points Config (`points_config`)
                     </h3>
                     <div className="grid grid-cols-2 gap-2.5">
@@ -649,7 +649,7 @@ export function AdminDashboardClient({
                     <button
                       type="submit"
                       disabled={savingTiers}
-                      className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] border border-[var(--ink)]/20 bg-[var(--paper)] px-4 py-1.5 text-xs font-bold text-[var(--ink)] disabled:opacity-50"
+                      className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 bg-[var(--bg-alt)] px-4 py-1.5 text-xs font-bold text-[var(--text)] disabled:opacity-50"
                     >
                       {savingTiers ? "Saving…" : "Update Points Tiers"}
                     </button>
@@ -657,23 +657,23 @@ export function AdminDashboardClient({
                 </Card>
 
                 <Card className="p-6">
-                  <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+                  <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)]">
                     Recorded Results ({resultRows.length})
                   </h2>
                   {resultRows.length === 0 ? (
-                    <p className="mt-3 text-sm text-[var(--muted)]">No results entered yet.</p>
+                    <p className="mt-3 text-sm text-[var(--text-muted)]">No results entered yet.</p>
                   ) : (
                     <ul className="mt-3 space-y-2 text-sm">
                       {resultRows.map((r) => (
                         <li
                           key={r.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] bg-[var(--paper)] px-3 py-2"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] bg-[var(--bg-alt)] px-3 py-2"
                         >
                           <div>
                             <p className="font-bold">
                               #{r.position} · {r.participantOrTeam} ({r.points} pts)
                             </p>
-                            <p className="text-xs text-[var(--muted)]">
+                            <p className="text-xs text-[var(--text-muted)]">
                               {r.eventSlug} {r.college ? `· ${r.college}` : ""}
                             </p>
                           </div>
@@ -685,7 +685,7 @@ export function AdminDashboardClient({
                               <button
                                 type="button"
                                 onClick={() => handleToggleResultPublish(r.id, !r.published)}
-                                className="rounded-[var(--radius-pill)] border border-[var(--ink)]/20 bg-white px-2.5 py-1 text-xs font-bold text-[var(--ink)]"
+                                className="rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 bg-[var(--surface-card)] px-2.5 py-1 text-xs font-bold text-[var(--text)]"
                               >
                                 {r.published ? "Unpublish" : "Publish"}
                               </button>
@@ -705,9 +705,9 @@ export function AdminDashboardClient({
             content: (
               <div className="grid gap-6 md:grid-cols-2">
                 <Card className="p-6">
-                  <div className="flex items-center gap-2 text-[var(--magenta-deep)]">
+                  <div className="flex items-center gap-2 text-[var(--magenta-text)]">
                     <Megaphone className="h-5 w-5" aria-hidden="true" />
-                    <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+                    <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)]">
                       Publish Festival Announcement
                     </h2>
                   </div>
@@ -725,7 +725,7 @@ export function AdminDashboardClient({
                       onChange={(e) => setAnnBody(e.target.value)}
                     />
                     <label className="block">
-                      <span className="mb-1 block text-xs font-bold text-[var(--muted)] uppercase">
+                      <span className="mb-1 block text-xs font-bold text-[var(--text-muted)] uppercase">
                         Audience
                       </span>
                       <select
@@ -735,7 +735,7 @@ export function AdminDashboardClient({
                             e.target.value as "all" | "college" | "event" | "coordinators"
                           )
                         }
-                        className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-semibold"
+                        className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-2 text-sm font-semibold"
                       >
                         <option value="all">All Participants</option>
                         <option value="college">Selected College</option>
@@ -745,7 +745,7 @@ export function AdminDashboardClient({
                     </label>
                     <button
                       type="submit"
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-5 py-2 text-sm font-bold text-[var(--ivory)]"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--magenta)] px-5 py-2 text-sm font-bold text-[var(--night)]"
                     >
                       Publish Notice
                     </button>
@@ -753,9 +753,9 @@ export function AdminDashboardClient({
                 </Card>
 
                 <Card className="p-6">
-                  <div className="flex items-center gap-2 text-[var(--blue)]">
+                  <div className="flex items-center gap-2 text-[var(--blue-text)]">
                     <Users className="h-5 w-5" aria-hidden="true" />
-                    <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+                    <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)]">
                       Role Access Assignment
                     </h2>
                   </div>
@@ -769,13 +769,13 @@ export function AdminDashboardClient({
                         onChange={(e) => setRoleEmail(e.target.value)}
                       />
                       <label className="block">
-                        <span className="mb-1 block text-xs font-bold text-[var(--muted)] uppercase">
+                        <span className="mb-1 block text-xs font-bold text-[var(--text-muted)] uppercase">
                           Role Level
                         </span>
                         <select
                           value={roleType}
                           onChange={(e) => setRoleType(e.target.value)}
-                          className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-semibold"
+                          className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-2 text-sm font-semibold"
                         >
                           <option value="festival_admin">Festival Admin</option>
                           <option value="event_coordinator">Event Coordinator</option>
@@ -791,14 +791,14 @@ export function AdminDashboardClient({
                       />
                       <button
                         type="submit"
-                        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--ink)] px-5 py-2 text-sm font-bold text-[var(--ivory)]"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white"
                       >
                         <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                         <span>Grant Role</span>
                       </button>
                     </form>
                   ) : (
-                    <p className="mt-3 text-sm text-[var(--muted)]">
+                    <p className="mt-3 text-sm text-[var(--text-muted)]">
                       Only Super Admin accounts can grant or modify committee role assignments.
                     </p>
                   )}

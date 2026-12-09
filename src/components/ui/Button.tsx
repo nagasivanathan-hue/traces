@@ -20,11 +20,11 @@ const SIZE_CLASSES: Record<NonNullable<ButtonProps["size"]>, string> = {
 
 const VARIANT_CLASSES: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary:
-    "group relative overflow-hidden bg-[var(--magenta-deep)] text-white shadow-[var(--shadow-magenta)] hover:bg-[var(--magenta-press)] active:brightness-95 disabled:bg-[var(--magenta-tint)] disabled:text-[var(--muted)] disabled:shadow-none disabled:opacity-100",
+    "group relative overflow-hidden bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] text-[var(--night)] font-extrabold shadow-[var(--glow-magenta)] hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0 disabled:bg-[var(--raised)] disabled:bg-none disabled:text-[var(--text-muted)] disabled:shadow-none disabled:opacity-100",
   secondary:
-    "border-[1.5px] border-[var(--blue)] bg-transparent text-[var(--blue)] hover:bg-[var(--blue-tint)] active:bg-[var(--blue-tint)]/80 disabled:border-[var(--muted)]/35 disabled:text-[var(--muted)] disabled:opacity-100",
+    "border-[1.5px] border-[var(--ivory)]/60 bg-transparent text-[var(--ivory)] hover:border-[var(--gold)] hover:bg-[var(--raised)] hover:text-[var(--gold)] active:bg-[var(--raised)]/80 disabled:border-[var(--border-soft)] disabled:text-[var(--text-muted)] disabled:opacity-100",
   ghost:
-    "bg-transparent text-[var(--ink)] hover:bg-[var(--paper)] active:bg-[var(--paper)]/80",
+    "bg-transparent text-[var(--soft)] hover:bg-[var(--raised)] hover:text-[var(--ivory)] active:bg-[var(--raised)]/80",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -60,13 +60,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         )}
         {...props}
       >
-        {variant === "primary" && !isDisabled && (
-          <span
-            aria-hidden="true"
-            style={{ backgroundImage: "var(--gradient-sunrise)" }}
-            className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-20"
-          />
-        )}
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         ) : (

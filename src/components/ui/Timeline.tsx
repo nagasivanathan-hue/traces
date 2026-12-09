@@ -34,21 +34,21 @@ export function Timeline({
         <li key={item.id} className="relative">
           <span
             aria-hidden="true"
-            style={{ backgroundColor: item.accent ?? "var(--blue)" }}
-            className="absolute top-1.5 -left-[33px] h-4 w-4 rounded-full border-2 border-[var(--ivory)] shadow-xs"
+            style={{ backgroundColor: item.accent ?? "var(--aqua)" }}
+            className="absolute top-1.5 -left-[33px] h-4 w-4 rounded-full border-2 border-[var(--night)] shadow-xs"
           />
-          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[var(--shadow-1)]">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-soft)] bg-[var(--surface-card)] p-4 shadow-[var(--shadow-1)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-wide text-[var(--blue)] uppercase">
+              <span className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-wide text-[var(--aqua)] uppercase">
                 {item.time}
               </span>
               {item.badge}
             </div>
-            <p className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ink)]">
+            <p className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ivory)]">
               {item.title}
             </p>
             {item.subtitle ? (
-              <p className="mt-1 text-sm text-[var(--muted)]">{item.subtitle}</p>
+              <p className="mt-1 text-sm text-[var(--soft)]">{item.subtitle}</p>
             ) : null}
           </div>
         </li>

@@ -86,20 +86,20 @@ export function LoginClient({ authReady }: { authReady: boolean }) {
   return (
     <Card className="p-6 sm:p-8">
       {!authReady ? (
-        <div className="mb-6 rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--ink)]">
+        <div className="mb-6 rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--text)]">
           Database and authentication services are currently offline or pending provisioning.
           Account sign-in activates immediately once server configuration is active.
         </div>
       ) : null}
 
-      <div className="mb-6 flex gap-2 border-b border-[var(--ink)]/12 pb-4">
+      <div className="mb-6 flex gap-2 border-b border-[var(--border-strong)]/12 pb-4">
         <button
           type="button"
           onClick={() => setMode("signin")}
           className={`inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-1.5 text-sm font-bold ${
             mode === "signin"
-              ? "bg-[var(--ink)] text-[var(--ivory)]"
-              : "text-[var(--muted)] hover:bg-[var(--paper)]"
+              ? "bg-[var(--blue)] text-white"
+              : "text-[var(--text-muted)] hover:bg-[var(--bg-alt)]"
           }`}
         >
           <LogIn className="h-4 w-4" aria-hidden="true" />
@@ -110,8 +110,8 @@ export function LoginClient({ authReady }: { authReady: boolean }) {
           onClick={() => setMode("signup")}
           className={`inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-1.5 text-sm font-bold ${
             mode === "signup"
-              ? "bg-[var(--ink)] text-[var(--ivory)]"
-              : "text-[var(--muted)] hover:bg-[var(--paper)]"
+              ? "bg-[var(--blue)] text-white"
+              : "text-[var(--text-muted)] hover:bg-[var(--bg-alt)]"
           }`}
         >
           <UserPlus className="h-4 w-4" aria-hidden="true" />
@@ -162,7 +162,7 @@ export function LoginClient({ authReady }: { authReady: boolean }) {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-[var(--ivory)] hover:opacity-95 disabled:opacity-50"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-white hover:opacity-95 disabled:opacity-50"
         >
           <span>
             {submitting
@@ -176,11 +176,11 @@ export function LoginClient({ authReady }: { authReady: boolean }) {
         </button>
       </form>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ink)]/10 pt-4 text-xs text-[var(--muted)]">
-        <Link href="/lookup" className="font-semibold text-[var(--blue)] hover:underline">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-strong)]/10 pt-4 text-xs text-[var(--text-muted)]">
+        <Link href="/lookup" className="font-semibold text-[var(--blue-text)] hover:underline">
           Verify by Participant ID →
         </Link>
-        <Link href="/register" className="font-semibold text-[var(--ink)] hover:underline">
+        <Link href="/register" className="font-semibold text-[var(--text)] hover:underline">
           New Registration →
         </Link>
       </div>

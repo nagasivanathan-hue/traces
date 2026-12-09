@@ -105,38 +105,38 @@ export function HighlightsCarousel() {
           type="button"
           onClick={prev}
           aria-label="Previous highlight"
-          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue)] transition-colors hover:bg-[var(--blue-tint)]"
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue-text)] transition-colors hover:bg-[var(--blue-tint)]"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
 
         <Card
           accentVar={current.accentVar}
-          className="relative flex-1 overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 text-left text-[var(--ink)] shadow-[var(--shadow-2)] sm:p-10"
+          className="relative flex-1 overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 text-left text-[var(--text)] shadow-[var(--shadow-2)] sm:p-10"
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-6 bottom-2 font-[family-name:var(--font-display)] text-7xl font-black text-[var(--ink)]/[0.04] select-none sm:text-8xl"
+            className="pointer-events-none absolute right-6 bottom-2 font-[family-name:var(--font-display)] text-7xl font-black text-[var(--text)]/[0.04] select-none sm:text-8xl"
           >
             T
           </span>
           <div className="relative z-10 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge tone="gold">{current.eyebrow}</Badge>
-              <span className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)]">
+              <span className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)]">
                 {index + 1} / {slides.length}
               </span>
             </div>
-            <h3 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)] sm:text-3xl">
+            <h3 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)] sm:text-3xl">
               {current.title}
             </h3>
-            <p className="max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+            <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
               {current.description}
             </p>
             <div className="pt-2">
               <Link
                 href={current.href}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-5 py-2 text-sm font-bold text-white shadow-[var(--shadow-magenta)] transition-colors hover:bg-[var(--magenta-press)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-5 py-2 text-sm font-bold text-[var(--night)] font-extrabold shadow-[var(--shadow-magenta)] transition-colors hover:brightness-105"
               >
                 <span>{current.ctaLabel}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -149,7 +149,7 @@ export function HighlightsCarousel() {
           type="button"
           onClick={next}
           aria-label="Next highlight"
-          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue)] transition-colors hover:bg-[var(--blue-tint)]"
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue-text)] transition-colors hover:bg-[var(--blue-tint)]"
         >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -166,7 +166,7 @@ export function HighlightsCarousel() {
             aria-label={`Highlight ${idx + 1}: ${s.title}`}
             onClick={() => setIndex(idx)}
             className={`h-2.5 rounded-full transition-all ${
-              idx === index ? "w-8 bg-[var(--magenta-deep)]" : "w-2.5 bg-[var(--ink)]/25 hover:bg-[var(--ink)]/45"
+              idx === index ? "w-8 bg-[var(--magenta-deep)]" : "w-2.5 bg-[var(--ink)]/25 hover:bg-[var(--raised)]/45"
             }`}
           />
         ))}

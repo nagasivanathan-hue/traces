@@ -28,14 +28,14 @@ export default function LookupPage() {
           { name: "Participant Lookup", path: "/lookup" },
         ])}
       />
-      <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
+      <main className="min-h-[70vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-5xl space-y-8 px-4 sm:px-8">
           <div className="max-w-3xl">
             <Badge tone="blue">ID &amp; Date of Birth Verification</Badge>
-            <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+            <h1 className="text-display-lg mt-4 text-[var(--text)]">
               Participant Lookup Portal
             </h1>
-            <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
+            <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
               Enter your permanent Participant ID (for example{" "}
               <code className="font-[family-name:var(--font-mono)] font-bold">
                 TRACESTONE_27_12345678

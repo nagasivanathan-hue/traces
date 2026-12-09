@@ -23,14 +23,14 @@ export default function LoginPage() {
           { name: "Login", path: "/login" },
         ])}
       />
-      <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
+      <main className="min-h-[70vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-xl space-y-6 px-4 sm:px-8">
           <div>
             <Badge tone="purple">Account Access</Badge>
-            <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+            <h1 className="text-display-lg mt-4 text-[var(--text)]">
               Sign In to {siteConfig.name}
             </h1>
-            <p className="mt-2 text-base text-[var(--muted)]">
+            <p className="mt-2 text-base text-[var(--text-muted)]">
               Access your personal festival schedule, digital QR pass, achievements, or organizer
               tools.
             </p>

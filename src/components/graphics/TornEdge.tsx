@@ -10,7 +10,7 @@ export interface TornEdgeProps {
  * Paper-tear SVG section divider between ivory and paper surfaces.
  */
 export function TornEdge({
-  fill = "var(--paper)",
+  fill = "var(--night-deep)",
   flip = false,
   className,
 }: TornEdgeProps) {

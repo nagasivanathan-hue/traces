@@ -65,7 +65,7 @@ export default async function RegisterPage({
           { name: "Register", path: "/register" },
         ])}
       />
-      <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
+      <main className="min-h-[70vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-4xl space-y-8 px-4 sm:px-8">
           <div>
             <Badge tone={closed ? "crimson" : "gold"}>
@@ -73,10 +73,10 @@ export default async function RegisterPage({
                 ? `Registrations Closed (${siteConfig.registrationDeadline.display})`
                 : `Deadline: ${siteConfig.registrationDeadline.display}`}
             </Badge>
-            <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+            <h1 className="text-display-lg mt-4 text-[var(--text)]">
               Register for {siteConfig.name} 2027
             </h1>
-            <p className="mt-2 text-base text-[var(--muted)] sm:text-lg">
+            <p className="mt-2 text-base text-[var(--text-muted)] sm:text-lg">
               {siteConfig.registrationFee.note} {siteConfig.dates.display} at {siteConfig.venueFull}.
             </p>
           </div>
@@ -89,10 +89,10 @@ export default async function RegisterPage({
 
           {closed ? (
             <Card className="p-6">
-              <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+              <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
                 Online registrations have closed
               </h2>
-              <p className="mt-2 text-sm text-[var(--muted)]">
+              <p className="mt-2 text-sm text-[var(--text-muted)]">
                 For queries, reach the desk on {siteConfig.contact.enquiryPhone.display} or{" "}
                 {siteConfig.contact.email}.
               </p>
@@ -107,13 +107,13 @@ export default async function RegisterPage({
             />
           ) : (
             <Card accentVar="var(--blue)" className="space-y-4 p-6 sm:p-8">
-              <div className="flex items-center gap-2 text-[var(--blue)]">
+              <div className="flex items-center gap-2 text-[var(--blue-text)]">
                 <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
-                <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+                <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
                   Official Registration Form Active
                 </h2>
               </div>
-              <p className="text-sm text-[var(--muted)]">
+              <p className="text-sm text-[var(--text-muted)]">
                 Complete your team and solo competition registration through the official{" "}
                 {siteConfig.name} 2027 Google Form until online payment checkout opens.{" "}
                 {siteConfig.registrationFee.note}
@@ -123,14 +123,14 @@ export default async function RegisterPage({
                   href={siteConfig.urls.registration}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-[var(--ivory)] shadow-[var(--shadow-1)]"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-1)]"
                 >
                   <span>Open Official Registration Form</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <Link
                   href="/events"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--ink)] px-5 py-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--ivory)]"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] px-5 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
                 >
                   <span>Browse 22 Events &amp; Rulebooks</span>
                 </Link>

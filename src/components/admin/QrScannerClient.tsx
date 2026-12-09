@@ -347,8 +347,8 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
               </span>
             )}
           </Badge>
-          <span className="text-xs font-semibold text-[var(--muted)]">
-            Cached Roster: <strong className="text-[var(--ink)]">{rosterEntries.length}</strong>{" "}
+          <span className="text-xs font-semibold text-[var(--text-muted)]">
+            Cached Roster: <strong className="text-[var(--text)]">{rosterEntries.length}</strong>{" "}
             {syncedAtIso ? `· Synced ${new Date(syncedAtIso).toLocaleTimeString()}` : "· Not synced yet"}
           </span>
         </div>
@@ -358,9 +358,9 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
             type="button"
             disabled={syncingRoster}
             onClick={syncRosterSnapshot}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 bg-white px-4 py-1.5 text-xs font-bold text-[var(--ink)] disabled:opacity-50"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 bg-[var(--surface-card)] px-4 py-1.5 text-xs font-bold text-[var(--text)] disabled:opacity-50"
           >
-            <DownloadCloud className="h-4 w-4 text-[var(--blue)]" aria-hidden="true" />
+            <DownloadCloud className="h-4 w-4 text-[var(--blue-text)]" aria-hidden="true" />
             <span>{syncingRoster ? "Syncing Roster…" : "Pre-sync Roster to Device"}</span>
           </button>
 
@@ -369,7 +369,7 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
               type="button"
               disabled={flushingQueue || !isOnline}
               onClick={flushQueue}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-4 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-4 py-1.5 text-xs font-bold text-[var(--night)] font-extrabold disabled:opacity-50"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Sync {offlineQueue.length} Queued Check-In(s)</span>
@@ -381,12 +381,12 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
           <Card accentVar="var(--blue)" className="space-y-4 p-6">
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
               1. Check-In Gate &amp; Competition
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-1.5 block text-xs font-bold text-[var(--muted)] uppercase">
+                <span className="mb-1.5 block text-xs font-bold text-[var(--text-muted)] uppercase">
                   Check-In Gate / Mode
                 </span>
                 <select
@@ -396,7 +396,7 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
                       e.target.value as "event_reporting" | "campus_gate" | "proshow_gate"
                     )
                   }
-                  className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-semibold text-[var(--ink)]"
+                  className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-2 text-sm font-semibold text-[var(--text)]"
                 >
                   <option value="event_reporting">Event Venue Reporting</option>
                   <option value="campus_gate">Main Campus Gate</option>
@@ -406,13 +406,13 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
 
               {checkType === "event_reporting" ? (
                 <label className="block">
-                  <span className="mb-1.5 block text-xs font-bold text-[var(--muted)] uppercase">
+                  <span className="mb-1.5 block text-xs font-bold text-[var(--text-muted)] uppercase">
                     Assigned Competition
                   </span>
                   <select
                     value={eventSlug}
                     onChange={(e) => setEventSlug(e.target.value)}
-                    className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-semibold text-[var(--ink)]"
+                    className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-2 text-sm font-semibold text-[var(--text)]"
                   >
                     {events.map((ev) => (
                       <option key={ev.slug} value={ev.slug}>
@@ -428,15 +428,15 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
           <Card className="space-y-4 p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <QrCode className="h-5 w-5 text-[var(--magenta-deep)]" aria-hidden="true" />
-                <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+                <QrCode className="h-5 w-5 text-[var(--magenta-text)]" aria-hidden="true" />
+                <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
                   2. ID Search &amp; Camera QR Check-In
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setCameraActive((v) => !v)}
-                className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--ink)] px-4 py-1.5 text-xs font-bold text-[var(--ivory)]"
+                className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-white"
               >
                 {cameraActive ? (
                   <>
@@ -453,21 +453,21 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
             </div>
 
             {cameraActive ? (
-              <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-black">
+              <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-black">
                 <video ref={videoRef} playsInline muted className="aspect-video w-full object-cover" />
                 <canvas ref={canvasRef} className="hidden" />
               </div>
             ) : (
-              <p className="rounded-[var(--radius-md)] bg-[var(--paper)] p-4 text-xs text-[var(--muted)]">
-                Enter any <strong className="text-[var(--ink)]">TRACESTONE_27_XXXXXXXX</strong> or{" "}
-                <strong className="text-[var(--ink)]">TRACES27-XXXXX</strong> Participant ID below,
+              <p className="rounded-[var(--radius-md)] bg-[var(--bg-alt)] p-4 text-xs text-[var(--text-muted)]">
+                Enter any <strong className="text-[var(--text)]">TRACESTONE_27_XXXXXXXX</strong> or{" "}
+                <strong className="text-[var(--text)]">TRACES27-XXXXX</strong> Participant ID below,
                 search the pre-synced roster, or tap Start Camera for QR verification.
               </p>
             )}
 
             <form
               onSubmit={handleManualSubmit}
-              className="flex flex-wrap items-end gap-3 border-t border-[var(--ink)]/10 pt-4"
+              className="flex flex-wrap items-end gap-3 border-t border-[var(--border-strong)]/10 pt-4"
             >
               <div className="min-w-[14rem] flex-1">
                 <Input
@@ -480,14 +480,14 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
               <button
                 type="submit"
                 disabled={submitting || !manualCode.trim()}
-                className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--ivory)] disabled:opacity-50"
+                className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white disabled:opacity-50"
               >
                 <span>{submitting ? "Verifying…" : "Verify & Check In"}</span>
               </button>
             </form>
 
             {rosterEntries.length > 0 ? (
-              <div className="space-y-2 border-t border-[var(--ink)]/10 pt-4">
+              <div className="space-y-2 border-t border-[var(--border-strong)]/10 pt-4">
                 <div className="relative">
                   <Input
                     label="Quick Offline Roster Search (ID, Name, or College)"
@@ -501,16 +501,16 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
                     {filteredRoster.map((entry) => (
                       <li
                         key={entry.participantId}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--paper)] px-3 py-2"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)] px-3 py-2"
                       >
                         <div>
-                          <p className="font-bold text-[var(--ink)]">
+                          <p className="font-bold text-[var(--text)]">
                             {entry.fullName} ·{" "}
-                            <span className="font-mono text-[var(--blue)]">
+                            <span className="font-mono text-[var(--blue-text)]">
                               {entry.publicId || entry.participantCode}
                             </span>
                           </p>
-                          <p className="text-[var(--muted)]">{entry.collegeName}</p>
+                          <p className="text-[var(--text-muted)]">{entry.collegeName}</p>
                         </div>
                         <button
                           type="button"
@@ -520,7 +520,7 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
                               checkInMethod: "manual",
                             })
                           }
-                          className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--ink)] px-3 py-1 text-xs font-bold text-[var(--ivory)]"
+                          className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--blue)] px-3 py-1 text-xs font-bold text-white"
                         >
                           <Search className="h-3 w-3" aria-hidden="true" />
                           <span>Check In</span>
@@ -535,7 +535,7 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
         </div>
 
         <Card className="space-y-4 p-6 lg:col-span-5">
-          <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+          <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
             Live Scan Feedback
           </h2>
 
@@ -545,10 +545,10 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
               aria-live="polite"
               className={
                 latestOutcome.badge === "VALID"
-                  ? "rounded-[var(--radius-md)] border-2 border-[var(--teal-deep)] bg-[var(--teal-tint)] p-4 text-[var(--ink)]"
+                  ? "rounded-[var(--radius-md)] border-2 border-[var(--teal-deep)] bg-[var(--teal-tint)] p-4 text-[var(--text)]"
                   : latestOutcome.badge === "ALREADY CHECKED-IN"
-                    ? "rounded-[var(--radius-md)] border-2 border-[var(--orange)] bg-[var(--gold-tint)] p-4 text-[var(--ink)]"
-                    : "rounded-[var(--radius-md)] border-2 border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-[var(--ink)]"
+                    ? "rounded-[var(--radius-md)] border-2 border-[var(--orange)] bg-[var(--gold-tint)] p-4 text-[var(--text)]"
+                    : "rounded-[var(--radius-md)] border-2 border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-[var(--text)]"
               }
             >
               <div className="flex items-center justify-between gap-2">
@@ -561,7 +561,7 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
               </div>
               <p className="mt-1 text-sm font-semibold">{latestOutcome.message}</p>
               {latestOutcome.participant ? (
-                <p className="mt-1 text-xs text-[var(--muted)]">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   {latestOutcome.participant.participantCode} ·{" "}
                   {latestOutcome.participant.fullName} ({latestOutcome.participant.collegeName})
                 </p>
@@ -570,7 +570,7 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
           ) : null}
 
           {history.length === 0 ? (
-            <p className="mt-3 text-sm text-[var(--muted)]">
+            <p className="mt-3 text-sm text-[var(--text-muted)]">
               Verified check-ins, duplicate alerts, and invalid IDs will appear here with instant
               VALID / ALREADY CHECKED-IN / INVALID badges.
             </p>
@@ -579,24 +579,24 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
               {history.map((item, idx) => (
                 <li
                   key={idx}
-                  className="rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--paper)] p-3 text-sm"
+                  className="rounded-[var(--radius-md)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)] p-3 text-sm"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 font-bold">
                       {item.status === "success" ? (
-                        <CheckCircle2 className="h-4 w-4 text-[var(--teal-deep)]" aria-hidden="true" />
+                        <CheckCircle2 className="h-4 w-4 text-[var(--aqua)]" aria-hidden="true" />
                       ) : item.status === "warning" ? (
                         <AlertTriangle className="h-4 w-4 text-[var(--orange)]" aria-hidden="true" />
                       ) : (
-                        <XCircle className="h-4 w-4 text-[var(--crimson)]" aria-hidden="true" />
+                        <XCircle className="h-4 w-4 text-[var(--red)]" aria-hidden="true" />
                       )}
                       <span>{item.badge}</span>
                     </span>
                     <Badge tone="paper">{item.timestamp}</Badge>
                   </div>
-                  <p className="mt-1 text-xs text-[var(--ink)]">{item.message}</p>
+                  <p className="mt-1 text-xs text-[var(--text)]">{item.message}</p>
                   {item.participant ? (
-                    <p className="mt-0.5 text-xs text-[var(--muted)]">
+                    <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                       {item.participant.participantCode} · {item.participant.fullName} (
                       {item.participant.collegeName})
                     </p>

@@ -59,13 +59,13 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
   return (
     <>
       <header
-        className="sticky top-0 z-[var(--z-nav)] border-b border-[var(--border-subtle)] bg-[var(--ivory)]/92 text-[var(--ink)] backdrop-blur-md transition-colors duration-[var(--dur-2)]"
+        className="sticky top-0 z-[var(--z-nav)] border-b border-[var(--border-soft)] bg-[var(--night)]/80 text-[var(--ivory)] backdrop-blur-md transition-colors duration-[var(--dur-2)]"
       >
       {/* Top Announcement Marquee Bar */}
-      <div className="dark-surface border-b border-[var(--ivory)]/15 bg-[var(--ink)] px-3 text-xs font-semibold text-[var(--ivory)]">
+      <div className="dark-surface border-b border-[var(--border-soft)] bg-[var(--night-deep)] px-3 text-xs font-semibold text-[var(--ivory)]">
         <Marquee className="py-1.5">
           <span className="inline-flex items-center gap-2">
-            <span className="rounded-[var(--radius-pill)] bg-[var(--gold)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-extrabold text-[var(--ink)] uppercase">
+            <span className="rounded-[var(--radius-pill)] bg-[var(--gold)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-extrabold text-[var(--night)] uppercase">
               TRACES &apos;27
             </span>
             <span>{siteConfig.dates.display} · {siteConfig.venueFull}</span>
@@ -89,10 +89,10 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
             aria-label={`${siteConfig.name} 2027 Home`}
             className="flex min-w-0 shrink items-center gap-2 rounded-[var(--radius-md)] px-1 py-1 transition-colors"
           >
-            <div className="w-[104px] max-w-full sm:w-28">
+            <div className="w-[104px] max-w-full rounded-[var(--radius-sm)] bg-[var(--ivory)] px-2 py-1 sm:w-28">
               <TracesWordmark priority textured={false} label={`${siteConfig.name} 2027`} />
             </div>
-            <span className="hidden rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--paper)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--ink)] sm:inline-block">
+            <span className="hidden rounded-[var(--radius-pill)] border border-[var(--border-strong)]/50 bg-[var(--raised)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--ivory)] sm:inline-block">
               2027
             </span>
           </Link>
@@ -117,8 +117,8 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
                   className={cn(
                     "inline-flex min-h-10 items-center rounded-[var(--radius-pill)] px-2.5 py-1.5 text-sm font-semibold transition-colors duration-[var(--dur-1)]",
                     active
-                      ? "bg-[var(--magenta-tint)] text-[var(--ink)] underline decoration-[var(--magenta-deep)] decoration-2 underline-offset-4"
-                      : "text-[var(--ink)] hover:bg-[var(--paper)] hover:text-[var(--blue-hover)]"
+                      ? "bg-[var(--raised)] text-[var(--ivory)] underline decoration-[var(--gold)] decoration-2 underline-offset-4"
+                      : "text-[var(--soft)] hover:bg-[var(--surface)] hover:text-[var(--ivory)]"
                   )}
                 >
                   {item.label}
@@ -135,7 +135,8 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
             ) : enableRegistration ? (
               <Link
                 href={registerHref}
-                className="hidden min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-4 py-2 text-sm font-semibold text-white shadow-[var(--shadow-magenta)] transition-colors hover:bg-[var(--magenta-press)] sm:inline-flex"
+                style={{ backgroundImage: "var(--gradient-hot)" }}
+                className="hidden min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-2 text-sm font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5 sm:inline-flex"
               >
                 <span>Register Now</span>
               </Link>
@@ -144,7 +145,8 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
                 href={registerHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-4 py-2 text-sm font-semibold text-white shadow-[var(--shadow-magenta)] transition-colors hover:bg-[var(--magenta-press)] sm:inline-flex"
+                style={{ backgroundImage: "var(--gradient-hot)" }}
+                className="hidden min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-2 text-sm font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5 sm:inline-flex"
               >
                 <span>Register Now</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -156,7 +158,7 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
               onClick={() => setDrawerOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={drawerOpen}
-              className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-card)] text-[var(--ink)] hover:bg-[var(--paper)]"
+              className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)]/60 bg-[var(--surface)] text-[var(--ivory)] hover:bg-[var(--raised)]"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -184,8 +186,8 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
                   className={cn(
                     "flex min-h-10 items-center rounded-[var(--radius-md)] px-3.5 py-2 text-sm font-semibold transition-colors",
                     active
-                      ? "bg-[var(--ink)] text-[var(--ivory)]"
-                      : "text-[var(--ink)] hover:bg-[var(--paper)]"
+                      ? "bg-[var(--blue)] text-white"
+                      : "text-[var(--soft)] hover:bg-[var(--raised)] hover:text-[var(--ivory)]"
                   )}
                 >
                   {item.label}
@@ -194,8 +196,8 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
             })}
           </nav>
 
-          <div className="mt-4 border-t border-[var(--ink)]/12 pt-4">
-            <p className="px-3.5 pb-1.5 font-[family-name:var(--font-mono)] text-[11px] font-bold tracking-wider text-[var(--muted)] uppercase">
+          <div className="mt-4 border-t border-[var(--border-soft)] pt-4">
+            <p className="px-3.5 pb-1.5 font-[family-name:var(--font-mono)] text-[11px] font-bold tracking-wider text-[var(--dim)] uppercase">
               Participant &amp; Organizer Portals
             </p>
             <nav aria-label="Portal links" className="flex flex-col gap-1">
@@ -210,8 +212,8 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
                     className={cn(
                       "flex min-h-10 items-center rounded-[var(--radius-md)] px-3.5 py-2 text-sm font-semibold transition-colors",
                       active
-                        ? "bg-[var(--blue)] text-[var(--ivory)]"
-                        : "text-[var(--ink)] hover:bg-[var(--paper)]"
+                        ? "bg-[var(--blue)] text-white"
+                        : "text-[var(--soft)] hover:bg-[var(--raised)] hover:text-[var(--ivory)]"
                     )}
                   >
                     {item.label}
@@ -221,14 +223,15 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
             </nav>
           </div>
 
-          <div className="mt-5 space-y-2.5 border-t border-[var(--ink)]/12 pt-4">
+          <div className="mt-5 space-y-2.5 border-t border-[var(--border-soft)] pt-4">
             {closed ? (
               <Badge tone="crimson">Registrations Closed</Badge>
             ) : enableRegistration ? (
               <Link
                 href={registerHref}
                 onClick={() => setDrawerOpen(false)}
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-[var(--ivory)] shadow-[var(--shadow-1)]"
+                style={{ backgroundImage: "var(--gradient-hot)" }}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] px-5 py-2.5 text-sm font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)]"
               >
                 <span>Register for {siteConfig.name}</span>
               </Link>
@@ -237,7 +240,8 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
                 href={registerHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-[var(--ivory)] shadow-[var(--shadow-1)]"
+                style={{ backgroundImage: "var(--gradient-hot)" }}
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] px-5 py-2.5 text-sm font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)]"
               >
                 <span>Register Now</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -248,22 +252,22 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
                 href={siteConfig.urls.rulebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--ink)] px-5 py-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--ivory)]"
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] border-[1.5px] border-[var(--ivory)]/60 px-5 py-2 text-sm font-semibold text-[var(--ivory)] hover:border-[var(--gold)] hover:bg-[var(--raised)]"
               >
                 <span>Official Rulebook</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             ) : (
-              <p className="rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-[var(--paper)] px-3 py-2 text-center text-xs text-[var(--muted)]">
+              <p className="rounded-[var(--radius-md)] border border-[var(--border-soft)] bg-[var(--raised)] px-3 py-2 text-center text-xs text-[var(--soft)]">
                 Combined rulebook PDF awaiting upload — per-event PDFs are on Events pages.
               </p>
             )}
           </div>
 
-          <div className="mt-5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 text-xs text-[var(--muted)]">
-            <p className="font-bold text-[var(--ink)]">{siteConfig.dates.display}</p>
+          <div className="mt-5 rounded-[var(--radius-md)] border border-[var(--border-soft)] bg-[var(--raised)] p-4 text-xs text-[var(--soft)]">
+            <p className="font-bold text-[var(--ivory)]">{siteConfig.dates.display}</p>
             <p className="mt-1">{siteConfig.venueFull}</p>
-            <p className="mt-2 font-semibold text-[var(--crimson)]">
+            <p className="mt-2 font-semibold text-[var(--red)]">
               Deadline: {siteConfig.registrationDeadline.display}
             </p>
           </div>

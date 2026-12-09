@@ -134,7 +134,7 @@ export function CampusExploreClient({
   return (
     <div className="space-y-8">
       {/* Search & Zone Filters */}
-      <div className="space-y-4 rounded-[var(--radius-lg)] border border-[var(--ink)]/12 bg-[var(--paper)] p-5">
+      <div className="space-y-4 rounded-[var(--radius-lg)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)] p-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="w-full max-w-md">
             <Input
@@ -148,7 +148,7 @@ export function CampusExploreClient({
             href={visitData.googleMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-[var(--ivory)]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-white"
           >
             <MapPin className="h-4 w-4" aria-hidden="true" />
             <span>Open TCE in Google Maps</span>
@@ -156,7 +156,7 @@ export function CampusExploreClient({
           </a>
         </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-[var(--ink)]/10 pt-3">
+        <div className="flex flex-wrap gap-2 border-t border-[var(--border-strong)]/10 pt-3">
           {(
             ["All", "Auditoriums", "Seminar Halls", "Halls & Blocks", "Gates & Main Stage", "Facilities"] as const
           ).map((z) => (
@@ -169,25 +169,25 @@ export function CampusExploreClient({
 
       {/* Schematic Interactive Map Board + Selected Details */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="bg-[var(--paper)] p-6 text-[var(--ink)] lg:col-span-7">
+        <Card className="bg-[var(--bg-alt)] p-6 text-[var(--text)] lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
             <div className="flex items-center gap-2">
-              <Compass className="h-4 w-4 text-[var(--blue)]" aria-hidden="true" />
-              <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+              <Compass className="h-4 w-4 text-[var(--blue-text)]" aria-hidden="true" />
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)]">
                 Interactive Campus Venue Directory
               </h2>
             </div>
             <Badge tone="gold">Schematic View</Badge>
           </div>
 
-          <p className="mt-2 text-xs text-[var(--muted)]">
+          <p className="mt-2 text-xs text-[var(--text-muted)]">
             Select a venue pin below to view scheduled TRACES &apos;27 competitions and instructions.
             (Accurate GPS campus overlay map awaits organizer spatial data.)
           </p>
 
           <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
             {filtered.length === 0 ? (
-              <p className="col-span-2 py-6 text-center text-sm text-[var(--muted)]">
+              <p className="col-span-2 py-6 text-center text-sm text-[var(--text-muted)]">
                 No venues match your search.
               </p>
             ) : (
@@ -202,12 +202,12 @@ export function CampusExploreClient({
                     className={`flex items-start gap-2.5 rounded-[var(--radius-md)] border p-3 text-left transition-colors ${
                       isSelected
                         ? "border-[var(--blue)] bg-[var(--blue)] text-white shadow-[var(--shadow-blue)]"
-                        : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink)] hover:border-[var(--blue)] hover:bg-[var(--blue-tint)]"
+                        : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text)] hover:border-[var(--blue)] hover:bg-[var(--blue-tint)]"
                     }`}
                   >
                     <MapPin
                       className={`mt-0.5 h-4 w-4 shrink-0 ${
-                        isSelected ? "text-[var(--gold)]" : "text-[var(--magenta-deep)]"
+                        isSelected ? "text-[var(--gold)]" : "text-[var(--magenta-text)]"
                       }`}
                       aria-hidden="true"
                     />
@@ -217,7 +217,7 @@ export function CampusExploreClient({
                       </p>
                       <p
                         className={`text-xs ${
-                          isSelected ? "text-[var(--ivory)]/80" : "text-[var(--muted)]"
+                          isSelected ? "text-white" : "text-[var(--text-muted)]"
                         }`}
                       >
                         {loc.zone} ·{" "}
@@ -238,19 +238,19 @@ export function CampusExploreClient({
             <>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge tone="teal">{selected.zone}</Badge>
-                <span className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)]">
+                <span className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)]">
                   TCE Madurai
                 </span>
               </div>
-              <h3 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+              <h3 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
                 {selected.name}
               </h3>
-              <p className="mt-2 text-sm text-[var(--muted)]">{selected.summary}</p>
+              <p className="mt-2 text-sm text-[var(--text-muted)]">{selected.summary}</p>
               {selected.slug ? (
                 <div className="mt-3">
                   <Link
                     href={`/explore/${selected.slug}`}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-[var(--ivory)]"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-white"
                   >
                     <span>Open Venue Detail Page</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -259,28 +259,28 @@ export function CampusExploreClient({
               ) : null}
 
               {selected.slots.length > 0 ? (
-                <div className="mt-5 space-y-2.5 border-t border-[var(--ink)]/10 pt-4">
-                  <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--blue)] uppercase">
+                <div className="mt-5 space-y-2.5 border-t border-[var(--border-strong)]/10 pt-4">
+                  <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--blue-text)] uppercase">
                     Scheduled Events at this Venue
                   </p>
                   <ul className="space-y-2">
                     {selected.slots.map((slot) => (
                       <li
                         key={slot.id}
-                        className="rounded-[var(--radius-sm)] bg-[var(--paper)] p-3 text-sm"
+                        className="rounded-[var(--radius-sm)] bg-[var(--bg-alt)] p-3 text-sm"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-[var(--ink)]">{slot.title}</span>
+                          <span className="font-bold text-[var(--text)]">{slot.title}</span>
                           <Badge tone="ink">Day {slot.day}</Badge>
                         </div>
-                        <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--muted)]">
-                          <Calendar className="h-3.5 w-3.5 text-[var(--blue)]" aria-hidden="true" />
+                        <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+                          <Calendar className="h-3.5 w-3.5 text-[var(--blue-text)]" aria-hidden="true" />
                           <span>{slot.timeDisplay}</span>
                         </p>
                         {slot.eventSlug ? (
                           <Link
                             href={`/events/${slot.eventSlug}`}
-                            className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-[var(--blue)] hover:underline"
+                            className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-[var(--blue-text)] hover:underline"
                           >
                             <span>View rules</span>
                             <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -294,8 +294,8 @@ export function CampusExploreClient({
             </>
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
-              <Search className="h-6 w-6 text-[var(--muted)]" aria-hidden="true" />
-              <p className="mt-2 text-sm text-[var(--muted)]">
+              <Search className="h-6 w-6 text-[var(--text-muted)]" aria-hidden="true" />
+              <p className="mt-2 text-sm text-[var(--text-muted)]">
                 Select any campus venue to inspect details.
               </p>
             </div>

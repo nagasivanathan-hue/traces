@@ -34,14 +34,14 @@ export default async function EventsPage() {
           { name: "Events", path: "/events" },
         ])}
       />
-      <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
+      <main className="min-h-[70vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl space-y-12 px-4 sm:px-8">
           <div className="max-w-3xl">
             <Badge tone="magenta">5 Clusters · {siteConfig.prizePool} Prize Pool</Badge>
-            <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+            <h1 className="text-display-lg mt-4 text-[var(--text)]">
               Events &amp; Competitions
             </h1>
-            <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
+            <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
               Choose a cultural cluster or search directly across {events.length} official{" "}
               {siteConfig.name} 2027 competitions on {siteConfig.dates.display} at {siteConfig.venue}.
             </p>
@@ -51,7 +51,7 @@ export default async function EventsPage() {
           <section aria-labelledby="clusters-overview-heading">
             <h2
               id="clusters-overview-heading"
-              className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]"
+              className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]"
             >
               Cultural Clusters
             </h2>
@@ -67,10 +67,10 @@ export default async function EventsPage() {
                     <Badge tone="paper" className="mt-3">
                       {counts[cat.slug] ?? 0} events
                     </Badge>
-                    <h3 className="mt-2 font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--ink)]">
+                    <h3 className="mt-2 font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--text)]">
                       {cat.name}
                     </h3>
-                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[var(--blue)] group-hover:underline">
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[var(--blue-text)] group-hover:underline">
                       <span>Open Cluster</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>

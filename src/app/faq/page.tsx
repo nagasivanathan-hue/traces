@@ -25,13 +25,13 @@ export default function FaqPage() {
           { name: "FAQ", path: "/faq" },
         ])}
       />
-      <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
+      <main className="min-h-[70vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-8">
           <Badge tone="purple">Help &amp; Information</Badge>
-          <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+          <h1 className="text-display-lg mt-4 text-[var(--text)]">
             Frequently Asked Questions
           </h1>
-          <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
+          <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
             Key details on participation, registration deadlines, and festival contacts for{" "}
             {siteConfig.name} 2027.
           </p>
@@ -44,23 +44,23 @@ export default function FaqPage() {
             <FaqClient items={faqData} />
           </div>
 
-          <Card className="mt-10 bg-[var(--paper)] p-6">
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+          <Card className="mt-10 bg-[var(--bg-alt)] p-6">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
               Still have a question?
             </h2>
-            <p className="mt-2 text-sm text-[var(--muted)]">
+            <p className="mt-2 text-sm text-[var(--text-muted)]">
               Reach the {siteConfig.presentedBy} team directly:
             </p>
             <div className="mt-4 flex flex-wrap gap-6 text-sm">
               <a
                 href={siteConfig.contact.enquiryPhone.tel}
-                className="inline-flex items-center gap-2 font-semibold text-[var(--blue)] hover:underline"
+                className="inline-flex items-center gap-2 font-semibold text-[var(--blue-text)] hover:underline"
               >
                 <Phone className="h-4 w-4" aria-hidden="true" />
                 <span>{siteConfig.contact.enquiryPhone.display}</span>
               </a>
-              <span className="inline-flex items-center gap-2 font-semibold text-[var(--ink)]">
-                <Mail className="h-4 w-4 text-[var(--magenta-deep)]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 font-semibold text-[var(--text)]">
+                <Mail className="h-4 w-4 text-[var(--magenta-text)]" aria-hidden="true" />
                 <EmailAddress subject={`${siteConfig.name} 2027 Enquiry`} />
               </span>
               {siteConfig.contact.whatsapp.enabled ? (

@@ -1,21 +1,27 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
 import { FolkBorder, InstagramIcon, TracesWordmark } from "@/components/graphics";
+import { ReplayIntroButton } from "@/components/home/ReplayIntroButton";
 import { EmailAddress, Marquee } from "@/components/ui";
 import { getVerifiedAccreditations, siteConfig } from "@/config/site";
 import { teamData } from "@/data/team";
 
 export interface SiteFooterProps {
   enableRegistration?: boolean;
+  introEnabled?: boolean;
 }
 
-export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
+export function SiteFooter({
+  enableRegistration = false,
+  introEnabled = false,
+}: SiteFooterProps) {
   const verifiedAccreditations = getVerifiedAccreditations();
   const students = teamData.filter((m) => m.group === "Students in Charge");
   const faculty = teamData.filter((m) => m.group === "Faculty Coordinators");
 
   return (
-    <footer className="dark-surface relative overflow-hidden border-t border-[var(--ivory)]/15 bg-[var(--ink)] pb-20 text-[var(--ivory)] sm:pb-16">
+    <footer className="dark-surface relative overflow-hidden bg-[var(--night-deep)] pb-20 text-[var(--ivory)] sm:pb-16">
+      <div className="festival-divider" />
       <FolkBorder side="top" />
 
       {/* Giant subtle wordmark watermark (purely graphical SVG) */}
@@ -62,7 +68,8 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
               {enableRegistration ? (
                 <Link
                   href="/register"
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-4 py-2 text-xs font-bold text-white shadow-[var(--shadow-magenta)] transition-colors hover:bg-[var(--magenta-press)]"
+                  style={{ backgroundImage: "var(--gradient-hot)" }}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-2 text-xs font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5"
                 >
                   <span>Register Now</span>
                 </Link>
@@ -71,7 +78,8 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
                   href={siteConfig.urls.registration}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-4 py-2 text-xs font-bold text-white shadow-[var(--shadow-magenta)] transition-colors hover:bg-[var(--magenta-press)]"
+                  style={{ backgroundImage: "var(--gradient-hot)" }}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-2 text-xs font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5"
                 >
                   <span>Register Now</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -297,9 +305,12 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
           <p>
             © 2027 {siteConfig.presentedBy}, {siteConfig.college}. All rights reserved.
           </p>
-          <p>
-            {siteConfig.name} — {siteConfig.tagline}
-          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <ReplayIntroButton introEnabled={introEnabled} />
+            <p>
+              {siteConfig.name} — {siteConfig.tagline}
+            </p>
+          </div>
         </div>
       </div>
     </footer>

@@ -78,10 +78,10 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
                     </Badge>
                   ) : null}
                   {photo.caption ? (
-                    <p className="text-sm font-semibold text-[var(--ink)]">{photo.caption}</p>
+                    <p className="text-sm font-semibold text-[var(--text)]">{photo.caption}</p>
                   ) : null}
                   {photo.year ? (
-                    <p className="mt-0.5 text-xs text-[var(--muted)]">{photo.year}</p>
+                    <p className="mt-0.5 text-xs text-[var(--text-muted)]">{photo.year}</p>
                   ) : null}
                 </div>
               ) : null}
@@ -107,7 +107,7 @@ export function GalleryClient({ items }: { items: GalleryItem[] }) {
               className="max-h-[70vh] w-full rounded-[var(--radius-md)] object-contain"
             />
             {selected.year ? (
-              <p className="mt-3 text-xs font-semibold text-[var(--muted)]">
+              <p className="mt-3 text-xs font-semibold text-[var(--text-muted)]">
                 Edition: {selected.year}
               </p>
             ) : null}

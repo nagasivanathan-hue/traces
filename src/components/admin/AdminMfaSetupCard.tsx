@@ -92,10 +92,10 @@ export function AdminMfaSetupCard({ email }: { email: string }) {
         <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-[var(--magenta)]" aria-hidden="true" />
         <div className="space-y-4">
           <div>
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
               Enable Two-Factor Authentication (MFA) to Unlock Admin Console
             </h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
               Signed in as <strong>{email}</strong>. All allowlisted TRACES &apos;27 staff
               accounts must enroll a TOTP authenticator app before accessing participant records or
               administrative mutations.
@@ -116,7 +116,7 @@ export function AdminMfaSetupCard({ email }: { email: string }) {
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--ivory)] disabled:opacity-60"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white disabled:opacity-60"
               >
                 <KeyRound className="h-4 w-4" aria-hidden="true" />
                 <span>{busy ? "Generating TOTP Secret..." : "Set Up Authenticator App"}</span>
@@ -126,7 +126,7 @@ export function AdminMfaSetupCard({ email }: { email: string }) {
             <div className="space-y-4">
               <div className="flex flex-wrap items-start gap-6">
                 {qrDataUrl ? (
-                  <div className="rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-white p-3">
+                  <div className="rounded-[var(--radius-md)] border border-[var(--border-strong)]/15 bg-[var(--surface-card)] p-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={qrDataUrl}
@@ -137,8 +137,8 @@ export function AdminMfaSetupCard({ email }: { email: string }) {
                   </div>
                 ) : null}
                 {backupCodes.length > 0 ? (
-                  <div className="max-w-sm rounded-[var(--radius-md)] bg-[var(--paper)] p-4 text-xs text-[var(--ink)]">
-                    <p className="font-bold uppercase tracking-wider text-[var(--muted)]">
+                  <div className="max-w-sm rounded-[var(--radius-md)] bg-[var(--bg-alt)] p-4 text-xs text-[var(--text)]">
+                    <p className="font-bold uppercase tracking-wider text-[var(--text-muted)]">
                       Save Backup Codes Offline
                     </p>
                     <ul className="mt-2 grid grid-cols-2 gap-1 font-mono">
@@ -166,7 +166,7 @@ export function AdminMfaSetupCard({ email }: { email: string }) {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-5 py-2 text-sm font-bold text-[var(--ivory)] disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta)] px-5 py-2 text-sm font-bold text-[var(--night)] disabled:opacity-60"
                 >
                   <span>{busy ? "Verifying..." : "Verify & Activate MFA"}</span>
                 </button>

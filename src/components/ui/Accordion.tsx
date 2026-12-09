@@ -52,13 +52,13 @@ export function Accordion({
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => toggle(item.id)}
-                className="flex min-h-12 w-full items-center justify-between gap-4 py-4 text-left font-[family-name:var(--font-display)] text-base font-bold text-[var(--ink)] sm:text-lg"
+                className="flex min-h-12 w-full items-center justify-between gap-4 py-4 text-left font-[family-name:var(--font-display)] text-base font-bold text-[var(--ivory)] sm:text-lg"
               >
                 <span className="min-w-0 break-words">{item.question}</span>
                 <ChevronDown
                   aria-hidden="true"
                   className={cn(
-                    "h-5 w-5 shrink-0 text-[var(--accent,var(--blue))] transition-transform duration-[var(--dur-2)]",
+                    "h-5 w-5 shrink-0 text-[var(--aqua)] transition-transform duration-[var(--dur-2)]",
                     isOpen && "rotate-180"
                   )}
                 />
@@ -69,7 +69,7 @@ export function Accordion({
               role="region"
               aria-labelledby={btnId}
               hidden={!isOpen}
-              className="pb-5 text-sm leading-relaxed text-[var(--muted)] sm:text-base"
+              className="pb-5 text-sm leading-relaxed text-[var(--soft)] sm:text-base"
             >
               {item.answer}
             </div>

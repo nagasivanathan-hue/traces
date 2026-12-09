@@ -49,7 +49,7 @@ export function DigitalPassCard({ pass }: { pass: DigitalPassData }) {
   return (
     <Card
       accentVar="var(--blue)"
-      className="overflow-hidden border-2 border-[var(--ink)]/20 p-0"
+      className="ivory-surface overflow-hidden border-2 border-[var(--ink)]/20 bg-[var(--ivory)] p-0 text-[var(--ink)]"
     >
       <div className="border-b border-[var(--ink)]/12 bg-[var(--paper)] px-6 py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
