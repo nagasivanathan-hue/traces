@@ -28,6 +28,7 @@ import {
 import { AddFestivalCalendarButton } from "@/components/home/AddFestivalCalendarButton";
 import { HeroIntro } from "@/components/home/HeroIntro";
 import { HighlightsCarousel } from "@/components/home/HighlightsCarousel";
+import { LiveFestModeStrip } from "@/components/home/LiveFestModeStrip";
 import { FeeCalculator } from "@/components/pricing/FeeCalculator";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -43,9 +44,11 @@ import {
 import { getVerifiedAccreditations, isRegistrationClosed, siteConfig } from "@/config/site";
 import { faqData } from "@/data/faq";
 import { getFeatureFlags } from "@/lib/flags";
+import { computeLiveScheduleWindows } from "@/lib/live-mode";
 import {
   loadParticipatingColleges,
   loadPublicEvents,
+  loadPublicSchedules,
   loadPublishedAnnouncements,
 } from "@/lib/public-data";
 import {
@@ -73,11 +76,15 @@ export default async function HomePage() {
   );
   const verifiedAccreditations = getVerifiedAccreditations();
 
-  const [publicEvents, activeAnnouncements, participatingColleges] = await Promise.all([
+  const [publicEvents, publicSchedules, activeAnnouncements, participatingColleges] = await Promise.all([
     loadPublicEvents(),
+    flags.liveMode ? loadPublicSchedules() : Promise.resolve([]),
     loadPublishedAnnouncements(),
     loadParticipatingColleges(),
   ]);
+  const liveWindow = flags.liveMode
+    ? computeLiveScheduleWindows(publicSchedules, now)
+    : null;
 
   const categoryCounts: Record<string, number> = {};
   for (const cat of siteConfig.categories) {
@@ -115,6 +122,11 @@ export default async function HomePage() {
         <div className="pointer-events-none fixed inset-y-0 right-0 z-[var(--z-base)] hidden md:block">
           <FolkBorder side="right" />
         </div>
+
+        {/* Live Event-Day Mode (auto during 23-24 Jan 2027 IST or ENABLE_LIVE_MODE=true) */}
+        {liveWindow ? (
+          <LiveFestModeStrip liveWindow={liveWindow} announcements={activeAnnouncements} />
+        ) : null}
 
         {/* Live Published Announcements Banner */}
         {activeAnnouncements.length > 0 ? (

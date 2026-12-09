@@ -65,6 +65,12 @@ export default async function AdminPage() {
   let collegeRows: AdminCollegeRow[] = [];
   let auditEntries: AdminAuditEntry[] = [];
   let perEventCounts: AdminPerEventCount[] = [];
+  let pointsConfigRows: Array<{ position: number; label: string; points: number }> = [
+    { position: 1, label: "Winner (1st Place)", points: 10 },
+    { position: 2, label: "Runner-up (2nd Place)", points: 7 },
+    { position: 3, label: "Second Runner-up (3rd Place)", points: 5 },
+    { position: 4, label: "Other / Special Mention", points: 2 },
+  ];
   let paymentStats = {
     paid: 0,
     pending: 0,
@@ -74,7 +80,7 @@ export default async function AdminPage() {
 
   if (authReady && hasStaffRole && !mfaRequiredPending) {
     const db = getDb();
-    const [pRows, rRows, attRows, resRows, payRows, colRows, dbEvRows, evRegRows, auditRows] =
+    const [pRows, rRows, attRows, resRows, payRows, colRows, dbEvRows, evRegRows, auditRows, pcRows] =
       await Promise.all([
         db.select().from(schema.participants),
         db.select().from(schema.registrations),
@@ -85,7 +91,15 @@ export default async function AdminPage() {
         db.select().from(schema.events).orderBy(asc(schema.events.day), asc(schema.events.title)),
         db.select().from(schema.eventRegistrations),
         db.select().from(schema.auditLog).orderBy(desc(schema.auditLog.createdAt)).limit(50),
+        db.select().from(schema.pointsConfig).orderBy(asc(schema.pointsConfig.position)),
       ]);
+    if (pcRows.length > 0) {
+      pointsConfigRows = pcRows.map((t) => ({
+        position: t.position,
+        label: t.label,
+        points: t.points,
+      }));
+    }
 
     const collegeSet = new Set(pRows.map((p) => p.collegeName));
     metrics = {
@@ -249,6 +263,7 @@ export default async function AdminPage() {
             auditEntries={auditEntries}
             perEventCounts={perEventCounts}
             paymentStats={paymentStats}
+            pointsConfig={pointsConfigRows}
             isSuperAdmin={canManageRoles(user?.adminRoles)}
           />
         )}

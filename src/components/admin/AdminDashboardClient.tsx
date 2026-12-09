@@ -78,6 +78,7 @@ export interface AdminDashboardClientProps {
     failed: number;
     revenueDisplay: string;
   };
+  pointsConfig?: Array<{ position: number; label: string; points: number }>;
   isSuperAdmin: boolean;
 }
 
@@ -90,6 +91,12 @@ export function AdminDashboardClient({
   auditEntries,
   perEventCounts,
   paymentStats,
+  pointsConfig: initialPointsConfig = [
+    { position: 1, label: "Winner (1st Place)", points: 10 },
+    { position: 2, label: "Runner-up (2nd Place)", points: 7 },
+    { position: 3, label: "Second Runner-up (3rd Place)", points: 5 },
+    { position: 4, label: "Other / Special Mention", points: 2 },
+  ],
   isSuperAdmin,
 }: AdminDashboardClientProps) {
   const { pushToast } = useToast();
@@ -106,11 +113,14 @@ export function AdminDashboardClient({
   const [annAudience, setAnnAudience] = useState<"all" | "college" | "event" | "coordinators">("all");
 
   // Result entry state
+  const [tiers, setTiers] = useState(initialPointsConfig);
+  const [savingTiers, setSavingTiers] = useState(false);
   const [resEventSlug, setResEventSlug] = useState(events[0]?.slug ?? "");
   const [resWinnerName, setResWinnerName] = useState("");
   const [resCollege, setResCollege] = useState("");
   const [resPosition, setResPosition] = useState(1);
-  const [resPoints, setResPoints] = useState(10);
+  const [resPoints, setResPoints] = useState(initialPointsConfig[0]?.points ?? 10);
+  const [resPublishNow, setResPublishNow] = useState(true);
 
   // Role assignment state
   const [roleEmail, setRoleEmail] = useState("");
@@ -185,9 +195,11 @@ export function AdminDashboardClient({
             ? "Winner"
             : resPosition === 2
               ? "Runner-up"
-              : "Second Runner-up",
+              : resPosition === 3
+                ? "Second Runner-up"
+                : "Special Mention",
         points: resPoints,
-        publish: true,
+        publish: resPublishNow,
       }),
     });
     const json = (await res.json().catch(() => ({}))) as {
@@ -201,7 +213,60 @@ export function AdminDashboardClient({
     setResultRows((prev) => [json.result!, ...prev]);
     setResWinnerName("");
     setResCollege("");
-    pushToast("Result published.", "success");
+    pushToast(
+      resPublishNow
+        ? "Result published and points credited to ledger."
+        : "Result saved as Draft for review.",
+      "success"
+    );
+  };
+
+  const handleToggleResultPublish = async (id: number, nextPublished: boolean) => {
+    const res = await fetch("/api/admin/results", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, published: nextPublished }),
+    });
+    const json = (await res.json().catch(() => ({}))) as {
+      result?: AdminResultRow;
+      ledgerAction?: string;
+      error?: string;
+    };
+    if (!res.ok || !json.result) {
+      pushToast(json.error ?? "Failed to update result visibility.", "error");
+      return;
+    }
+    setResultRows((prev) => prev.map((r) => (r.id === id ? json.result! : r)));
+    pushToast(
+      nextPublished
+        ? "Result approved & published to leaderboard."
+        : "Result unpublished and reversing entry recorded in points_ledger.",
+      "success"
+    );
+  };
+
+  const handleSavePointsConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingTiers(true);
+    try {
+      const res = await fetch("/api/admin/points-config", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tiers }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        tiers?: Array<{ position: number; label: string; points: number }>;
+        error?: string;
+      };
+      if (!res.ok || !json.tiers) {
+        pushToast(json.error ?? "Failed to update points configuration.", "error");
+        return;
+      }
+      setTiers(json.tiers);
+      pushToast("Points configuration updated & audited.", "success");
+    } finally {
+      setSavingTiers(false);
+    }
   };
 
   const handleCreateAnnouncement = async (e: React.FormEvent) => {
@@ -524,12 +589,17 @@ export function AdminDashboardClient({
                     />
                     <div className="grid grid-cols-2 gap-3">
                       <Input
-                        label="Position (1–3)"
+                        label="Position (1–4)"
                         type="number"
                         min={1}
-                        max={3}
+                        max={4}
                         value={String(resPosition)}
-                        onChange={(e) => setResPosition(Number(e.target.value) || 1)}
+                        onChange={(e) => {
+                          const pos = Math.max(1, Number(e.target.value) || 1);
+                          setResPosition(pos);
+                          const match = tiers.find((t) => t.position === (pos <= 3 ? pos : 4));
+                          if (match) setResPoints(match.points);
+                        }}
                       />
                       <Input
                         label="Points"
@@ -539,11 +609,49 @@ export function AdminDashboardClient({
                         onChange={(e) => setResPoints(Number(e.target.value) || 0)}
                       />
                     </div>
+                    <label className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
+                      <input
+                        type="checkbox"
+                        checked={resPublishNow}
+                        onChange={(e) => setResPublishNow(e.target.checked)}
+                      />
+                      <span>Publish immediately &amp; credit points_ledger (uncheck for Draft)</span>
+                    </label>
                     <button
                       type="submit"
                       className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--ivory)]"
                     >
-                      Save &amp; Publish Result
+                      {resPublishNow ? "Save & Publish Result" : "Save Result Draft"}
+                    </button>
+                  </form>
+
+                  <form onSubmit={handleSavePointsConfig} className="mt-6 space-y-3 border-t border-[var(--ink)]/10 pt-5">
+                    <h3 className="font-[family-name:var(--font-display)] text-sm font-extrabold text-[var(--ink)] uppercase">
+                      Editable Points Config (`points_config`)
+                    </h3>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {tiers.map((tier, idx) => (
+                        <Input
+                          key={tier.position}
+                          label={tier.label}
+                          type="number"
+                          min={0}
+                          value={String(tier.points)}
+                          onChange={(e) => {
+                            const val = Math.max(0, Number(e.target.value) || 0);
+                            setTiers((prev) =>
+                              prev.map((t, i) => (i === idx ? { ...t, points: val } : t))
+                            );
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={savingTiers}
+                      className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] border border-[var(--ink)]/20 bg-[var(--paper)] px-4 py-1.5 text-xs font-bold text-[var(--ink)] disabled:opacity-50"
+                    >
+                      {savingTiers ? "Saving…" : "Update Points Tiers"}
                     </button>
                   </form>
                 </Card>
@@ -559,19 +667,30 @@ export function AdminDashboardClient({
                       {resultRows.map((r) => (
                         <li
                           key={r.id}
-                          className="flex items-center justify-between rounded-[var(--radius-sm)] bg-[var(--paper)] px-3 py-2"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] bg-[var(--paper)] px-3 py-2"
                         >
                           <div>
                             <p className="font-bold">
-                              #{r.position} · {r.participantOrTeam}
+                              #{r.position} · {r.participantOrTeam} ({r.points} pts)
                             </p>
                             <p className="text-xs text-[var(--muted)]">
                               {r.eventSlug} {r.college ? `· ${r.college}` : ""}
                             </p>
                           </div>
-                          <Badge tone={r.published ? "teal" : "gold"}>
-                            {r.published ? "Published" : "Draft"}
-                          </Badge>
+                          <div className="flex items-center gap-2">
+                            <Badge tone={r.published ? "teal" : "gold"}>
+                              {r.published ? "Published" : "Draft"}
+                            </Badge>
+                            {isSuperAdmin ? (
+                              <button
+                                type="button"
+                                onClick={() => handleToggleResultPublish(r.id, !r.published)}
+                                className="rounded-[var(--radius-pill)] border border-[var(--ink)]/20 bg-white px-2.5 py-1 text-xs font-bold text-[var(--ink)]"
+                              >
+                                {r.published ? "Unpublish" : "Publish"}
+                              </button>
+                            ) : null}
+                          </div>
                         </li>
                       ))}
                     </ul>

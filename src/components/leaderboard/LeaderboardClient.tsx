@@ -1,13 +1,46 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Trophy } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, ChevronUp, Minus, Sparkles, Trophy } from "lucide-react";
 import { Badge, Card, EmptyState, Input } from "@/components/ui";
-import type { CollegeStanding } from "@/data/results";
+import type { RankedCollegeStanding } from "@/lib/leaderboard";
 
-export function LeaderboardClient({ standings }: { standings: CollegeStanding[] }) {
+function RankChangeBadge({ delta }: { delta: number | null }) {
+  if (delta === null) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--blue-tint)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--blue)] uppercase">
+        <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
+        NEW
+      </span>
+    );
+  }
+  if (delta > 0) {
+    return (
+      <span className="inline-flex items-center gap-0.5 rounded-[var(--radius-pill)] bg-[var(--teal-tint)] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[var(--teal-deep)]">
+        <ArrowUp className="h-2.5 w-2.5" aria-hidden="true" />
+        +{delta}
+      </span>
+    );
+  }
+  if (delta < 0) {
+    return (
+      <span className="inline-flex items-center gap-0.5 rounded-[var(--radius-pill)] bg-[var(--crimson-tint)] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[var(--crimson)]">
+        <ArrowDown className="h-2.5 w-2.5" aria-hidden="true" />
+        {delta}
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-0.5 font-mono text-[11px] font-semibold text-[var(--muted)]">
+      <Minus className="h-3 w-3" aria-hidden="true" />
+    </span>
+  );
+}
+
+export function LeaderboardClient({ standings }: { standings: RankedCollegeStanding[] }) {
   const [query, setQuery] = useState("");
+  const [expandedCollegeKey, setExpandedCollegeKey] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -50,6 +83,9 @@ export function LeaderboardClient({ standings }: { standings: CollegeStanding[] 
           <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
             College Leaderboard ({filtered.length})
           </h2>
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            Tie-break: Total Points → 1st Places → 2nd Places → 3rd Places (shared rank shown as T-rank).
+          </p>
         </div>
         <div className="w-full max-w-xs">
           <Input
@@ -66,33 +102,138 @@ export function LeaderboardClient({ standings }: { standings: CollegeStanding[] 
           <thead>
             <tr className="border-b border-[var(--border-subtle)] text-xs font-bold text-[var(--blue)] uppercase">
               <th className="py-3 pr-4">Rank</th>
-              <th className="py-3 pr-4">College Name</th>
-              <th className="py-3 pr-4">1st</th>
-              <th className="py-3 pr-4">2nd</th>
-              <th className="py-3 pr-4">3rd</th>
-              <th className="py-3 text-right">Points</th>
+              <th className="py-3 pr-4">College</th>
+              <th className="py-3 pr-4 text-right">Participants</th>
+              <th className="py-3 pr-4 text-right">Achievements</th>
+              <th className="py-3 pr-4 text-right">Points</th>
+              <th className="py-3 text-right">History</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-subtle)]">
-            {filtered.map((row, idx) => {
-              const rank = idx + 1;
+            {filtered.map((row) => {
               const rowClass =
-                rank === 1
+                row.rank === 1
                   ? "bg-[var(--gold-tint)] text-[var(--ink)]"
-                  : rank === 2
+                  : row.rank === 2
                     ? "bg-[var(--blue-tint)] text-[var(--ink)]"
-                    : rank === 3
+                    : row.rank === 3
                       ? "bg-[var(--magenta-tint)] text-[var(--ink)]"
                       : "text-[var(--ink)]";
+              const isExpanded = expandedCollegeKey === row.collegeKey;
+              const initials = row.college
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((w) => w[0]?.toUpperCase() ?? "")
+                .join("");
+
               return (
-                <tr key={row.college} className={rowClass}>
-                  <td className="py-3 pr-4 font-mono font-extrabold">#{rank}</td>
-                  <td className="py-3 pr-4 font-bold">{row.college}</td>
-                  <td className="py-3 pr-4">{row.gold}</td>
-                  <td className="py-3 pr-4">{row.silver}</td>
-                  <td className="py-3 pr-4">{row.bronze}</td>
-                  <td className="py-3 text-right font-mono font-extrabold">{row.points}</td>
-                </tr>
+                <Fragment key={row.collegeKey}>
+                  <tr className={rowClass}>
+                    <td className="py-3 pr-4">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono font-extrabold">
+                          {row.isTied ? row.rankDisplay : `#${row.rankDisplay}`}
+                        </span>
+                        <RankChangeBadge delta={row.rankDelta} />
+                      </div>
+                    </td>
+                    <td className="py-3 pr-4">
+                      <div className="flex items-center gap-2.5">
+                        {row.logoUrl ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={row.logoUrl}
+                            alt=""
+                            className="h-8 w-8 shrink-0 rounded-full border border-[var(--ink)]/15 bg-white object-contain p-0.5"
+                          />
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--ink)]/15 bg-[var(--paper)] font-mono text-xs font-extrabold text-[var(--ink)]"
+                          >
+                            {initials || "TC"}
+                          </span>
+                        )}
+                        <span className="font-bold">{row.college}</span>
+                      </div>
+                    </td>
+                    <td className="py-3 pr-4 text-right font-mono font-semibold">
+                      {row.participantCount}
+                    </td>
+                    <td className="py-3 pr-4 text-right">
+                      <span className="font-mono font-bold">{row.achievementsCount}</span>
+                      <span className="ml-1.5 text-[11px] text-[var(--muted)]">
+                        ({row.gold}G / {row.silver}S / {row.bronze}B)
+                      </span>
+                    </td>
+                    <td className="py-3 pr-4 text-right font-mono font-extrabold text-[var(--blue)]">
+                      {row.points}
+                    </td>
+                    <td className="py-3 text-right">
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        onClick={() =>
+                          setExpandedCollegeKey(isExpanded ? null : row.collegeKey)
+                        }
+                        className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 bg-white px-3 py-1 text-xs font-bold text-[var(--ink)] hover:bg-[var(--paper)]"
+                      >
+                        <span>Ledger ({row.history.length})</span>
+                        {isExpanded ? (
+                          <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                      </button>
+                    </td>
+                  </tr>
+
+                  {isExpanded ? (
+                    <tr className="bg-[var(--paper)]/70">
+                      <td colSpan={6} className="px-4 py-3">
+                        <p className="mb-2 font-mono text-[11px] font-bold tracking-wider text-[var(--blue)] uppercase">
+                          Append-Only Points History — {row.college}
+                        </p>
+                        {row.history.length === 0 ? (
+                          <p className="text-xs text-[var(--muted)]">
+                            No ledger entries recorded.
+                          </p>
+                        ) : (
+                          <ul className="space-y-1.5 text-xs">
+                            {row.history.map((h) => (
+                              <li
+                                key={h.id}
+                                className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-[var(--ink)]/10 bg-white px-3 py-2"
+                              >
+                                <div>
+                                  <span className="font-bold text-[var(--ink)]">
+                                    {h.eventTitle}
+                                  </span>{" "}
+                                  · <span className="text-[var(--muted)]">{h.reason}</span>
+                                </div>
+                                <div className="flex items-center gap-3 font-mono">
+                                  <span
+                                    className={
+                                      h.pointsDelta < 0
+                                        ? "font-extrabold text-[var(--crimson)]"
+                                        : "font-extrabold text-[var(--teal-deep)]"
+                                    }
+                                  >
+                                    {h.pointsDelta >= 0 ? `+${h.pointsDelta}` : h.pointsDelta} pts
+                                  </span>
+                                  <span className="text-[11px] text-[var(--muted)]">
+                                    {h.createdAtIst}
+                                  </span>
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </td>
+                    </tr>
+                  ) : null}
+                </Fragment>
               );
             })}
           </tbody>
