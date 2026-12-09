@@ -36,6 +36,11 @@ export default async function DashboardOverviewPage() {
           <p className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)] uppercase">
             {bundle.registrationStatus}
           </p>
+          {bundle.participant ? (
+            <p className="mt-1 text-xs font-semibold text-[var(--muted)]">
+              {bundle.participant.packageLabel}
+            </p>
+          ) : null}
         </Card>
         <Card accentVar="var(--blue)" className="p-5">
           <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)] uppercase">

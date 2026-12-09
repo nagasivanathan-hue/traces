@@ -12,6 +12,7 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
+import { AdminP2OperationsPanel } from "@/components/admin/AdminP2OperationsPanel";
 import { Badge, Card, Input, Tabs, useToast } from "@/components/ui";
 import { EVENT_STATUS_LABELS, type EventLifecycleStatus } from "@/data/events";
 
@@ -617,6 +618,11 @@ export function AdminDashboardClient({
                 </Card>
               </div>
             ),
+          },
+          {
+            id: "legacy-reconciliation",
+            label: "Legacy Import & Reconciliation",
+            content: <AdminP2OperationsPanel />,
           },
         ]}
       />

@@ -20,6 +20,8 @@ export interface AuthenticatedParticipantBundle {
     yearOfStudy: string | null;
     city: string | null;
     state: string | null;
+    entitlement: string;
+    packageLabel: string;
   } | null;
   registrationStatus: string;
   teamName: string | null;
@@ -153,6 +155,11 @@ export async function getAuthenticatedParticipantBundle(): Promise<Authenticated
       yearOfStudy: participant.yearOfStudy,
       city: participant.city,
       state: participant.state,
+      entitlement: participant.entitlement,
+      packageLabel:
+        participant.entitlement === "all_events"
+          ? "Legacy pass (all events)"
+          : "Tiered event registration",
     },
     registrationStatus: registration?.status ?? "pending",
     teamName: registration?.teamName ?? null,
