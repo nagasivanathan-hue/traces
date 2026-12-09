@@ -29,4 +29,5 @@ Everything below requires organiser input, credentials, artwork, or written conf
 ## 4. Brand Artwork, Intro & Media (L9 / P6)
 - [ ] **Official Logos (`/public/brand/`)**: Replace placeholder SVGs (`tce-logo.svg`, `shristhi-logo.svg`, accreditation badges) with approved PNG/SVG files.
 - [ ] **Sponsors & Gallery Media**: Supply confirmed sponsor tiers/logos and approved festival photos/aftermovie links.
-- [ ] **P6 Throne Character Intro Artwork & Rights**: Supply layered AVIF/WebP character/throne artwork (`<= 250 KB` first frame) in `/public/intro/` and confirm usage rights/consent (`ENABLE_INTRO`).
+- [ ] **P6 Throne Character Intro Artwork & Rights**: Supply layered AVIF/WebP character/throne artwork (`<= 250 KB` first frame) in `/public/intro/` and confirm usage rights/consent (`ENABLE_INTRO`; currently defaults cleanly to geometric placeholder silhouette when disabled or unprovided).
+- [ ] **Staging Pre-Prod Flag Toggle**: Confirm enabling `ENABLE_INTRO=true` in Preview/Production once `/public/intro/` throne artwork & consent are approved (defaulting `false` keeps `/` zero-overlay for regular visits while still testable via footer `"Replay intro"` when enabled).
