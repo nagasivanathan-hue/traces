@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import { Suspense } from "react";
+import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import {
   Bricolage_Grotesque,
   JetBrains_Mono,
@@ -7,8 +9,16 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
+import {
+  MaintenanceScreen,
+  RouteProgressBar,
+  SiteFooter,
+  SiteHeader,
+} from "@/components/layout";
+import { FloatingFestUtilities } from "@/components/layout/FloatingFestUtilities";
 import { ToastProvider } from "@/components/ui";
 import { siteConfig } from "@/config/site";
+import { getFeatureFlags } from "@/lib/flags";
 import "@/styles/globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -16,66 +26,126 @@ const bricolage = Bricolage_Grotesque({
   weight: "variable",
   axes: ["wdth"],
   variable: "--font-bricolage",
-  display: "swap",
+  display: "optional",
+  preload: true,
 });
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-jakarta",
-  display: "swap",
+  display: "optional",
+  preload: true,
 });
 
 const kaushan = Kaushan_Script({
   subsets: ["latin"],
   weight: ["400"],
   variable: "--font-kaushan",
-  display: "swap",
+  display: "optional",
+  preload: false,
 });
 
 const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["500", "700"],
   variable: "--font-jetbrains",
-  display: "swap",
+  display: "optional",
+  preload: false,
 });
 
 const notoTamil = Noto_Sans_Tamil({
   subsets: ["tamil"],
   weight: ["400", "600", "700"],
   variable: "--font-tamil",
-  display: "swap",
+  display: "optional",
+  preload: false,
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#FBF9F4",
+};
+
+const defaultTitle = `${siteConfig.name} 2027 — ${siteConfig.descriptor}`;
+const defaultDescription = `${siteConfig.presentedBy} presents ${siteConfig.name} — ${siteConfig.subtitle} at ${siteConfig.venue} on ${siteConfig.dates.display}. ${siteConfig.tagline}.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.urls.site),
   title: {
-    default: `${siteConfig.name} 2027 — ${siteConfig.descriptor}`,
+    default: defaultTitle,
     template: `%s | ${siteConfig.name} 2027`,
   },
-  description: `${siteConfig.presentedBy} presents ${siteConfig.name} — ${siteConfig.subtitle} at ${siteConfig.venue} on ${siteConfig.dates.display}. ${siteConfig.tagline}.`,
+  description: defaultDescription,
+  alternates: {
+    canonical: "/",
+  },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: `${siteConfig.name} 2027`,
+    title: defaultTitle,
+    description: defaultDescription,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: defaultTitle,
+    description: defaultDescription,
+  },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const flags = getFeatureFlags();
+
   return (
     <html
       lang="en"
       className={`${bricolage.variable} ${jakarta.variable} ${kaushan.variable} ${jetbrains.variable} ${notoTamil.variable}`}
     >
+      <head>
+        <style nonce={nonce}>{`html,body{background-color:#FBF9F4;color:#141A3C;}`}</style>
+      </head>
       <body className="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased">
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
         <ToastProvider>
-          <div id="main-content" tabIndex={-1} className="outline-none">
-            {children}
-          </div>
+          <Suspense fallback={null}>
+            <RouteProgressBar />
+          </Suspense>
+          {flags.maintenanceMode ? (
+            <div id="main-content" tabIndex={-1} className="outline-none">
+              <MaintenanceScreen />
+            </div>
+          ) : (
+            <>
+              <SiteHeader enableRegistration={flags.registration} />
+              <div id="main-content" tabIndex={-1} className="outline-none">
+                {children}
+              </div>
+              <SiteFooter enableRegistration={flags.registration} />
+              <FloatingFestUtilities />
+            </>
+          )}
         </ToastProvider>
-        <Analytics />
+        {process.env.VERCEL === "1" ? <Analytics /> : null}
       </body>
     </html>
   );

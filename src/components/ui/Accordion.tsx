@@ -14,6 +14,7 @@ export interface AccordionProps {
   items: AccordionItem[];
   allowMultiple?: boolean;
   defaultOpenIds?: string[];
+  headingAs?: "h2" | "h3";
   className?: string;
 }
 
@@ -21,10 +22,12 @@ export function Accordion({
   items,
   allowMultiple = false,
   defaultOpenIds = [],
+  headingAs = "h3",
   className,
 }: AccordionProps) {
   const uid = useId();
   const [openIds, setOpenIds] = useState<string[]>(defaultOpenIds);
+  const Heading = headingAs;
 
   const toggle = (id: string) => {
     setOpenIds((prev) => {
@@ -35,14 +38,14 @@ export function Accordion({
   };
 
   return (
-    <div className={cn("divide-y divide-[var(--ink)]/12 rounded-[var(--radius-lg)] border border-[var(--ink)]/12 bg-[var(--ivory)]", className)}>
+    <div className={cn("min-w-0 max-w-full divide-y divide-[var(--ink)]/12 rounded-[var(--radius-lg)] border border-[var(--ink)]/12 bg-[var(--ivory)]", className)}>
       {items.map((item) => {
         const isOpen = openIds.includes(item.id);
         const btnId = `${uid}-btn-${item.id}`;
         const panelId = `${uid}-panel-${item.id}`;
         return (
-          <div key={item.id} className="px-5 py-1 sm:px-6">
-            <h3>
+          <div key={item.id} className="min-w-0 px-4 py-1 sm:px-6">
+            <Heading>
               <button
                 id={btnId}
                 type="button"
@@ -51,7 +54,7 @@ export function Accordion({
                 onClick={() => toggle(item.id)}
                 className="flex min-h-12 w-full items-center justify-between gap-4 py-4 text-left font-[family-name:var(--font-display)] text-base font-bold text-[var(--ink)] sm:text-lg"
               >
-                <span>{item.question}</span>
+                <span className="min-w-0 break-words">{item.question}</span>
                 <ChevronDown
                   aria-hidden="true"
                   className={cn(
@@ -60,7 +63,7 @@ export function Accordion({
                   )}
                 />
               </button>
-            </h3>
+            </Heading>
             <div
               id={panelId}
               role="region"

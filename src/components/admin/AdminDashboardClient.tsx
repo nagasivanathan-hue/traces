@@ -1,0 +1,625 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  Download,
+  Megaphone,
+  QrCode,
+  Search,
+  ShieldCheck,
+  Sliders,
+  Trophy,
+  Users,
+} from "lucide-react";
+import { Badge, Card, Input, Tabs, useToast } from "@/components/ui";
+import { EVENT_STATUS_LABELS, type EventLifecycleStatus } from "@/data/events";
+
+export interface AdminParticipantSummary {
+  participantCode: string;
+  fullName: string;
+  email: string;
+  collegeName: string;
+  department: string | null;
+  status: string;
+  events: string[];
+}
+
+export interface AdminEventSummary {
+  slug: string;
+  title: string;
+  day: number;
+  timeDisplay: string;
+  venueName: string;
+  registrationStatus: string;
+  eventStatus: string;
+}
+
+export interface AdminResultRow {
+  id: number;
+  eventSlug: string;
+  participantOrTeam: string;
+  college: string | null;
+  position: number;
+  awardCategory: string;
+  points: number;
+  published: boolean;
+}
+
+export interface AdminDashboardClientProps {
+  metrics: {
+    participants: number;
+    registrations: number;
+    colleges: number;
+    attendance: number;
+    publishedResults: number;
+  };
+  participants: AdminParticipantSummary[];
+  events: AdminEventSummary[];
+  results: AdminResultRow[];
+  isSuperAdmin: boolean;
+}
+
+export function AdminDashboardClient({
+  metrics,
+  participants,
+  events,
+  results: initialResults,
+  isSuperAdmin,
+}: AdminDashboardClientProps) {
+  const { pushToast } = useToast();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [collegeFilter, setCollegeFilter] = useState("all");
+  const [eventRows, setEventRows] = useState(events);
+  const [resultRows, setResultRows] = useState(initialResults);
+
+  // Announcement form state
+  const [annTitle, setAnnTitle] = useState("");
+  const [annBody, setAnnBody] = useState("");
+  const [annAudience, setAnnAudience] = useState<"all" | "college" | "event" | "coordinators">("all");
+
+  // Result entry state
+  const [resEventSlug, setResEventSlug] = useState(events[0]?.slug ?? "");
+  const [resWinnerName, setResWinnerName] = useState("");
+  const [resCollege, setResCollege] = useState("");
+  const [resPosition, setResPosition] = useState(1);
+  const [resPoints, setResPoints] = useState(10);
+
+  // Role assignment state
+  const [roleEmail, setRoleEmail] = useState("");
+  const [roleType, setRoleType] = useState("event_coordinator");
+  const [roleCollege, setRoleCollege] = useState("");
+
+  const colleges = useMemo(
+    () => Array.from(new Set(participants.map((p) => p.collegeName))).sort(),
+    [participants]
+  );
+
+  const filteredParticipants = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return participants.filter((p) => {
+      if (collegeFilter !== "all" && p.collegeName !== collegeFilter) return false;
+      if (!q) return true;
+      return `${p.participantCode} ${p.fullName} ${p.collegeName} ${p.department ?? ""}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [participants, searchQuery, collegeFilter]);
+
+  const handleExportCsv = () => {
+    const header = ["Participant ID", "Full Name", "College", "Department", "Status", "Events"];
+    const lines = [
+      header.join(","),
+      ...filteredParticipants.map((p) =>
+        [
+          p.participantCode,
+          `"${p.fullName.replace(/"/g, '""')}"`,
+          `"${p.collegeName.replace(/"/g, '""')}"`,
+          `"${(p.department ?? "").replace(/"/g, '""')}"`,
+          p.status,
+          `"${p.events.join("; ").replace(/"/g, '""')}"`,
+        ].join(",")
+      ),
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "traces-2027-participants.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleStatusChange = async (slug: string, nextStatus: EventLifecycleStatus) => {
+    const res = await fetch("/api/admin/events", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug, registrationStatus: nextStatus, eventStatus: nextStatus }),
+    });
+    if (!res.ok) {
+      pushToast("Unable to update event status.", "error");
+      return;
+    }
+    setEventRows((prev) =>
+      prev.map((ev) =>
+        ev.slug === slug
+          ? { ...ev, registrationStatus: nextStatus, eventStatus: nextStatus }
+          : ev
+      )
+    );
+    pushToast(`Updated ${slug} status to ${EVENT_STATUS_LABELS[nextStatus]}.`, "success");
+  };
+
+  const handlePublishResult = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch("/api/admin/results", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        eventSlug: resEventSlug,
+        participantOrTeam: resWinnerName,
+        college: resCollege || undefined,
+        position: resPosition,
+        awardCategory:
+          resPosition === 1
+            ? "Winner"
+            : resPosition === 2
+              ? "Runner-up"
+              : "Second Runner-up",
+        points: resPoints,
+        publish: true,
+      }),
+    });
+    const json = (await res.json().catch(() => ({}))) as {
+      result?: AdminResultRow;
+      error?: string;
+    };
+    if (!res.ok || !json.result) {
+      pushToast(json.error ?? "Failed to save result.", "error");
+      return;
+    }
+    setResultRows((prev) => [json.result!, ...prev]);
+    setResWinnerName("");
+    setResCollege("");
+    pushToast("Result published.", "success");
+  };
+
+  const handleCreateAnnouncement = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch("/api/admin/announcements", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: annTitle,
+        body: annBody,
+        targetAudience: annAudience,
+        published: true,
+      }),
+    });
+    if (!res.ok) {
+      pushToast("Failed to publish announcement.", "error");
+      return;
+    }
+    setAnnTitle("");
+    setAnnBody("");
+    pushToast("Announcement published.", "success");
+  };
+
+  const handleAssignRole = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = await fetch("/api/admin/announcements", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: roleEmail,
+        role: roleType,
+        assignedCollegeName: roleCollege || undefined,
+      }),
+    });
+    const json = (await res.json().catch(() => ({}))) as { error?: string };
+    if (!res.ok) {
+      pushToast(json.error ?? "Unable to assign role.", "error");
+      return;
+    }
+    setRoleEmail("");
+    setRoleCollege("");
+    pushToast("Coordinator role assigned.", "success");
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* KPI Metrics */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Card accentVar="var(--magenta)" className="p-5">
+          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)] uppercase">
+            Participants
+          </p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--ink)]">
+            {metrics.participants}
+          </p>
+        </Card>
+        <Card accentVar="var(--blue)" className="p-5">
+          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)] uppercase">
+            Registrations
+          </p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--ink)]">
+            {metrics.registrations}
+          </p>
+        </Card>
+        <Card accentVar="var(--purple)" className="p-5">
+          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)] uppercase">
+            Colleges
+          </p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--ink)]">
+            {metrics.colleges}
+          </p>
+        </Card>
+        <Card accentVar="var(--teal)" className="p-5">
+          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)] uppercase">
+            Check-Ins
+          </p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--ink)]">
+            {metrics.attendance}
+          </p>
+        </Card>
+        <Card accentVar="var(--gold)" className="p-5">
+          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)] uppercase">
+            Results Live
+          </p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--ink)]">
+            {metrics.publishedResults}
+          </p>
+        </Card>
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        <Link
+          href="/admin/scanner"
+          className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-5 py-2 text-sm font-bold text-[var(--ivory)]"
+        >
+          <QrCode className="h-4 w-4" aria-hidden="true" />
+          <span>Open Event QR Check-In Scanner</span>
+        </Link>
+        <Link
+          href="/lookup"
+          className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 px-5 py-2 text-sm font-bold text-[var(--ink)]"
+        >
+          <Search className="h-4 w-4" aria-hidden="true" />
+          <span>Participant Lookup</span>
+        </Link>
+      </div>
+
+      <Tabs
+        ariaLabel="Admin Management Modules"
+        items={[
+          {
+            id: "participants",
+            label: "Participants",
+            content: (
+              <Card className="space-y-4 p-6">
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div className="flex flex-wrap gap-3">
+                    <Input
+                      label="Search participants"
+                      placeholder="ID, name, or college…"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-bold text-[var(--muted)] uppercase">
+                        College
+                      </span>
+                      <select
+                        value={collegeFilter}
+                        onChange={(e) => setCollegeFilter(e.target.value)}
+                        className="min-h-11 rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-semibold"
+                      >
+                        <option value="all">All Colleges</option>
+                        {colleges.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleExportCsv}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--ink)] px-4 py-1.5 text-xs font-bold text-[var(--ivory)]"
+                  >
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Export CSV</span>
+                  </button>
+                </div>
+
+                {filteredParticipants.length === 0 ? (
+                  <p className="text-sm text-[var(--muted)]">
+                    No participant records match your filter.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead>
+                        <tr className="border-b border-[var(--ink)]/15 text-xs font-bold text-[var(--muted)] uppercase">
+                          <th className="py-2 pr-4">Participant ID</th>
+                          <th className="py-2 pr-4">Name</th>
+                          <th className="py-2 pr-4">College</th>
+                          <th className="py-2 pr-4">Status</th>
+                          <th className="py-2">Events</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[var(--ink)]/10">
+                        {filteredParticipants.slice(0, 50).map((p) => (
+                          <tr key={p.participantCode}>
+                            <td className="py-2.5 pr-4 font-[family-name:var(--font-mono)] font-bold text-[var(--magenta-deep)]">
+                              {p.participantCode}
+                            </td>
+                            <td className="py-2.5 pr-4 font-semibold">{p.fullName}</td>
+                            <td className="py-2.5 pr-4 text-[var(--muted)]">{p.collegeName}</td>
+                            <td className="py-2.5 pr-4">
+                              <Badge tone="teal">{p.status}</Badge>
+                            </td>
+                            <td className="py-2.5 text-xs">{p.events.join(", ")}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </Card>
+            ),
+          },
+          {
+            id: "events",
+            label: "Events & Live Status",
+            content: (
+              <Card className="space-y-4 p-6">
+                <div className="flex items-center gap-2 text-[var(--blue)]">
+                  <Sliders className="h-4 w-4" aria-hidden="true" />
+                  <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+                    Live Event &amp; Registration Status Control
+                  </h2>
+                </div>
+                <div className="space-y-2">
+                  {eventRows.map((ev) => (
+                    <div
+                      key={ev.slug}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--ink)]/10 bg-[var(--paper)] px-4 py-3 text-sm"
+                    >
+                      <div>
+                        <p className="font-bold text-[var(--ink)]">{ev.title}</p>
+                        <p className="text-xs text-[var(--muted)]">
+                          Day {ev.day} · {ev.timeDisplay} · {ev.venueName}
+                        </p>
+                      </div>
+                      <select
+                        aria-label={`Status for ${ev.title}`}
+                        value={ev.eventStatus}
+                        onChange={(e) =>
+                          void handleStatusChange(ev.slug, e.target.value as EventLifecycleStatus)
+                        }
+                        className="min-h-10 rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-1.5 text-xs font-bold"
+                      >
+                        {(Object.keys(EVENT_STATUS_LABELS) as EventLifecycleStatus[]).map((st) => (
+                          <option key={st} value={st}>
+                            {EVENT_STATUS_LABELS[st]}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            ),
+          },
+          {
+            id: "results",
+            label: "Results",
+            content: (
+              <div className="grid gap-6 md:grid-cols-2">
+                <Card className="p-6">
+                  <div className="flex items-center gap-2 text-[var(--gold)]">
+                    <Trophy className="h-5 w-5" aria-hidden="true" />
+                    <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+                      Publish Competition Result
+                    </h2>
+                  </div>
+                  <form onSubmit={handlePublishResult} className="mt-4 space-y-3">
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-bold text-[var(--muted)] uppercase">
+                        Event
+                      </span>
+                      <select
+                        value={resEventSlug}
+                        onChange={(e) => setResEventSlug(e.target.value)}
+                        className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-semibold"
+                      >
+                        {events.map((ev) => (
+                          <option key={ev.slug} value={ev.slug}>
+                            {ev.title}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <Input
+                      label="Winner / Team Name"
+                      required
+                      value={resWinnerName}
+                      onChange={(e) => setResWinnerName(e.target.value)}
+                    />
+                    <Input
+                      label="College Name"
+                      value={resCollege}
+                      onChange={(e) => setResCollege(e.target.value)}
+                    />
+                    <div className="grid grid-cols-2 gap-3">
+                      <Input
+                        label="Position (1–3)"
+                        type="number"
+                        min={1}
+                        max={3}
+                        value={String(resPosition)}
+                        onChange={(e) => setResPosition(Number(e.target.value) || 1)}
+                      />
+                      <Input
+                        label="Points"
+                        type="number"
+                        min={0}
+                        value={String(resPoints)}
+                        onChange={(e) => setResPoints(Number(e.target.value) || 0)}
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--ivory)]"
+                    >
+                      Save &amp; Publish Result
+                    </button>
+                  </form>
+                </Card>
+
+                <Card className="p-6">
+                  <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+                    Recorded Results ({resultRows.length})
+                  </h2>
+                  {resultRows.length === 0 ? (
+                    <p className="mt-3 text-sm text-[var(--muted)]">No results entered yet.</p>
+                  ) : (
+                    <ul className="mt-3 space-y-2 text-sm">
+                      {resultRows.map((r) => (
+                        <li
+                          key={r.id}
+                          className="flex items-center justify-between rounded-[var(--radius-sm)] bg-[var(--paper)] px-3 py-2"
+                        >
+                          <div>
+                            <p className="font-bold">
+                              #{r.position} · {r.participantOrTeam}
+                            </p>
+                            <p className="text-xs text-[var(--muted)]">
+                              {r.eventSlug} {r.college ? `· ${r.college}` : ""}
+                            </p>
+                          </div>
+                          <Badge tone={r.published ? "teal" : "gold"}>
+                            {r.published ? "Published" : "Draft"}
+                          </Badge>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Card>
+              </div>
+            ),
+          },
+          {
+            id: "announcements",
+            label: "Announcements & Roles",
+            content: (
+              <div className="grid gap-6 md:grid-cols-2">
+                <Card className="p-6">
+                  <div className="flex items-center gap-2 text-[var(--magenta-deep)]">
+                    <Megaphone className="h-5 w-5" aria-hidden="true" />
+                    <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+                      Publish Festival Announcement
+                    </h2>
+                  </div>
+                  <form onSubmit={handleCreateAnnouncement} className="mt-4 space-y-3">
+                    <Input
+                      label="Title"
+                      required
+                      value={annTitle}
+                      onChange={(e) => setAnnTitle(e.target.value)}
+                    />
+                    <Input
+                      label="Message"
+                      required
+                      value={annBody}
+                      onChange={(e) => setAnnBody(e.target.value)}
+                    />
+                    <label className="block">
+                      <span className="mb-1 block text-xs font-bold text-[var(--muted)] uppercase">
+                        Audience
+                      </span>
+                      <select
+                        value={annAudience}
+                        onChange={(e) =>
+                          setAnnAudience(
+                            e.target.value as "all" | "college" | "event" | "coordinators"
+                          )
+                        }
+                        className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-semibold"
+                      >
+                        <option value="all">All Participants</option>
+                        <option value="college">Selected College</option>
+                        <option value="event">Specific Event Participants</option>
+                        <option value="coordinators">Event Coordinators</option>
+                      </select>
+                    </label>
+                    <button
+                      type="submit"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-5 py-2 text-sm font-bold text-[var(--ivory)]"
+                    >
+                      Publish Notice
+                    </button>
+                  </form>
+                </Card>
+
+                <Card className="p-6">
+                  <div className="flex items-center gap-2 text-[var(--blue)]">
+                    <Users className="h-5 w-5" aria-hidden="true" />
+                    <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+                      Role Access Assignment
+                    </h2>
+                  </div>
+                  {isSuperAdmin ? (
+                    <form onSubmit={handleAssignRole} className="mt-4 space-y-3">
+                      <Input
+                        label="Coordinator Email"
+                        type="email"
+                        required
+                        value={roleEmail}
+                        onChange={(e) => setRoleEmail(e.target.value)}
+                      />
+                      <label className="block">
+                        <span className="mb-1 block text-xs font-bold text-[var(--muted)] uppercase">
+                          Role Level
+                        </span>
+                        <select
+                          value={roleType}
+                          onChange={(e) => setRoleType(e.target.value)}
+                          className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-semibold"
+                        >
+                          <option value="festival_admin">Festival Admin</option>
+                          <option value="event_coordinator">Event Coordinator</option>
+                          <option value="registration_desk">Registration Desk</option>
+                          <option value="college_coordinator">College Coordinator</option>
+                          <option value="super_admin">Super Admin</option>
+                        </select>
+                      </label>
+                      <Input
+                        label="Assigned College Name (for College Coordinator)"
+                        value={roleCollege}
+                        onChange={(e) => setRoleCollege(e.target.value)}
+                      />
+                      <button
+                        type="submit"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--ink)] px-5 py-2 text-sm font-bold text-[var(--ivory)]"
+                      >
+                        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                        <span>Grant Role</span>
+                      </button>
+                    </form>
+                  ) : (
+                    <p className="mt-3 text-sm text-[var(--muted)]">
+                      Only Super Admin accounts can grant or modify committee role assignments.
+                    </p>
+                  )}
+                </Card>
+              </div>
+            ),
+          },
+        ]}
+      />
+    </div>
+  );
+}

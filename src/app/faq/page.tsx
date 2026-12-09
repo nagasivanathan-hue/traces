@@ -1,0 +1,76 @@
+import type { Metadata } from "next";
+import { Mail, MessageCircle, Phone } from "lucide-react";
+import { FaqClient } from "@/components/faq/FaqClient";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { Badge, Card, EmailAddress } from "@/components/ui";
+import { siteConfig } from "@/config/site";
+import { faqData } from "@/data/faq";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Frequently Asked Questions",
+  description: `Answers to common questions about ${siteConfig.name} 2027 at ${siteConfig.venueFull}.`,
+  path: "/faq",
+});
+
+export default function FaqPage() {
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "FAQ", path: "/faq" },
+        ])}
+      />
+      <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
+        <div className="mx-auto max-w-4xl px-4 sm:px-8">
+          <Badge tone="purple">Help &amp; Information</Badge>
+          <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+            Frequently Asked Questions
+          </h1>
+          <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
+            Key details on participation, registration deadlines, and festival contacts for{" "}
+            {siteConfig.name} 2027.
+          </p>
+
+          <div className="mt-10">
+            <FaqClient items={faqData} />
+          </div>
+
+          <Card className="mt-10 bg-[var(--paper)] p-6">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+              Still have a question?
+            </h2>
+            <p className="mt-2 text-sm text-[var(--muted)]">
+              Reach the {siteConfig.presentedBy} team directly:
+            </p>
+            <div className="mt-4 flex flex-wrap gap-6 text-sm">
+              <a
+                href={siteConfig.contact.enquiryPhone.tel}
+                className="inline-flex items-center gap-2 font-semibold text-[var(--blue)] hover:underline"
+              >
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                <span>{siteConfig.contact.enquiryPhone.display}</span>
+              </a>
+              <span className="inline-flex items-center gap-2 font-semibold text-[var(--ink)]">
+                <Mail className="h-4 w-4 text-[var(--magenta-deep)]" aria-hidden="true" />
+                <EmailAddress subject={`${siteConfig.name} 2027 Enquiry`} />
+              </span>
+              {siteConfig.contact.whatsapp.enabled ? (
+                <a
+                  href={siteConfig.contact.whatsapp.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 font-semibold text-[var(--teal)] hover:underline"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>WhatsApp Support</span>
+                </a>
+              ) : null}
+            </div>
+          </Card>
+        </div>
+      </main>
+    </>
+  );
+}

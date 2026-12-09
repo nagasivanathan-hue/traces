@@ -2,11 +2,12 @@ import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  tone?: "ink" | "blue" | "magenta" | "teal" | "purple" | "gold" | "crimson";
+  tone?: "ink" | "paper" | "blue" | "magenta" | "teal" | "purple" | "gold" | "crimson";
 }
 
 const TONE_CLASSES: Record<NonNullable<BadgeProps["tone"]>, string> = {
   ink: "bg-[var(--ink)] text-[var(--ivory)]",
+  paper: "border border-[var(--ink)]/15 bg-[var(--paper)] text-[var(--ink)]",
   blue: "bg-[var(--blue)] text-[var(--ivory)]",
   magenta: "bg-[var(--magenta-deep)] text-[var(--ivory)]",
   teal: "bg-[var(--teal)] text-[var(--ink)]",

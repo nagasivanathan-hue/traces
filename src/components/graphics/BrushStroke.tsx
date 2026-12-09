@@ -16,7 +16,7 @@ export function BrushStroke({
   color = "var(--gold)",
 }: BrushStrokeProps) {
   return (
-    <div className={cn("relative inline-flex items-center justify-center px-8 py-3", className)}>
+    <div className={cn("relative inline-flex max-w-full items-center justify-center px-6 py-3 sm:px-8", className)}>
       <svg
         aria-hidden="true"
         viewBox="0 0 640 96"

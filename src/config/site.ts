@@ -41,6 +41,7 @@ export const siteConfig = {
   descriptor: "A National Level Cultural Fest",
   subtitle: "Two-Day Intercollegiate Cultural Festival",
   tagline: "Celebrate Culture, Create Memories",
+  secondaryTagline: "Where Creativity Takes Flight",
   // TODO(owner): logo reads "SHRISHTI" — confirm spelling
   presentedBy: "Shristhi Cultural Association",
   college: "Thiagarajar College of Engineering",
@@ -51,7 +52,7 @@ export const siteConfig = {
   dates: {
     day1: "2027-01-23",
     day2: "2027-01-24",
-    startIso: "2027-01-23T09:00:00+05:30",
+    startIso: "2027-01-23T08:30:00+05:30",
     endIso: "2027-01-24T20:00:00+05:30",
     display: "23 & 24 January 2027",
     displayShort: "23 & 24 JAN 2027",
@@ -59,6 +60,11 @@ export const siteConfig = {
   venue: "TCE, Madurai",
   venueFull: "Thiagarajar College of Engineering, Madurai, Tamil Nadu",
   prizePool: "₹1,00,000+",
+  registrationFee: {
+    amountInr: 531,
+    display: "₹531",
+    note: "Inclusive of GST · one fee for all events",
+  },
   registrationDeadline: {
     iso: "2027-01-10T23:59:59+05:30",
     display: "JAN 10, 2027",
@@ -66,11 +72,11 @@ export const siteConfig = {
   },
   urls: {
     site: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-    // TODO(owner): replace placeholder URLs once poster QR destinations are confirmed
     registration:
-      process.env.NEXT_PUBLIC_REGISTRATION_URL || "https://traces.tce.edu/register-placeholder",
+      process.env.NEXT_PUBLIC_REGISTRATION_URL || "https://forms.gle/A482mAVn6yXdbnBt6",
     rulebook:
-      process.env.NEXT_PUBLIC_RULEBOOK_URL || "https://traces.tce.edu/rulebook-placeholder",
+      process.env.NEXT_PUBLIC_RULEBOOK_URL ||
+      `${(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "")}/events`,
   },
   logos: {
     tce: "/brand/tce-logo.svg",

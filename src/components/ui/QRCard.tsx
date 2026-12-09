@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import QRCode from "qrcode";
 import { ExternalLink } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { DESIGN_PALETTE } from "@/lib/contrast";
@@ -11,6 +10,7 @@ export interface QRCardProps {
   caption: string;
   ctaLabel?: string;
   size?: number;
+  initialDataUrl?: string;
   className?: string;
 }
 
@@ -19,21 +19,26 @@ export function QRCard({
   caption,
   ctaLabel,
   size = 180,
+  initialDataUrl,
   className,
 }: QRCardProps) {
-  const [dataUrl, setDataUrl] = useState<string | null>(null);
+  const [dataUrl, setDataUrl] = useState<string | null>(initialDataUrl ?? null);
 
   useEffect(() => {
+    if (initialDataUrl) return;
     let cancelled = false;
-    QRCode.toDataURL(value, {
-      errorCorrectionLevel: "Q",
-      margin: 1,
-      width: size,
-      color: {
-        dark: DESIGN_PALETTE.ink,
-        light: "#FFFFFF",
-      },
-    })
+    import("qrcode")
+      .then((mod) =>
+        mod.default.toDataURL(value, {
+          errorCorrectionLevel: "Q",
+          margin: 1,
+          width: size,
+          color: {
+            dark: DESIGN_PALETTE.ink,
+            light: "#FFFFFF",
+          },
+        })
+      )
       .then((url) => {
         if (!cancelled) setDataUrl(url);
       })
@@ -44,12 +49,12 @@ export function QRCard({
     return () => {
       cancelled = true;
     };
-  }, [value, size]);
+  }, [value, size, initialDataUrl]);
 
   return (
     <div
       className={cn(
-        "inline-flex flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--ink)]/12 bg-[var(--ivory)] p-5 text-center shadow-[var(--shadow-1)]",
+        "inline-flex min-w-0 max-w-full flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--ink)]/12 bg-[var(--ivory)] p-4 text-center shadow-[var(--shadow-1)] sm:p-5",
         className
       )}
     >

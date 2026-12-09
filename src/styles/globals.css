@@ -6,11 +6,16 @@
   --paper: #F3EFE6;
   --ink: #141A3C;
   --muted: #5B607A;
+  --plum: #241134;
+  --plum-surface: #311947;
+  --charcoal: #181822;
+  --plum-muted: #D5CCE2;
 
   /* Brand & Category Palette */
   --blue: #1D2DBA;
   --magenta: #E5178A;
   --magenta-deep: #C0126F;
+  --coral: #FF5A5F;
   --gold: #F4B81E;
   --orange: #F7941D;
   --teal: #12998E;
@@ -91,9 +96,14 @@
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+  --color-plum: var(--plum);
+  --color-plum-surface: var(--plum-surface);
+  --color-charcoal: var(--charcoal);
+  --color-plum-muted: var(--plum-muted);
   --color-blue: var(--blue);
   --color-magenta: var(--magenta);
   --color-magenta-deep: var(--magenta-deep);
+  --color-coral: var(--coral);
   --color-gold: var(--gold);
   --color-orange: var(--orange);
   --color-teal: var(--teal);
@@ -137,29 +147,32 @@ body {
 /* Fluid Modular Type Scale (1.25 ratio, clamp on top 3 display sizes) */
 .text-display-xl {
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 5vw + 1rem, 4.75rem);
+  font-size: clamp(2rem, 5vw + 1rem, 4.75rem);
   line-height: 1.05;
   letter-spacing: -0.02em;
   font-weight: 800;
   font-variation-settings: "wdth" 85;
+  overflow-wrap: break-word;
 }
 
 .text-display-lg {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.2vw + 0.85rem, 3.25rem);
+  font-size: clamp(1.75rem, 3.2vw + 0.85rem, 3.25rem);
   line-height: 1.08;
   letter-spacing: -0.015em;
   font-weight: 800;
   font-variation-settings: "wdth" 85;
+  overflow-wrap: break-word;
 }
 
 .text-display-md {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2vw + 0.75rem, 2.25rem);
+  font-size: clamp(1.375rem, 2vw + 0.75rem, 2.25rem);
   line-height: 1.12;
   letter-spacing: -0.01em;
   font-weight: 700;
   font-variation-settings: "wdth" 88;
+  overflow-wrap: break-word;
 }
 
 /* Accessible Focus Ring (--blue, 3px offset) */
@@ -224,5 +237,18 @@ body {
 @media (prefers-contrast: more) {
   :root {
     --muted: #3A3F58;
+  }
+}
+
+/* Print schedule styles */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
   }
 }

@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import { AddFestivalCalendarButton } from "@/components/home/AddFestivalCalendarButton";
+import { ScheduleClient } from "@/components/schedule/ScheduleClient";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { Badge } from "@/components/ui";
+import { siteConfig } from "@/config/site";
+import { scheduleData } from "@/data/schedule";
+import { getAuthenticatedParticipantBundle } from "@/lib/participant-session";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Schedule",
+  description: `Two-day festival schedule for ${siteConfig.name} 2027 (${siteConfig.dates.display}) at ${siteConfig.venueFull}.`,
+  path: "/schedule",
+});
+
+export default async function SchedulePage() {
+  const bundle = await getAuthenticatedParticipantBundle();
+  return (
+    <>
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Schedule", path: "/schedule" },
+        ])}
+      />
+      <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
+        <div className="mx-auto max-w-5xl px-4 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <Badge tone="blue">2-Day Timeline · IST</Badge>
+              <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+                Festival Schedule
+              </h1>
+              <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
+                {siteConfig.dates.display} at {siteConfig.venueFull}. Filter by category or
+                view your saved shortlist.
+              </p>
+            </div>
+            <AddFestivalCalendarButton variant="secondary" />
+          </div>
+
+          <div className="mt-10">
+            <ScheduleClient
+              slots={scheduleData}
+              registeredEventSlugs={bundle.registeredSlugs}
+              participantCode={bundle.participant?.participantCode}
+            />
+          </div>
+        </div>
+      </main>
+    </>
+  );
+}

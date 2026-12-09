@@ -11,11 +11,11 @@ const envSchema = z.object({
   NEXT_PUBLIC_REGISTRATION_URL: z
     .string()
     .url()
-    .default("https://traces.tce.edu/register-placeholder"),
+    .default("https://forms.gle/A482mAVn6yXdbnBt6"),
   NEXT_PUBLIC_RULEBOOK_URL: z
     .string()
     .url()
-    .default("https://traces.tce.edu/rulebook-placeholder"),
+    .default("http://localhost:3000/events"),
 
   ENABLE_REGISTRATION: booleanFlag,
   ENABLE_PAYMENTS: booleanFlag,
@@ -40,6 +40,10 @@ const envSchema = z.object({
   TURNSTILE_SECRET_KEY: z.string().optional().default(""),
   UPSTASH_REDIS_REST_URL: z.string().optional().default(""),
   UPSTASH_REDIS_REST_TOKEN: z.string().optional().default(""),
+  DATABASE_URL: z.string().optional().default(""),
+  BLOB_READ_WRITE_TOKEN: z.string().optional().default(""),
+  BETTER_AUTH_SECRET: z.string().optional().default(""),
+  BETTER_AUTH_URL: z.string().optional().default(""),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
@@ -72,6 +76,10 @@ export function getEnv(): AppEnv {
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
     UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+    DATABASE_URL: process.env.DATABASE_URL,
+    BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
+    BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+    BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
   });
 
   if (!parsed.success) {

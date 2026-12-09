@@ -9,25 +9,57 @@ export interface CountdownParts {
   minutes: number;
   seconds: number;
   isLive: boolean;
+  isCompleted?: boolean;
 }
 
-export function computeCountdown(targetIso: string, nowMs: number = Date.now()): CountdownParts {
+export function computeCountdown(
+  targetIso: string,
+  nowMs: number = Date.now(),
+  endIso?: string
+): CountdownParts {
   const targetMs = new Date(targetIso).getTime();
+  const endMs = endIso ? new Date(endIso).getTime() : NaN;
+  if (endIso && !Number.isNaN(endMs) && nowMs > endMs) {
+    return {
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      isLive: false,
+      isCompleted: true,
+    };
+  }
   const diff = targetMs - nowMs;
   if (Number.isNaN(targetMs) || diff <= 0) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, isLive: true };
+    return {
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      seconds: 0,
+      isLive: true,
+      ...(endIso ? { isCompleted: false } : {}),
+    };
   }
   const totalSeconds = Math.floor(diff / 1000);
   const days = Math.floor(totalSeconds / 86400);
   const hours = Math.floor((totalSeconds % 86400) / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
-  return { days, hours, minutes, seconds, isLive: false };
+  return {
+    days,
+    hours,
+    minutes,
+    seconds,
+    isLive: false,
+    ...(endIso ? { isCompleted: false } : {}),
+  };
 }
 
 export interface CountdownProps {
   targetIso: string;
+  endIso?: string;
   liveLabel?: string;
+  completedLabel?: string;
   className?: string;
 }
 
@@ -37,17 +69,34 @@ function pad2(n: number): string {
 
 export function Countdown({
   targetIso,
+  endIso,
   liveLabel = "TRACES is live",
+  completedLabel = "TRACES 2027 Concluded",
   className,
 }: CountdownProps) {
   const [parts, setParts] = useState<CountdownParts | null>(null);
 
   useEffect(() => {
-    const update = () => setParts(computeCountdown(targetIso, Date.now()));
+    const update = () => setParts(computeCountdown(targetIso, Date.now(), endIso));
     update();
     const timer = setInterval(update, 1000);
     return () => clearInterval(timer);
-  }, [targetIso]);
+  }, [targetIso, endIso]);
+
+  if (parts?.isCompleted) {
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className={cn(
+          "inline-flex min-h-16 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--ink)] px-6 py-3 font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ivory)] shadow-[var(--shadow-2)]",
+          className
+        )}
+      >
+        <span>{completedLabel}</span>
+      </div>
+    );
+  }
 
   if (parts?.isLive) {
     return (
@@ -75,14 +124,14 @@ export function Countdown({
   return (
     <div
       aria-label="Countdown to TRACES 2027"
-      className={cn("inline-flex items-center gap-2 sm:gap-3", className)}
+      className={cn("inline-flex max-w-full flex-wrap items-center justify-center gap-2 sm:gap-3", className)}
     >
       {cells.map((cell) => (
         <div
           key={cell.label}
-          className="flex w-16 flex-col items-center rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--ivory)] px-2 py-2.5 shadow-[var(--shadow-1)] sm:w-20 sm:py-3"
+          className="flex min-w-[3.75rem] flex-col items-center rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--ivory)] px-2 py-2.5 shadow-[var(--shadow-1)] sm:min-w-[5rem] sm:py-3"
         >
-          <span className="font-[family-name:var(--font-mono)] text-2xl font-bold tabular-nums text-[var(--ink)] sm:text-3xl">
+          <span className="font-[family-name:var(--font-mono)] text-xl font-bold tabular-nums text-[var(--ink)] sm:text-3xl">
             {cell.value}
           </span>
           <span className="mt-0.5 text-[11px] font-bold tracking-wider text-[var(--muted)] uppercase">

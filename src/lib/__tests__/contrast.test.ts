@@ -23,6 +23,11 @@ describe("WCAG 2.1 AA contrast audit", () => {
     ["ink on teal", DESIGN_PALETTE.ink, DESIGN_PALETTE.teal],
     ["ivory on nightBg", DESIGN_PALETTE.ivory, DESIGN_PALETTE.nightBg],
     ["ivory on nightSurface", DESIGN_PALETTE.ivory, DESIGN_PALETTE.nightSurface],
+    ["ivory on plum", DESIGN_PALETTE.ivory, DESIGN_PALETTE.plum],
+    ["ivory on plumSurface", DESIGN_PALETTE.ivory, DESIGN_PALETTE.plumSurface],
+    ["plumMuted on plum", DESIGN_PALETTE.plumMuted, DESIGN_PALETTE.plum],
+    ["gold on plum", DESIGN_PALETTE.gold, DESIGN_PALETTE.plum],
+    ["ink on coral", DESIGN_PALETTE.ink, DESIGN_PALETTE.coral],
   ];
 
   it.each(normalTextPairs)("%s meets WCAG AA (>= 4.5:1)", (_label, fg, bg) => {

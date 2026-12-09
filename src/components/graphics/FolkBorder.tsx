@@ -1,6 +1,3 @@
-"use client";
-
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { cn } from "@/lib/cn";
 
 export interface FolkBorderProps {
@@ -20,13 +17,9 @@ const MOTIF_COLORS = [
 
 /**
  * Procedural Indian folk-geometry border inspired by Warli / Madhubani / Kolam motifs.
- * Collapses cleanly on narrow viewports and applies subtle parallax when motion is enabled.
+ * Pure Server Component SVG for zero client JS overhead on the critical path.
  */
 export function FolkBorder({ side, className }: FolkBorderProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const { scrollY } = useScroll();
-  const yParallax = useTransform(scrollY, [0, 800], [0, side === "left" ? -32 : 32]);
-
   const isVertical = side === "left" || side === "right";
 
   if (!isVertical) {
@@ -39,11 +32,7 @@ export function FolkBorder({ side, className }: FolkBorderProps) {
           className
         )}
       >
-        <svg
-          viewBox="0 0 1200 32"
-          preserveAspectRatio="none"
-          className="h-full w-full"
-        >
+        <svg viewBox="0 0 1200 32" preserveAspectRatio="none" className="h-full w-full">
           {Array.from({ length: 24 }).map((_, i) => {
             const x = i * 50;
             const color = MOTIF_COLORS[i % MOTIF_COLORS.length];
@@ -66,21 +55,15 @@ export function FolkBorder({ side, className }: FolkBorderProps) {
   }
 
   return (
-    <motion.div
+    <div
       aria-hidden="true"
-      style={prefersReducedMotion ? undefined : { y: yParallax }}
       className={cn(
         "pointer-events-none h-full overflow-hidden select-none",
         "w-3 sm:w-5 lg:w-12",
         className
       )}
     >
-      <svg
-        viewBox="0 0 64 900"
-        preserveAspectRatio="xMidYMin slice"
-        className="h-full w-full"
-      >
-        {/* Geometric zigzag & diamond Warli strip */}
+      <svg viewBox="0 0 64 900" preserveAspectRatio="xMidYMin slice" className="h-full w-full">
         {Array.from({ length: 15 }).map((_, i) => {
           const y = i * 60;
           const c1 = MOTIF_COLORS[i % MOTIF_COLORS.length];
@@ -90,17 +73,11 @@ export function FolkBorder({ side, className }: FolkBorderProps) {
 
           return (
             <g key={i} transform={`translate(0, ${y})`}>
-              {/* Outer triangle */}
               <polygon
-                points={
-                  flip === 1
-                    ? "0,0 56,30 0,60"
-                    : "64,0 8,30 64,60"
-                }
+                points={flip === 1 ? "0,0 56,30 0,60" : "64,0 8,30 64,60"}
                 fill={c1}
                 opacity="0.92"
               />
-              {/* Inner diamond / leaf */}
               <polygon
                 points={
                   flip === 1
@@ -109,20 +86,13 @@ export function FolkBorder({ side, className }: FolkBorderProps) {
                 }
                 fill={c2}
               />
-              {/* Kolam dot */}
-              <circle
-                cx={flip === 1 ? 24 : 40}
-                cy="30"
-                r="4.5"
-                fill="var(--ivory)"
-              />
-              {/* Accent bead row */}
+              <circle cx={flip === 1 ? 24 : 40} cy="30" r="4.5" fill="var(--ivory)" />
               <circle cx={flip === 1 ? 54 : 10} cy="12" r="3.5" fill={c3} />
               <circle cx={flip === 1 ? 54 : 10} cy="48" r="3.5" fill={c1} />
             </g>
           );
         })}
       </svg>
-    </motion.div>
+    </div>
   );
 }

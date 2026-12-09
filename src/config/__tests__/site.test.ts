@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { getFeatureFlags } from "@/lib/flags";
+import { resetEnvCache } from "@/lib/env";
 import {
   cleanSocialUrl,
   getVerifiedAccreditations,
@@ -7,6 +9,12 @@ import {
 } from "../site";
 
 describe("siteConfig & helpers", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    delete process.env.MAINTENANCE_MODE;
+    resetEnvCache();
+  });
+
   it("strips tracking query parameters and hashes from social URLs", () => {
     expect(
       cleanSocialUrl("https://www.instagram.com/tracescultural/?igsh=abc123&utm_source=ig")
@@ -22,8 +30,26 @@ describe("siteConfig & helpers", () => {
     expect(siteConfig.contact.whatsapp.enabled).toBe(false);
   });
 
-  it("evaluates registration deadline in IST", () => {
-    expect(isRegistrationClosed(new Date("2027-01-10T23:59:00+05:30"))).toBe(false);
-    expect(isRegistrationClosed(new Date("2027-01-11T00:00:01+05:30"))).toBe(true);
+  it("evaluates registration deadline accurately in IST and UTC equivalents", () => {
+    expect(isRegistrationClosed(new Date("2027-01-10T23:59:59+05:30"))).toBe(false);
+    expect(isRegistrationClosed(new Date("2027-01-11T00:00:00+05:30"))).toBe(true);
+    // Equivalent UTC instant for 2027-01-10 23:59:59 IST is 18:29:59Z
+    expect(isRegistrationClosed(new Date("2027-01-10T18:29:59Z"))).toBe(false);
+    expect(isRegistrationClosed(new Date("2027-01-10T18:30:00Z"))).toBe(true);
+  });
+
+  it("responds to mocked system clock across the registration deadline", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-01-10T18:00:00Z"));
+    expect(isRegistrationClosed()).toBe(false);
+
+    vi.setSystemTime(new Date("2027-01-10T19:00:00Z"));
+    expect(isRegistrationClosed()).toBe(true);
+  });
+
+  it("enables maintenanceMode flag when MAINTENANCE_MODE=true", () => {
+    process.env.MAINTENANCE_MODE = "true";
+    resetEnvCache();
+    expect(getFeatureFlags().maintenanceMode).toBe(true);
   });
 });

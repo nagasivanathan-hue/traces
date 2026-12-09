@@ -1,0 +1,268 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Calendar, Compass, MapPin, Search } from "lucide-react";
+import { Badge, Card, Chip, Input } from "@/components/ui";
+import { siteConfig } from "@/config/site";
+import type { ScheduleSlot } from "@/data/schedule";
+import { visitData } from "@/data/visit";
+
+export interface CampusLocationNode {
+  id: string;
+  name: string;
+  zone: "Auditoriums" | "Seminar Halls" | "Halls & Blocks" | "Gates & Main Stage" | "Facilities";
+  summary: string;
+  slots: ScheduleSlot[];
+}
+
+function classifyZone(venueName: string): CampusLocationNode["zone"] {
+  const v = venueName.toLowerCase();
+  if (v.includes("auditorium")) return "Auditoriums";
+  if (v.includes("seminar")) return "Seminar Halls";
+  if (v.includes("entrance") || v.includes("stage")) return "Gates & Main Stage";
+  return "Halls & Blocks";
+}
+
+export function CampusExploreClient({
+  slots,
+  initialVenue,
+}: {
+  slots: ScheduleSlot[];
+  initialVenue?: string;
+}) {
+  const [query, setQuery] = useState("");
+  const [zoneFilter, setZoneFilter] = useState<"All" | CampusLocationNode["zone"]>("All");
+
+  const locations: CampusLocationNode[] = useMemo(() => {
+    const byVenue = new Map<string, ScheduleSlot[]>();
+    for (const s of slots) {
+      if (!s.venue) continue;
+      const list = byVenue.get(s.venue) ?? [];
+      list.push(s);
+      byVenue.set(s.venue, list);
+    }
+
+    const venueNodes: CampusLocationNode[] = Array.from(byVenue.entries()).map(
+      ([name, venueSlots]) => ({
+        id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        name,
+        zone: classifyZone(name),
+        summary: `${venueSlots.length} scheduled festival ${
+          venueSlots.length === 1 ? "session" : "sessions"
+        } on TCE Campus.`,
+        slots: venueSlots,
+      })
+    );
+
+    const facilityNodes: CampusLocationNode[] = [
+      {
+        id: "help-desk",
+        name: "Registration & Help Desk",
+        zone: "Facilities",
+        summary:
+          "Participant check-in (Day 1 · 08:30 AM), College ID card verification, and directional assistance near the College Entrance.",
+        slots: [],
+      },
+      {
+        id: "refreshments-water",
+        name: "Food Stalls & Drinking Water",
+        zone: "Facilities",
+        summary:
+          "Designated campus refreshment counters and drinking water points along the main auditorium walkways during fest hours.",
+        slots: [],
+      },
+      {
+        id: "medical-first-aid",
+        name: "Medical & First-Aid Support",
+        zone: "Facilities",
+        summary: `Reachable immediately via any venue coordinator or the official helpline (${siteConfig.contact.enquiryPhone.display}).`,
+        slots: [],
+      },
+    ];
+
+    return [...venueNodes, ...facilityNodes];
+  }, [slots]);
+
+  const defaultSelected =
+    locations.find((l) => l.name.toLowerCase() === initialVenue?.toLowerCase()) ??
+    locations[0] ??
+    null;
+
+  const [selectedId, setSelectedId] = useState<string>(defaultSelected?.id ?? "");
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return locations.filter((loc) => {
+      if (zoneFilter !== "All" && loc.zone !== zoneFilter) return false;
+      if (!q) return true;
+      const hay = `${loc.name} ${loc.zone} ${loc.slots.map((s) => s.title).join(" ")}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [locations, query, zoneFilter]);
+
+  const selected = locations.find((l) => l.id === selectedId) ?? filtered[0] ?? null;
+
+  return (
+    <div className="space-y-8">
+      {/* Search & Zone Filters */}
+      <div className="space-y-4 rounded-[var(--radius-lg)] border border-[var(--ink)]/12 bg-[var(--paper)] p-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="w-full max-w-md">
+            <Input
+              label="Search campus venues or competitions"
+              placeholder="e.g. KS Auditorium, Open Auditorium, Check-in…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <a
+            href={visitData.googleMapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-[var(--ivory)]"
+          >
+            <MapPin className="h-4 w-4" aria-hidden="true" />
+            <span>Open TCE in Google Maps</span>
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
+
+        <div className="flex flex-wrap gap-2 border-t border-[var(--ink)]/10 pt-3">
+          {(
+            ["All", "Auditoriums", "Seminar Halls", "Halls & Blocks", "Gates & Main Stage", "Facilities"] as const
+          ).map((z) => (
+            <Chip key={z} selected={zoneFilter === z} onClick={() => setZoneFilter(z)}>
+              {z}
+            </Chip>
+          ))}
+        </div>
+      </div>
+
+      {/* Schematic Interactive Map Board + Selected Details */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <Card className="bg-[var(--plum)] p-6 text-[var(--ivory)] lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ivory)]/15 pb-3">
+            <div className="flex items-center gap-2">
+              <Compass className="h-4 w-4 text-[var(--gold)]" aria-hidden="true" />
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ivory)]">
+                Interactive Campus Venue Directory
+              </h2>
+            </div>
+            <Badge tone="gold">Schematic View</Badge>
+          </div>
+
+          <p className="mt-2 text-xs text-[var(--plum-muted)]">
+            Select a venue pin below to view scheduled TRACES &apos;27 competitions and instructions.
+            (Accurate GPS campus overlay map awaits organizer spatial data.)
+          </p>
+
+          <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+            {filtered.length === 0 ? (
+              <p className="col-span-2 py-6 text-center text-sm text-[var(--plum-muted)]">
+                No venues match your search.
+              </p>
+            ) : (
+              filtered.map((loc) => {
+                const isSelected = selected?.id === loc.id;
+                return (
+                  <button
+                    key={loc.id}
+                    type="button"
+                    onClick={() => setSelectedId(loc.id)}
+                    aria-pressed={isSelected}
+                    className={`flex items-start gap-2.5 rounded-[var(--radius-md)] border p-3 text-left transition-colors ${
+                      isSelected
+                        ? "border-[var(--gold)] bg-[var(--ivory)] text-[var(--ink)] shadow-[var(--shadow-2)]"
+                        : "border-[var(--ivory)]/15 bg-[var(--plum-surface)] text-[var(--ivory)] hover:border-[var(--gold)]/60"
+                    }`}
+                  >
+                    <MapPin
+                      className={`mt-0.5 h-4 w-4 shrink-0 ${
+                        isSelected ? "text-[var(--magenta-deep)]" : "text-[var(--gold)]"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate font-[family-name:var(--font-display)] text-sm font-extrabold">
+                        {loc.name}
+                      </p>
+                      <p
+                        className={`text-xs ${
+                          isSelected ? "text-[var(--muted)]" : "text-[var(--plum-muted)]"
+                        }`}
+                      >
+                        {loc.zone} ·{" "}
+                        {loc.slots.length > 0
+                          ? `${loc.slots.length} slot${loc.slots.length === 1 ? "" : "s"}`
+                          : "Campus Facility"}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </Card>
+
+        <Card accentVar="var(--teal)" className="flex flex-col p-6 lg:col-span-5">
+          {selected ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Badge tone="teal">{selected.zone}</Badge>
+                <span className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)]">
+                  TCE Madurai
+                </span>
+              </div>
+              <h3 className="mt-3 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+                {selected.name}
+              </h3>
+              <p className="mt-2 text-sm text-[var(--muted)]">{selected.summary}</p>
+
+              {selected.slots.length > 0 ? (
+                <div className="mt-5 space-y-2.5 border-t border-[var(--ink)]/10 pt-4">
+                  <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--blue)] uppercase">
+                    Scheduled Events at this Venue
+                  </p>
+                  <ul className="space-y-2">
+                    {selected.slots.map((slot) => (
+                      <li
+                        key={slot.id}
+                        className="rounded-[var(--radius-sm)] bg-[var(--paper)] p-3 text-sm"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-[var(--ink)]">{slot.title}</span>
+                          <Badge tone="ink">Day {slot.day}</Badge>
+                        </div>
+                        <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--muted)]">
+                          <Calendar className="h-3.5 w-3.5 text-[var(--blue)]" aria-hidden="true" />
+                          <span>{slot.timeDisplay}</span>
+                        </p>
+                        {slot.eventSlug ? (
+                          <Link
+                            href={`/events/${slot.eventSlug}`}
+                            className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-[var(--blue)] hover:underline"
+                          >
+                            <span>View rules</span>
+                            <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                          </Link>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </>
+          ) : (
+            <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
+              <Search className="h-6 w-6 text-[var(--muted)]" aria-hidden="true" />
+              <p className="mt-2 text-sm text-[var(--muted)]">
+                Select any campus venue to inspect details.
+              </p>
+            </div>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}
