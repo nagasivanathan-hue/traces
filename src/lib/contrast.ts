@@ -38,6 +38,9 @@ export function contrastRatio(foregroundHex: string, backgroundHex: string): num
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+/**
+ * Light/Print/QR immutable palette (always used for @media print, printable PDF cards, and QR white patches).
+ */
 export const DESIGN_PALETTE = {
   white: "#FFFFFF",
   ivory: "#FBF9F4",
@@ -67,6 +70,31 @@ export const DESIGN_PALETTE = {
   crimson: "#D7263D",
   crimsonTint: "#FBE9EC",
   mint: "#A9E5E1",
-  night: "#0E1030",
-  surface: "#181B45",
+  night: "#0A0B1E",
+  surface: "#14163A",
+} as const;
+
+/**
+ * P6 "TRACES NIGHT" official dark theme palette (single source of truth for runtime metadata, OG cards & WCAG checks).
+ */
+export const NIGHT_PALETTE = {
+  nightDeep: "#06071A",
+  night: "#0A0B1E",
+  surface: "#14163A",
+  raised: "#1D2050",
+  borderStrong: "#6B71A6",
+  ivory: "#FBF9F4",
+  soft: "#C4C7E3",
+  dim: "#8E93BA",
+  magenta: "#FF2D9B",
+  blue: "#4D63FF",
+  orange: "#FF8A1F",
+  gold: "#FFC62E",
+  violet: "#9158FF",
+  aqua: "#22D9C9",
+  red: "#FF4057",
+  magentaText: "#FF6FB8",
+  blueText: "#8C9BFF",
+  violetText: "#B79CFF",
+  white: "#FFFFFF",
 } as const;
