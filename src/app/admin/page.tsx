@@ -7,8 +7,15 @@ import {
   type AdminParticipantSummary,
   type AdminResultRow,
 } from "@/components/admin/AdminDashboardClient";
+import { asc, desc } from "drizzle-orm";
 import { AdminMfaSetupCard } from "@/components/admin/AdminMfaSetupCard";
+import type {
+  AdminAuditEntry,
+  AdminCollegeRow,
+  AdminPerEventCount,
+} from "@/components/admin/AdminP3OperationsPanel";
 import { Badge, Card } from "@/components/ui";
+import { formatInrFromPaise, formatIstTimestamp } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 import { eventsData, getEventStatus } from "@/data/events";
 import { getDb, isDatabaseConfigured } from "@/db";
@@ -42,9 +49,10 @@ export default async function AdminPage() {
     colleges: 0,
     attendance: 0,
     publishedResults: 0,
+    events: eventsData.length,
   };
   let participantsSummary: AdminParticipantSummary[] = [];
-  const eventsSummary: AdminEventSummary[] = eventsData.map((ev) => ({
+  let eventsSummary: AdminEventSummary[] = eventsData.map((ev) => ({
     slug: ev.slug,
     title: ev.title,
     day: ev.day,
@@ -54,38 +62,69 @@ export default async function AdminPage() {
     eventStatus: getEventStatus(ev),
   }));
   let resultsSummary: AdminResultRow[] = [];
+  let collegeRows: AdminCollegeRow[] = [];
+  let auditEntries: AdminAuditEntry[] = [];
+  let perEventCounts: AdminPerEventCount[] = [];
+  let paymentStats = {
+    paid: 0,
+    pending: 0,
+    failed: 0,
+    revenueDisplay: "₹0",
+  };
 
   if (authReady && hasStaffRole && !mfaRequiredPending) {
     const db = getDb();
-    const [pRows, rRows, attRows, resRows] = await Promise.all([
-      db.select().from(schema.participants),
-      db.select().from(schema.registrations),
-      db.select().from(schema.attendance),
-      db.select().from(schema.results),
-    ]);
+    const [pRows, rRows, attRows, resRows, payRows, colRows, dbEvRows, evRegRows, auditRows] =
+      await Promise.all([
+        db.select().from(schema.participants),
+        db.select().from(schema.registrations),
+        db.select().from(schema.attendance),
+        db.select().from(schema.results),
+        db.select().from(schema.payments),
+        db.select().from(schema.colleges).orderBy(asc(schema.colleges.name)),
+        db.select().from(schema.events).orderBy(asc(schema.events.day), asc(schema.events.title)),
+        db.select().from(schema.eventRegistrations),
+        db.select().from(schema.auditLog).orderBy(desc(schema.auditLog.createdAt)).limit(50),
+      ]);
 
     const collegeSet = new Set(pRows.map((p) => p.collegeName));
     metrics = {
       participants: pRows.length,
       registrations: rRows.length,
-      colleges: collegeSet.size,
+      colleges: Math.max(collegeSet.size, colRows.length),
       attendance: attRows.length,
       publishedResults: resRows.filter((r) => r.published).length,
+      events: dbEvRows.length || eventsData.length,
     };
+
+    if (dbEvRows.length > 0) {
+      eventsSummary = dbEvRows.map((ev) => ({
+        slug: ev.slug,
+        title: ev.title,
+        day: ev.day,
+        timeDisplay: ev.timeDisplay ?? "TBA",
+        venueName: ev.venueName ?? "TCE Campus",
+        registrationStatus: ev.registrationStatus,
+        eventStatus: ev.eventStatus,
+      }));
+    }
 
     const regByLeader = new Map(rRows.map((r) => [r.leaderParticipantId, r]));
     participantsSummary = pRows.map((p) => {
       const reg = regByLeader.get(p.id);
+      const slugs = reg?.selectedEventSlugs ?? [];
       return {
-        participantCode: p.participantCode,
+        id: p.id,
+        participantCode: p.publicId || p.participantCode,
         fullName: p.fullName,
+        phone: p.phone,
         email: p.email,
         collegeName: p.collegeName,
         department: p.department,
+        entitlement: p.entitlement,
         status: reg?.status ?? "pending",
-        events: (reg?.selectedEventSlugs ?? []).map(
-          (s) => eventsData.find((e) => e.slug === s)?.title ?? s
-        ),
+        eventSlugs: slugs,
+        events: slugs.map((s) => eventsData.find((e) => e.slug === s)?.title ?? s),
       };
     });
 
@@ -99,6 +138,51 @@ export default async function AdminPage() {
       points: r.points,
       published: r.published,
     }));
+
+    collegeRows = colRows.map((c) => ({
+      id: c.id,
+      name: c.name,
+      city: c.city,
+      status: c.status,
+    }));
+
+    auditEntries = auditRows.map((a) => ({
+      id: a.id,
+      actorEmail: a.actorEmail,
+      action: a.action,
+      entity: a.entity,
+      entityId: a.entityId,
+      createdAtIst: formatIstTimestamp(a.createdAt),
+    }));
+
+    const eventCountMap = new Map<string, number>();
+    for (const r of evRegRows) {
+      eventCountMap.set(r.eventSlug, (eventCountMap.get(r.eventSlug) ?? 0) + 1);
+    }
+    for (const r of rRows) {
+      for (const s of r.selectedEventSlugs) {
+        if (!evRegRows.some((er) => er.registrationId === r.id && er.eventSlug === s)) {
+          eventCountMap.set(s, (eventCountMap.get(s) ?? 0) + 1);
+        }
+      }
+    }
+    perEventCounts = (dbEvRows.length > 0 ? dbEvRows : eventsData.map((e) => ({ slug: e.slug, title: e.title, isPublished: true }))).map(
+      (ev) => ({
+        slug: ev.slug,
+        title: ev.title,
+        count: eventCountMap.get(ev.slug) ?? 0,
+        isPublished: ev.isPublished,
+      })
+    );
+
+    const paidList = payRows.filter((p) => p.status === "paid" || p.status === "verified");
+    const revenuePaise = paidList.reduce((acc, p) => acc + p.amountPaise, 0);
+    paymentStats = {
+      paid: paidList.length,
+      pending: payRows.filter((p) => p.status === "pending").length,
+      failed: payRows.filter((p) => p.status === "failed").length,
+      revenueDisplay: formatInrFromPaise(revenuePaise),
+    };
   }
 
   return (
@@ -161,6 +245,10 @@ export default async function AdminPage() {
             participants={participantsSummary}
             events={eventsSummary}
             results={resultsSummary}
+            colleges={collegeRows}
+            auditEntries={auditEntries}
+            perEventCounts={perEventCounts}
+            paymentStats={paymentStats}
             isSuperAdmin={canManageRoles(user?.adminRoles)}
           />
         )}

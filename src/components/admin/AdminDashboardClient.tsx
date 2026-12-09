@@ -13,17 +13,27 @@ import {
   Users,
 } from "lucide-react";
 import { AdminP2OperationsPanel } from "@/components/admin/AdminP2OperationsPanel";
+import {
+  AdminP3OperationsPanel,
+  type AdminAuditEntry,
+  type AdminCollegeRow,
+  type AdminPerEventCount,
+} from "@/components/admin/AdminP3OperationsPanel";
 import { Badge, Card, Input, Tabs, useToast } from "@/components/ui";
 import { EVENT_STATUS_LABELS, type EventLifecycleStatus } from "@/data/events";
 
 export interface AdminParticipantSummary {
+  id: number;
   participantCode: string;
   fullName: string;
+  phone: string;
   email: string | null;
   collegeName: string;
   department: string | null;
+  entitlement: string;
   status: string;
   events: string[];
+  eventSlugs: string[];
 }
 
 export interface AdminEventSummary {
@@ -54,23 +64,39 @@ export interface AdminDashboardClientProps {
     colleges: number;
     attendance: number;
     publishedResults: number;
+    events: number;
   };
   participants: AdminParticipantSummary[];
   events: AdminEventSummary[];
   results: AdminResultRow[];
+  colleges: AdminCollegeRow[];
+  auditEntries: AdminAuditEntry[];
+  perEventCounts: AdminPerEventCount[];
+  paymentStats: {
+    paid: number;
+    pending: number;
+    failed: number;
+    revenueDisplay: string;
+  };
   isSuperAdmin: boolean;
 }
 
 export function AdminDashboardClient({
   metrics,
-  participants,
+  participants: initialParticipants,
   events,
   results: initialResults,
+  colleges: collegeRows,
+  auditEntries,
+  perEventCounts,
+  paymentStats,
   isSuperAdmin,
 }: AdminDashboardClientProps) {
   const { pushToast } = useToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [collegeFilter, setCollegeFilter] = useState("all");
+  const [eventFilter, setEventFilter] = useState("all");
+  const [participantRows, setParticipantRows] = useState(initialParticipants);
   const [eventRows, setEventRows] = useState(events);
   const [resultRows, setResultRows] = useState(initialResults);
 
@@ -92,43 +118,36 @@ export function AdminDashboardClient({
   const [roleCollege, setRoleCollege] = useState("");
 
   const colleges = useMemo(
-    () => Array.from(new Set(participants.map((p) => p.collegeName))).sort(),
-    [participants]
+    () => Array.from(new Set(participantRows.map((p) => p.collegeName))).sort(),
+    [participantRows]
   );
 
   const filteredParticipants = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return participants.filter((p) => {
+    return participantRows.filter((p) => {
       if (collegeFilter !== "all" && p.collegeName !== collegeFilter) return false;
+      if (eventFilter !== "all" && !p.eventSlugs.includes(eventFilter)) return false;
       if (!q) return true;
-      return `${p.participantCode} ${p.fullName} ${p.collegeName} ${p.department ?? ""}`
+      return `${p.participantCode} ${p.fullName} ${p.phone} ${p.collegeName} ${p.department ?? ""}`
         .toLowerCase()
         .includes(q);
     });
-  }, [participants, searchQuery, collegeFilter]);
+  }, [participantRows, searchQuery, collegeFilter, eventFilter]);
 
-  const handleExportCsv = () => {
-    const header = ["Participant ID", "Full Name", "College", "Department", "Status", "Events"];
-    const lines = [
-      header.join(","),
-      ...filteredParticipants.map((p) =>
-        [
-          p.participantCode,
-          `"${p.fullName.replace(/"/g, '""')}"`,
-          `"${p.collegeName.replace(/"/g, '""')}"`,
-          `"${(p.department ?? "").replace(/"/g, '""')}"`,
-          p.status,
-          `"${p.events.join("; ").replace(/"/g, '""')}"`,
-        ].join(",")
-      ),
-    ];
-    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "traces-2027-participants.csv";
-    a.click();
-    URL.revokeObjectURL(url);
+  const handleUpdatePaymentStatus = async (participantId: number, paymentStatus: string) => {
+    const res = await fetch("/api/admin/participants", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ participantId, paymentStatus }),
+    });
+    if (!res.ok) {
+      pushToast("Failed to update participant payment status.", "error");
+      return;
+    }
+    setParticipantRows((prev) =>
+      prev.map((p) => (p.id === participantId ? { ...p, status: paymentStatus } : p))
+    );
+    pushToast(`Updated status to ${paymentStatus}.`, "success");
   };
 
   const handleStatusChange = async (slug: string, nextStatus: EventLifecycleStatus) => {
@@ -302,7 +321,7 @@ export function AdminDashboardClient({
                   <div className="flex flex-wrap gap-3">
                     <Input
                       label="Search participants"
-                      placeholder="ID, name, or college…"
+                      placeholder="ID, name, mobile, or college…"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -323,15 +342,31 @@ export function AdminDashboardClient({
                         ))}
                       </select>
                     </label>
+                    <label className="block">
+                      <span className="mb-1.5 block text-xs font-bold text-[var(--muted)] uppercase">
+                        Event
+                      </span>
+                      <select
+                        value={eventFilter}
+                        onChange={(e) => setEventFilter(e.target.value)}
+                        className="min-h-11 rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-semibold"
+                      >
+                        <option value="all">All Events</option>
+                        {events.map((ev) => (
+                          <option key={ev.slug} value={ev.slug}>
+                            {ev.title}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleExportCsv}
+                  <a
+                    href="/api/admin/exports/report?scope=participants&format=csv"
                     className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--ink)] px-4 py-1.5 text-xs font-bold text-[var(--ivory)]"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Export CSV</span>
-                  </button>
+                    <span>Export Audit-Logged CSV</span>
+                  </a>
                 </div>
 
                 {filteredParticipants.length === 0 ? (
@@ -344,10 +379,11 @@ export function AdminDashboardClient({
                       <thead>
                         <tr className="border-b border-[var(--ink)]/15 text-xs font-bold text-[var(--muted)] uppercase">
                           <th className="py-2 pr-4">Participant ID</th>
-                          <th className="py-2 pr-4">Name</th>
+                          <th className="py-2 pr-4">Name &amp; Mobile</th>
                           <th className="py-2 pr-4">College</th>
-                          <th className="py-2 pr-4">Status</th>
-                          <th className="py-2">Events</th>
+                          <th className="py-2 pr-4">Payment</th>
+                          <th className="py-2 pr-4">Events</th>
+                          <th className="py-2">Admin ID Card</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[var(--ink)]/10">
@@ -356,12 +392,44 @@ export function AdminDashboardClient({
                             <td className="py-2.5 pr-4 font-[family-name:var(--font-mono)] font-bold text-[var(--magenta-deep)]">
                               {p.participantCode}
                             </td>
-                            <td className="py-2.5 pr-4 font-semibold">{p.fullName}</td>
+                            <td className="py-2.5 pr-4">
+                              <p className="font-semibold">{p.fullName}</p>
+                              <p className="font-mono text-xs text-[var(--muted)]">{p.phone}</p>
+                            </td>
                             <td className="py-2.5 pr-4 text-[var(--muted)]">{p.collegeName}</td>
                             <td className="py-2.5 pr-4">
-                              <Badge tone="teal">{p.status}</Badge>
+                              <select
+                                aria-label={`Payment status for ${p.fullName}`}
+                                value={p.status}
+                                onChange={(e) =>
+                                  void handleUpdatePaymentStatus(p.id, e.target.value)
+                                }
+                                className="min-h-8 rounded-[var(--radius-sm)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-2 py-1 text-xs font-bold"
+                              >
+                                <option value="pending">pending</option>
+                                <option value="paid">paid</option>
+                                <option value="verified">verified</option>
+                                <option value="failed">failed</option>
+                                <option value="refunded">refunded</option>
+                              </select>
                             </td>
-                            <td className="py-2.5 text-xs">{p.events.join(", ")}</td>
+                            <td className="py-2.5 pr-4 text-xs">{p.events.join(", ")}</td>
+                            <td className="py-2.5">
+                              <div className="flex gap-1.5">
+                                <a
+                                  href={`/api/admin/exports/card?participantId=${encodeURIComponent(p.participantCode)}&format=pdf`}
+                                  className="rounded border border-[var(--ink)]/20 px-2 py-1 text-xs font-bold text-[var(--blue)] hover:bg-[var(--paper)]"
+                                >
+                                  PDF
+                                </a>
+                                <a
+                                  href={`/api/admin/exports/card?participantId=${encodeURIComponent(p.participantCode)}&format=png`}
+                                  className="rounded border border-[var(--ink)]/20 px-2 py-1 text-xs font-bold text-[var(--ink)] hover:bg-[var(--paper)]"
+                                >
+                                  PNG
+                                </a>
+                              </div>
+                            </td>
                           </tr>
                         ))}
                       </tbody>
@@ -623,6 +691,18 @@ export function AdminDashboardClient({
             id: "legacy-reconciliation",
             label: "Legacy Import & Reconciliation",
             content: <AdminP2OperationsPanel />,
+          },
+          {
+            id: "colleges-reports-audit",
+            label: "Colleges, Reports & Audit",
+            content: (
+              <AdminP3OperationsPanel
+                colleges={collegeRows}
+                auditEntries={auditEntries}
+                perEventCounts={perEventCounts}
+                paymentStats={paymentStats}
+              />
+            ),
           },
         ]}
       />
