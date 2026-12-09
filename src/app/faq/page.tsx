@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { FaqClient } from "@/components/faq/FaqClient";
+import { FeeCalculator } from "@/components/pricing/FeeCalculator";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge, Card, EmailAddress } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 import { faqData } from "@/data/faq";
+import { getFeatureFlags } from "@/lib/flags";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -14,6 +16,7 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function FaqPage() {
+  const flags = getFeatureFlags();
   return (
     <>
       <JsonLd
@@ -32,6 +35,10 @@ export default function FaqPage() {
             Key details on participation, registration deadlines, and festival contacts for{" "}
             {siteConfig.name} 2027.
           </p>
+
+          <div className="mt-8">
+            <FeeCalculator compact gstInclusive={flags.gstInclusive} />
+          </div>
 
           <div className="mt-10">
             <FaqClient items={faqData} />

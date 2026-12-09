@@ -28,6 +28,7 @@ import {
 import { AddFestivalCalendarButton } from "@/components/home/AddFestivalCalendarButton";
 import { HeroIntro } from "@/components/home/HeroIntro";
 import { HighlightsCarousel } from "@/components/home/HighlightsCarousel";
+import { FeeCalculator } from "@/components/pricing/FeeCalculator";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   Accordion,
@@ -424,10 +425,17 @@ export default async function HomePage() {
                 Register &amp; read the official rulebook
               </h2>
               <p className="mx-auto mt-2 max-w-2xl text-sm text-[var(--muted)] sm:text-base">
-                One pass ({siteConfig.registrationFee.display} · {siteConfig.registrationFee.note})
-                for all competitions. Scan directly or tap below before{" "}
+                {siteConfig.registrationFee.note} Register or scan before{" "}
                 {siteConfig.registrationDeadline.display}.
               </p>
+            </div>
+
+            <div className="mt-8">
+              <FeeCalculator
+                compact
+                gstInclusive={flags.gstInclusive}
+                maxEvents={flags.newRegistration ? undefined : 10}
+              />
             </div>
 
             <div className="mt-10 grid justify-items-center gap-6 sm:grid-cols-2">

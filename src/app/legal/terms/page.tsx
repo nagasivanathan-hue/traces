@@ -24,7 +24,7 @@ export default function TermsPage() {
         </Link>
 
         <div className="mt-6">
-          <Badge tone="ink">Legal</Badge>
+          <Badge tone="ink">Legal · Owner-Reviewed Template</Badge>
           <h1 className="text-display-lg mt-3 text-[var(--ink)]">Terms of Participation</h1>
           <p className="mt-2 text-sm text-[var(--muted)]">
             {siteConfig.name} 2027 · {siteConfig.presentedBy}, {siteConfig.college}
@@ -38,7 +38,8 @@ export default function TermsPage() {
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
               {siteConfig.name} 2027 is open to eligible college students as specified in the
-              official rulebook. Registrations close on {siteConfig.registrationDeadline.display}.
+              official rulebook. Online registrations close on {siteConfig.registrationDeadline.display}{" "}
+              (end of day IST). Registration fees follow the published schedule ({siteConfig.registrationFee.note}).
             </p>
           </section>
 

@@ -74,11 +74,12 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
           <span>{siteConfig.prizePool} Prize Pool across 22 Competitions</span>
           <span aria-hidden="true">•</span>
           <span>
-            One Festival Pass: {siteConfig.registrationFee.display} ({siteConfig.registrationFee.note}) ·
-            Deadline {siteConfig.registrationDeadline.display}
+            {siteConfig.registrationFee.note} · Deadline {siteConfig.registrationDeadline.display}
           </span>
           <span aria-hidden="true">•</span>
-          <span className="text-[var(--gold)]">TRACES27 Digital Pass &amp; Lookup Active</span>
+          <span className="text-[var(--gold)]">
+            ID &amp; DOB Lookup Ready · {siteConfig.dates.displayShort}
+          </span>
         </Marquee>
       </div>
 

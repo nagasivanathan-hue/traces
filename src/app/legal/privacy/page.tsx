@@ -24,7 +24,7 @@ export default function PrivacyPage() {
         </Link>
 
         <div className="mt-6">
-          <Badge tone="ink">Legal</Badge>
+          <Badge tone="ink">Legal · Owner-Reviewed Template</Badge>
           <h1 className="text-display-lg mt-3 text-[var(--ink)]">Privacy Notice</h1>
           <p className="mt-2 text-sm text-[var(--muted)]">
             {siteConfig.name} 2027 · {siteConfig.presentedBy}, {siteConfig.college}
@@ -34,23 +34,24 @@ export default function PrivacyPage() {
         <Card className="mt-8 space-y-6 p-6 sm:p-8">
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)]">
-              1. Information on this Website
+              1. Participant &amp; Registration Data
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-              This informational site stores your &ldquo;My Events&rdquo; shortlist locally in
-              your browser&apos;s <code className="font-[family-name:var(--font-mono)]">localStorage</code>{" "}
-              so you can plan your festival schedule without creating an account.
+              {siteConfig.presentedBy} collects only the details required to verify participant
+              eligibility, allocate unique competition IDs, and manage festival check-in (full name,
+              date of birth, institution, department, year, mobile number, and optional email).
+              Payment card or bank credentials are never stored on {siteConfig.name} servers.
             </p>
           </section>
 
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)]">
-              2. External Registration Portal
+              2. Lookup &amp; Local Storage
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-              Participant registrations are processed through the official registration link
-              provided by {siteConfig.presentedBy}. Please review any instructions presented on
-              that form before submitting team or institutional details.
+              Shortlists and draft registration progress stay in browser storage until submitted.
+              Participant lookup verifies only your Participant ID + Date of Birth and hides
+              sensitive fields from public responses.
             </p>
           </section>
 

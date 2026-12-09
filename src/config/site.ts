@@ -1,3 +1,5 @@
+import { buildFeeShortLine } from "./pricing";
+
 export interface CategoryConfig {
   id: string;
   slug: string;
@@ -63,7 +65,7 @@ export const siteConfig = {
   registrationFee: {
     amountInr: 531,
     display: "₹531",
-    note: "Inclusive of GST · one fee for all events",
+    note: buildFeeShortLine(process.env.GST_INCLUSIVE === "true"),
   },
   registrationDeadline: {
     iso: "2027-01-10T23:59:59+05:30",

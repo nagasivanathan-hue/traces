@@ -1,3 +1,4 @@
+import { buildFeeFaqAnswer } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 
 export type FaqCategory =
@@ -39,7 +40,7 @@ export const faqData: FaqEntry[] = [
     id: "fee",
     category: "Payments",
     question: "What is the registration fee?",
-    answer: `The registration fee is ${siteConfig.registrationFee.display} (${siteConfig.registrationFee.note}). Register once and take part in the events of your choice.`,
+    answer: buildFeeFaqAnswer(process.env.GST_INCLUSIVE === "true"),
   },
   {
     id: "when-where",

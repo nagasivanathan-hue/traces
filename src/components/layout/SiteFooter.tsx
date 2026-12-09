@@ -200,6 +200,11 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
                     Terms
                   </Link>
                 </li>
+                <li>
+                  <Link href="/legal/refund" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
+                    Refund Policy
+                  </Link>
+                </li>
               </ul>
             </div>
 
