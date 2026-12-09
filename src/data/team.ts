@@ -24,13 +24,13 @@ export const teamData: OrganiserMember[] = [
   {
     id: "student-nagasivanathan",
     name: "Nagasivanathan S N",
-    role: "Student in Charge",
+    role: "Student Coordinator", // TODO(owner): confirm exact spelling & designation
     group: "Students in Charge",
   },
   {
     id: "student-jishnu-dev",
     name: "Jishnu Dev U K",
-    role: "Student in Charge",
+    role: "Student Coordinator", // TODO(owner): confirm exact spelling & designation
     group: "Students in Charge",
   },
 ];

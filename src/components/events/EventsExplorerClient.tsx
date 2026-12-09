@@ -162,15 +162,17 @@ export function EventsExplorerClient({
           description="The Shristhi Cultural Association organising committee is finalising individual competition names, team limits, and stage timings. Download the official rulebook or check back shortly."
           action={
             <div className="flex flex-wrap justify-center gap-3">
-              <a
-                href={siteConfig.urls.rulebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-[var(--ivory)] shadow-[var(--shadow-1)] hover:opacity-95"
-              >
-                <span>Official Rulebook</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              {siteConfig.urls.rulebook ? (
+                <a
+                  href={siteConfig.urls.rulebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-[var(--ivory)] shadow-[var(--shadow-1)] hover:opacity-95"
+                >
+                  <span>Official Rulebook</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              ) : null}
               <a
                 href={siteConfig.urls.registration}
                 target="_blank"

@@ -76,9 +76,7 @@ export const siteConfig = {
     site: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
     registration:
       process.env.NEXT_PUBLIC_REGISTRATION_URL || "https://forms.gle/A482mAVn6yXdbnBt6",
-    rulebook:
-      process.env.NEXT_PUBLIC_RULEBOOK_URL ||
-      `${(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "")}/events`,
+    rulebook: process.env.NEXT_PUBLIC_RULEBOOK_URL?.trim() || null,
   },
   logos: {
     tce: "/brand/tce-logo.svg",

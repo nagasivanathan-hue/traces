@@ -6,15 +6,20 @@ import { TeamCarouselClient } from "@/components/team/TeamCarouselClient";
 import { Badge } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 import { teamData } from "@/data/team";
+import { loadPublicTeamProfiles } from "@/lib/public-data";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Our Team",
-  description: `Organising team, faculty coordinators, student office bearers, and competition contacts for ${siteConfig.name} 2027 at ${siteConfig.college}.`,
+  description: `Organising team, student coordinators, staff advisors, and competition contacts for ${siteConfig.name} 2027 at ${siteConfig.college}.`,
   path: "/team",
 });
 
-export default function TeamPage() {
+export default async function TeamPage() {
+  const staffProfiles = await loadPublicTeamProfiles();
+
   return (
     <>
       <JsonLd
@@ -45,7 +50,7 @@ export default function TeamPage() {
             </Link>
           </div>
 
-          <TeamCarouselClient members={teamData} />
+          <TeamCarouselClient members={teamData} staffProfiles={staffProfiles} />
         </div>
       </main>
     </>

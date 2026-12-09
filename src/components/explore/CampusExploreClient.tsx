@@ -7,12 +7,16 @@ import { Badge, Card, Chip, Input } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 import type { ScheduleSlot } from "@/data/schedule";
 import { visitData } from "@/data/visit";
+import type { PublicVenueItem } from "@/lib/public-data";
 
 export interface CampusLocationNode {
   id: string;
+  slug: string | null;
   name: string;
   zone: "Auditoriums" | "Seminar Halls" | "Halls & Blocks" | "Gates & Main Stage" | "Facilities";
   summary: string;
+  locationNote?: string | null;
+  photoUrl?: string | null;
   slots: ScheduleSlot[];
 }
 
@@ -26,9 +30,11 @@ function classifyZone(venueName: string): CampusLocationNode["zone"] {
 
 export function CampusExploreClient({
   slots,
+  venues = [],
   initialVenue,
 }: {
   slots: ScheduleSlot[];
+  venues?: PublicVenueItem[];
   initialVenue?: string;
 }) {
   const [query, setQuery] = useState("");
@@ -43,21 +49,41 @@ export function CampusExploreClient({
       byVenue.set(s.venue, list);
     }
 
-    const venueNodes: CampusLocationNode[] = Array.from(byVenue.entries()).map(
-      ([name, venueSlots]) => ({
-        id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    const venueMetaMap = new Map(venues.map((v) => [v.name.toLowerCase(), v]));
+    const venueNames = new Set<string>([
+      ...venues.map((v) => v.name),
+      ...Array.from(byVenue.keys()),
+    ]);
+
+    const venueNodes: CampusLocationNode[] = Array.from(venueNames).map((name) => {
+      const venueSlots = byVenue.get(name) ?? [];
+      const meta = venueMetaMap.get(name.toLowerCase());
+      const slug =
+        meta?.slug ||
+        name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)/g, "");
+      return {
+        id: slug,
+        slug,
         name,
         zone: classifyZone(name),
-        summary: `${venueSlots.length} scheduled festival ${
-          venueSlots.length === 1 ? "session" : "sessions"
-        } on TCE Campus.`,
+        summary:
+          meta?.description ||
+          `${venueSlots.length} scheduled festival ${
+            venueSlots.length === 1 ? "session" : "sessions"
+          } on TCE Campus.`,
+        locationNote: meta?.locationNote ?? null,
+        photoUrl: meta?.photoUrl ?? null,
         slots: venueSlots,
-      })
-    );
+      };
+    });
 
     const facilityNodes: CampusLocationNode[] = [
       {
         id: "help-desk",
+        slug: null,
         name: "Registration & Help Desk",
         zone: "Facilities",
         summary:
@@ -66,6 +92,7 @@ export function CampusExploreClient({
       },
       {
         id: "refreshments-water",
+        slug: null,
         name: "Food Stalls & Drinking Water",
         zone: "Facilities",
         summary:
@@ -74,6 +101,7 @@ export function CampusExploreClient({
       },
       {
         id: "medical-first-aid",
+        slug: null,
         name: "Medical & First-Aid Support",
         zone: "Facilities",
         summary: `Reachable immediately via any venue coordinator or the official helpline (${siteConfig.contact.enquiryPhone.display}).`,
@@ -82,7 +110,7 @@ export function CampusExploreClient({
     ];
 
     return [...venueNodes, ...facilityNodes];
-  }, [slots]);
+  }, [slots, venues]);
 
   const defaultSelected =
     locations.find((l) => l.name.toLowerCase() === initialVenue?.toLowerCase()) ??
@@ -218,6 +246,17 @@ export function CampusExploreClient({
                 {selected.name}
               </h3>
               <p className="mt-2 text-sm text-[var(--muted)]">{selected.summary}</p>
+              {selected.slug ? (
+                <div className="mt-3">
+                  <Link
+                    href={`/explore/${selected.slug}`}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-[var(--ivory)]"
+                  >
+                    <span>Open Venue Detail Page</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              ) : null}
 
               {selected.slots.length > 0 ? (
                 <div className="mt-5 space-y-2.5 border-t border-[var(--ink)]/10 pt-4">

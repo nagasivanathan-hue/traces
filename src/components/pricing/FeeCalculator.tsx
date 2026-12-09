@@ -49,10 +49,10 @@ export function FeeCalculator({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Badge tone="gold">Transparent Tiered Fee</Badge>
-          <h3 className="mt-2 flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)] sm:text-xl">
+          <h2 className="mt-2 flex items-center gap-2 font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)] sm:text-xl">
             <Calculator className="h-5 w-5 text-[var(--blue)]" aria-hidden="true" />
             <span>{title}</span>
-          </h3>
+          </h2>
           <p className="mt-1 text-sm text-[var(--muted)]">
             {buildFeeShortLine(gstInclusive)}
           </p>
@@ -107,7 +107,7 @@ export function FeeCalculator({
             data-testid="fee-calc-extra"
             className="mt-1 font-[family-name:var(--font-mono)] text-base font-bold text-[var(--ink)]"
           >
-            {formatInrFromPaise(breakdown.extraPaise)}
+            {formatInrFromPaise(breakdown.extraFeePaise)}
           </dd>
         </div>
 
@@ -119,7 +119,7 @@ export function FeeCalculator({
             data-testid="fee-calc-total"
             className="mt-1 font-[family-name:var(--font-mono)] text-xl font-extrabold text-[var(--blue)]"
           >
-            {breakdown.formattedTotal}
+            {formatInrFromPaise(breakdown.totalPaise)}
           </dd>
         </div>
       </dl>

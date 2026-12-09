@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Mail, MapPin, MessageCircle, Phone, Users } from "lucide-react";
+import { ContactFormClient } from "@/components/contact/ContactFormClient";
 import { InstagramIcon } from "@/components/graphics";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge, Card, EmailAddress } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 import { teamData } from "@/data/team";
 import { visitData } from "@/data/visit";
+import { getEnv } from "@/lib/env";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -18,6 +20,7 @@ export const metadata: Metadata = buildPageMetadata({
 export default function ContactPage() {
   const faculty = teamData.filter((m) => m.group === "Faculty Coordinators");
   const students = teamData.filter((m) => m.group === "Students in Charge");
+  const env = getEnv();
 
   return (
     <>
@@ -110,6 +113,9 @@ export default function ContactPage() {
               </div>
             </Card>
           </section>
+
+          {/* Direct Enquiry Form (Turnstile + Rate Limited + mailto fallback) */}
+          <ContactFormClient turnstileSiteKey={env.TURNSTILE_SITE_KEY ?? null} />
 
           {/* Organising Leadership */}
           <section aria-labelledby="organisers-heading" className="grid gap-6 md:grid-cols-2">

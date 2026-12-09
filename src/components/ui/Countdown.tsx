@@ -58,6 +58,7 @@ export function computeCountdown(
 export interface CountdownProps {
   targetIso: string;
   endIso?: string;
+  initialNowMs?: number;
   liveLabel?: string;
   completedLabel?: string;
   className?: string;
@@ -70,20 +71,22 @@ function pad2(n: number): string {
 export function Countdown({
   targetIso,
   endIso,
+  initialNowMs,
   liveLabel = "TRACES is live",
   completedLabel = "TRACES 2027 Concluded",
   className,
 }: CountdownProps) {
-  const [parts, setParts] = useState<CountdownParts | null>(null);
+  const [parts, setParts] = useState<CountdownParts>(() =>
+    computeCountdown(targetIso, initialNowMs ?? Date.now(), endIso)
+  );
 
   useEffect(() => {
     const update = () => setParts(computeCountdown(targetIso, Date.now(), endIso));
-    update();
     const timer = setInterval(update, 1000);
     return () => clearInterval(timer);
   }, [targetIso, endIso]);
 
-  if (parts?.isCompleted) {
+  if (parts.isCompleted) {
     return (
       <div
         role="status"
@@ -98,7 +101,7 @@ export function Countdown({
     );
   }
 
-  if (parts?.isLive) {
+  if (parts.isLive) {
     return (
       <div
         role="status"
@@ -115,10 +118,10 @@ export function Countdown({
   }
 
   const cells = [
-    { label: "Days", value: parts ? String(parts.days).padStart(2, "0") : "--" },
-    { label: "Hrs", value: parts ? pad2(parts.hours) : "--" },
-    { label: "Min", value: parts ? pad2(parts.minutes) : "--" },
-    { label: "Sec", value: parts ? pad2(parts.seconds) : "--" },
+    { label: "Days", value: String(parts.days).padStart(2, "0") },
+    { label: "Hrs", value: pad2(parts.hours) },
+    { label: "Min", value: pad2(parts.minutes) },
+    { label: "Sec", value: pad2(parts.seconds) },
   ];
 
   return (
@@ -136,7 +139,10 @@ export function Countdown({
             style={{ backgroundImage: "var(--gradient-festival)" }}
             className="pointer-events-none absolute inset-x-0 top-0 h-[3px]"
           />
-          <span className="font-[family-name:var(--font-mono)] text-xl font-bold tabular-nums text-[var(--ink)] sm:text-3xl">
+          <span
+            suppressHydrationWarning
+            className="font-[family-name:var(--font-mono)] text-xl font-bold tabular-nums text-[var(--ink)] sm:text-3xl"
+          >
             {cell.value}
           </span>
           <span className="mt-0.5 text-[11px] font-bold tracking-wider text-[var(--muted)] uppercase">

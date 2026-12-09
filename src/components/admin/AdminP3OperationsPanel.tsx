@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Building2, Download, FileSpreadsheet, History, Merge } from "lucide-react";
+import { Building2, Download, FileSpreadsheet, History, Merge, Users } from "lucide-react";
 import { Badge, Card, Input, useToast } from "@/components/ui";
 
 export interface AdminCollegeRow {
@@ -50,6 +50,12 @@ export function AdminP3OperationsPanel({
 
   const [draftCsv, setDraftCsv] = useState("");
   const [busyDraft, setBusyDraft] = useState(false);
+
+  const [staffCsv, setStaffCsv] = useState("");
+  const [busyStaff, setBusyStaff] = useState(false);
+  const [stagedStaff, setStagedStaff] = useState<
+    Array<{ id: number; name: string; designation: string; department: string | null; isPublic: boolean }>
+  >([]);
 
   const approveCollege = async (collegeId: number) => {
     const res = await fetch("/api/admin/colleges", {
@@ -120,6 +126,57 @@ export function AdminP3OperationsPanel({
     } finally {
       setBusyDraft(false);
     }
+  };
+
+  const stageDraftStaff = async () => {
+    if (!staffCsv.trim()) {
+      pushToast("Paste Google Form 5 CSV rows first (name,designation,department,photoUrl).", "warning");
+      return;
+    }
+    setBusyStaff(true);
+    try {
+      const res = await fetch("/api/admin/team-import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          csvText: staffCsv,
+          mapping: {
+            name: "name",
+            designation: "designation",
+            department: "department",
+            photoUrl: "photoUrl",
+          },
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        stagedCount?: number;
+        drafts?: Array<{ id: number; name: string; designation: string; department: string | null; isPublic: boolean }>;
+      };
+      if (!res.ok) {
+        pushToast(json.error ?? "Failed to stage staff coordinator rows.", "error");
+        return;
+      }
+      setStagedStaff(json.drafts ?? []);
+      setStaffCsv("");
+      pushToast(`Staged ${json.stagedCount ?? 0} staff profile(s) for review.`, "success");
+    } finally {
+      setBusyStaff(false);
+    }
+  };
+
+  const toggleStaffPublish = async (id: number, nextPublic: boolean) => {
+    const res = await fetch("/api/admin/team-import", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, isPublic: nextPublic }),
+    });
+    if (!res.ok) {
+      pushToast("Failed to update staff visibility.", "error");
+      return;
+    }
+    setStagedStaff((prev) => prev.map((row) => (row.id === id ? { ...row, isPublic: nextPublic } : row)));
+    pushToast(nextPublic ? "Published to /team." : "Hidden from /team.", "success");
   };
 
   return (
@@ -304,6 +361,55 @@ export function AdminP3OperationsPanel({
         >
           {busyDraft ? "Staging..." : "Stage Events into DRAFT Queue"}
         </button>
+      </Card>
+
+      {/* Staff Coordinator Import (Google Form 5 — Strictly Whitelisted) */}
+      <Card accentVar="var(--magenta)" className="space-y-3 p-6">
+        <div className="flex items-center gap-2 text-[var(--ink)]">
+          <Users className="h-5 w-5 text-[var(--magenta-deep)]" aria-hidden="true" />
+          <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold">
+            Staff Coordinator Import (Google Form 5 · Whitelisted Fields Only)
+          </h2>
+        </div>
+        <Input
+          label="CSV Column Reminder (emails/mobiles ignored for privacy)"
+          readOnly
+          value="name,designation,department,photoUrl"
+        />
+        <textarea
+          rows={3}
+          value={staffCsv}
+          onChange={(e) => setStaffCsv(e.target.value)}
+          placeholder="name,designation,department,photoUrl"
+          className="w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] p-3 font-mono text-xs text-[var(--ink)]"
+        />
+        <button
+          type="button"
+          disabled={busyStaff}
+          onClick={stageDraftStaff}
+          className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
+        >
+          {busyStaff ? "Importing..." : "Stage Staff Profiles (Unpublished)"}
+        </button>
+        {stagedStaff.length > 0 ? (
+          <ul className="space-y-2 border-t border-[var(--ink)]/10 pt-3 text-xs">
+            {stagedStaff.map((row) => (
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] bg-[var(--paper)] px-3 py-2">
+                <div>
+                  <span className="font-bold text-[var(--ink)]">{row.name}</span> · {row.designation}
+                  {row.department ? ` (${row.department})` : ""}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleStaffPublish(row.id, !row.isPublic)}
+                  className="rounded-[var(--radius-pill)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-1 font-bold text-[var(--ink)]"
+                >
+                  {row.isPublic ? "Hide from /team" : "Publish to /team"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </Card>
 
       {/* Audit Log Viewer */}

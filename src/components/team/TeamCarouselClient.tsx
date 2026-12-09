@@ -5,22 +5,51 @@ import { ChevronLeft, ChevronRight, Phone, Users } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
 import { eventsData } from "@/data/events";
 import type { OrganiserMember } from "@/data/team";
+import type { PublicStaffProfile } from "@/lib/public-data";
+
+interface TeamGroupMember {
+  id: string;
+  name: string;
+  role: string;
+  department?: string | null;
+  photoUrl?: string | null;
+  phone?: string;
+}
 
 interface TeamGroup {
   id: string;
   title: string;
   subtitle: string;
-  members: Array<{
-    id: string;
-    name: string;
-    role: string;
-    phone?: string;
-  }>;
+  emptyNotice?: string;
+  members: TeamGroupMember[];
 }
 
-export function TeamCarouselClient({ members }: { members: OrganiserMember[] }) {
+export function TeamCarouselClient({
+  members,
+  staffProfiles = [],
+}: {
+  members: OrganiserMember[];
+  staffProfiles?: PublicStaffProfile[];
+}) {
   const students = members.filter((m) => m.group === "Students in Charge");
-  const faculty = members.filter((m) => m.group === "Faculty Coordinators");
+  const staticFaculty = members.filter((m) => m.group === "Faculty Coordinators");
+  const publishedStaff: TeamGroupMember[] =
+    staffProfiles.length > 0
+      ? staffProfiles.map((p) => ({
+          id: `db-staff-${p.id}`,
+          name: p.name,
+          role: p.designation,
+          department: p.department,
+          photoUrl: p.photoUrl,
+        }))
+      : staticFaculty.map((f) => ({
+          id: f.id,
+          name: f.name,
+          role: f.role,
+          department: f.department,
+          photoUrl: f.photoUrl,
+        }));
+
   const eventCoordinators = eventsData.flatMap((ev) =>
     ev.coordinators.map((c, idx) => ({
       id: `${ev.slug}-${idx}`,
@@ -33,15 +62,25 @@ export function TeamCarouselClient({ members }: { members: OrganiserMember[] }) 
   const groups: TeamGroup[] = [
     {
       id: "students",
-      title: "Students in Charge",
+      title: "Student Coordinators",
       subtitle: "Student Office Bearers leading TRACES '27 execution",
-      members: students.map((s) => ({ id: s.id, name: s.name, role: s.role })),
+      members: students.map((s) => ({
+        id: s.id,
+        name: s.name,
+        role: s.role,
+        department: s.department,
+        photoUrl: s.photoUrl,
+      })),
     },
     {
       id: "faculty",
-      title: "Faculty Coordinators",
-      subtitle: "Faculty advisors guiding Shristhi Cultural Association",
-      members: faculty.map((f) => ({ id: f.id, name: f.name, role: f.role })),
+      title: "Staff Coordinators",
+      subtitle: "Faculty & Staff advisors guiding Shristhi Cultural Association",
+      emptyNotice:
+        staffProfiles.length === 0
+          ? "Additional staff coordinator profiles (Google Form 5): To be announced once reviewed and published by organisers."
+          : undefined,
+      members: publishedStaff,
     },
     ...(eventCoordinators.length > 0
       ? [
@@ -111,6 +150,11 @@ export function TeamCarouselClient({ members }: { members: OrganiserMember[] }) 
               {grp.title}
             </h3>
             <p className="text-sm text-[var(--muted)]">{grp.subtitle}</p>
+            {grp.emptyNotice ? (
+              <p className="mt-2 inline-block rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--paper)] px-3 py-1.5 text-xs font-medium text-[var(--muted)]">
+                {grp.emptyNotice}
+              </p>
+            ) : null}
           </div>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {grp.members.map((m) => (
@@ -119,8 +163,13 @@ export function TeamCarouselClient({ members }: { members: OrganiserMember[] }) 
                 accentVar="var(--magenta)"
                 className="flex flex-col items-center p-6 text-center"
               >
-                <div className="flex h-16 w-16 items-center justify-center rounded-t-full rounded-b-[var(--radius-md)] border border-[var(--blue)]/25 bg-[var(--blue-tint)] text-[var(--blue)]">
-                  <Users className="h-7 w-7 text-[var(--blue)]" aria-hidden="true" />
+                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-t-full rounded-b-[var(--radius-md)] border border-[var(--blue)]/25 bg-[var(--blue-tint)] text-[var(--blue)]">
+                  {m.photoUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={m.photoUrl} alt={m.name} className="h-full w-full object-cover" />
+                  ) : (
+                    <Users className="h-7 w-7 text-[var(--blue)]" aria-hidden="true" />
+                  )}
                 </div>
                 <Badge tone="paper" className="mt-4">
                   {grp.title}
@@ -129,6 +178,9 @@ export function TeamCarouselClient({ members }: { members: OrganiserMember[] }) 
                   {m.name}
                 </h4>
                 <p className="mt-1 text-sm text-[var(--muted)]">{m.role}</p>
+                {m.department ? (
+                  <p className="mt-0.5 text-xs font-medium text-[var(--muted)]">{m.department}</p>
+                ) : null}
                 {m.phone ? (
                   <a
                     href={`tel:${m.phone.replace(/\s+/g, "")}`}

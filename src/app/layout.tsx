@@ -143,7 +143,7 @@ export default async function RootLayout({
                 {children}
               </div>
               <SiteFooter enableRegistration={flags.newRegistration} />
-              <FloatingFestUtilities />
+              <FloatingFestUtilities enableRegistration={flags.newRegistration} />
             </>
           )}
         </ToastProvider>

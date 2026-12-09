@@ -6,8 +6,11 @@ import { PaintBlob } from "@/components/graphics";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge, Card } from "@/components/ui";
 import { siteConfig } from "@/config/site";
-import { eventsData, getEventsCountByCategory } from "@/data/events";
+import { eventsData } from "@/data/events";
+import { loadPublicEvents } from "@/lib/public-data";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Events & Competitions",
@@ -15,8 +18,13 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/events",
 });
 
-export default function EventsPage() {
-  const counts = getEventsCountByCategory();
+export default async function EventsPage() {
+  const events = await loadPublicEvents();
+  const counts: Record<string, number> = {};
+  for (const cat of siteConfig.categories) counts[cat.slug] = 0;
+  for (const ev of events) {
+    counts[ev.categorySlug] = (counts[ev.categorySlug] ?? 0) + 1;
+  }
 
   return (
     <>
@@ -34,7 +42,7 @@ export default function EventsPage() {
               Events &amp; Competitions
             </h1>
             <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
-              Choose a cultural cluster or search directly across {eventsData.length} official{" "}
+              Choose a cultural cluster or search directly across {events.length} official{" "}
               {siteConfig.name} 2027 competitions on {siteConfig.dates.display} at {siteConfig.venue}.
             </p>
           </div>
@@ -73,7 +81,7 @@ export default function EventsPage() {
           </section>
 
           <div>
-            <EventsExplorerClient events={eventsData} />
+            <EventsExplorerClient events={events} />
           </div>
         </div>
       </main>

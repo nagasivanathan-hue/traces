@@ -17,9 +17,9 @@ Everything below requires organiser input, credentials, artwork, or written conf
 - [ ] **`PRICING_CUTOVER_AT` & Google Form Cutoff**: Supply the exact IST cutover timestamp (`YYYY-MM-DDTHH:mm:ss+05:30`) and export the final **existing Google Form responses CSV** for `entitlement = 'all_events'` legacy import (L2).
 
 ## 3. Content, Events, Rulebooks & Team (L6–L8 / P4–P6)
-- [ ] **Master Events Data & Combined Rulebook PDF**: Supply `/data/rulebook.pdf` (if updating rules/capacities/timings beyond the existing 22 PDFs in `public/rulebooks/`) and confirm `NEXT_PUBLIC_RULEBOOK_URL` for the public rulebook destination (button stays hidden with empty state until set).
-- [ ] **Venues, Campus Photos & Map Coordinates**: Supply real TCE campus venue descriptions, photos, and verified `(map_x, map_y)` coordinates for `/explore`.
-- [ ] **Staff Coordinators Source (Google Form 5)**: Export and approve Google Form 5 CSV responses (or Sheets API service account credentials) + confirm explicit consent before listing staff coordinator names/contacts on `/team`.
+- [ ] **Master Events Data & Combined Rulebook PDF**: Supply `/data/rulebook.pdf` (if updating rules/capacities/timings beyond the existing 22 PDFs in `public/rulebooks/`) and confirm `NEXT_PUBLIC_RULEBOOK_URL` for the public rulebook destination (`SiteHeader`, `EventsExplorerClient`, and Home `QRCard` hide it gracefully until set).
+- [ ] **Venues, Campus Photos & Map Coordinates**: Supply real TCE campus venue descriptions, photos, and verified `(map_x, map_y)` coordinates for `/explore` and `/explore/[slug]` map markers (unpopulated coordinates stay cleanly omitted).
+- [ ] **Staff Coordinators Source (Google Form 5)**: Import and publish Google Form 5 CSV responses via Admin -> Team Import (`/api/admin/team-import`, whitelisted fields `name`, `designation`, `department`, `photoUrl`; staged unpublished by default) + confirm explicit consent before listing staff contacts on `/team`.
 - [ ] **Student Coordinators Spelling & Designations (L8)**: Confirm exact names & titles (`Nagasivanan` / `Nagasivanathan S N`, `Jishnu` / `Jishnu Dev U K`, `"Student Coordinator"` vs `"Student Convener"` vs `"Students in Charge"`).
 - [ ] **Association Name Spelling (L8)**: Confirm `"Shristhi Cultural Association"` vs poster emblem `"SHRISHTI"`.
 - [ ] **Official Tagline (L6)**: Confirm keeping poster tagline `"Celebrate Culture, Create Memories"` vs `"Where Creativity Takes Flight"`.

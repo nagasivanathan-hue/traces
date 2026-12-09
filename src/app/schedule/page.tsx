@@ -4,8 +4,8 @@ import { ScheduleClient } from "@/components/schedule/ScheduleClient";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui";
 import { siteConfig } from "@/config/site";
-import { scheduleData } from "@/data/schedule";
 import { getAuthenticatedParticipantBundle } from "@/lib/participant-session";
+import { loadPublicSchedules } from "@/lib/public-data";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,10 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function SchedulePage() {
-  const bundle = await getAuthenticatedParticipantBundle();
+  const [bundle, scheduleSlots] = await Promise.all([
+    getAuthenticatedParticipantBundle(),
+    loadPublicSchedules(),
+  ]);
   return (
     <>
       <JsonLd
@@ -44,7 +47,7 @@ export default async function SchedulePage() {
 
           <div className="mt-10">
             <ScheduleClient
-              slots={scheduleData}
+              slots={scheduleSlots}
               registeredEventSlugs={bundle.registeredSlugs}
               participantCode={bundle.participant?.participantCode}
             />

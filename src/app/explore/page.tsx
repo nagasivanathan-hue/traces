@@ -5,8 +5,10 @@ import { CampusExploreClient } from "@/components/explore/CampusExploreClient";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge, Card } from "@/components/ui";
 import { siteConfig } from "@/config/site";
-import { scheduleData } from "@/data/schedule";
+import { loadPublicSchedules, loadPublicVenues } from "@/lib/public-data";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Explore Campus & Venues",
@@ -19,7 +21,11 @@ export default async function ExplorePage({
 }: {
   searchParams: Promise<{ venue?: string }>;
 }) {
-  const params = await searchParams;
+  const [params, slots, venues] = await Promise.all([
+    searchParams,
+    loadPublicSchedules(),
+    loadPublicVenues(),
+  ]);
   return (
     <>
       <JsonLd
@@ -50,7 +56,7 @@ export default async function ExplorePage({
             </Link>
           </div>
 
-          <CampusExploreClient slots={scheduleData} initialVenue={params.venue} />
+          <CampusExploreClient slots={slots} venues={venues} initialVenue={params.venue} />
 
           <Card className="bg-[var(--paper)] p-6">
             <p className="text-sm text-[var(--muted)]">

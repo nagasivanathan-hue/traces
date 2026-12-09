@@ -21,11 +21,14 @@ import { Badge, Card } from "@/components/ui";
 import { isRegistrationClosed, siteConfig } from "@/config/site";
 import { EVENT_STATUS_LABELS, eventsData, getEventStatus } from "@/data/events";
 import { getFeatureFlags } from "@/lib/flags";
+import { loadPublicEvents } from "@/lib/public-data";
 import {
   buildBreadcrumbJsonLd,
   buildPageMetadata,
   buildSingleEventJsonLd,
 } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 interface EventSlugPageProps {
   params: Promise<{ slug: string }>;
@@ -63,10 +66,11 @@ export async function generateMetadata({ params }: EventSlugPageProps): Promise<
 
 export default async function EventSlugPage({ params }: EventSlugPageProps) {
   const { slug } = await params;
+  const allEvents = await loadPublicEvents();
   const category = siteConfig.categories.find((c) => c.slug === slug);
 
   if (category) {
-    const categoryEvents = eventsData.filter((ev) => ev.categorySlug === category.slug);
+    const categoryEvents = allEvents.filter((ev) => ev.categorySlug === category.slug);
     const accentStyle: CSSProperties = { ["--accent" as string]: category.cssVar };
 
     return (
@@ -140,7 +144,7 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
     );
   }
 
-  const event = eventsData.find((e) => e.slug === slug);
+  const event = allEvents.find((e) => e.slug === slug);
   if (!event) {
     notFound();
   }
@@ -152,7 +156,7 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
   const closed = isRegistrationClosed();
   const flags = getFeatureFlags();
   const eventStatus = getEventStatus(event);
-  const siblingEvents = eventsData.filter((e) => e.categorySlug === event.categorySlug);
+  const siblingEvents = allEvents.filter((e) => e.categorySlug === event.categorySlug);
 
   return (
     <>
@@ -225,11 +229,16 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
                   : `Team (${event.teamSize.min}–${event.teamSize.max} members)`}
               </span>
             </div>
+            {event.maxParticipants ? (
+              <div className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--paper)] px-4 py-2 text-sm font-semibold text-[var(--ink)]">
+                <span>Max Participants: {event.maxParticipants}</span>
+              </div>
+            ) : null}
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
             {!closed ? (
-              flags.registration ? (
+              flags.newRegistration ? (
                 <Link
                   href={`/register?event=${event.slug}`}
                   className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-[var(--ivory)] shadow-[var(--shadow-1)] hover:opacity-95"
@@ -362,6 +371,19 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
                     </li>
                   ))}
                 </ul>
+              ) : event.coordinatorName ? (
+                <div className="mt-4 space-y-1 text-sm">
+                  <p className="font-bold text-[var(--ink)]">{event.coordinatorName}</p>
+                  {event.coordinatorContact ? (
+                    <a
+                      href={`tel:${event.coordinatorContact.replace(/\s+/g, "")}`}
+                      className="inline-flex items-center gap-1.5 text-[var(--blue)] hover:underline"
+                    >
+                      <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{event.coordinatorContact}</span>
+                    </a>
+                  ) : null}
+                </div>
               ) : (
                 <p className="mt-3 text-sm text-[var(--muted)]">
                   For queries, reach the central desk at{" "}

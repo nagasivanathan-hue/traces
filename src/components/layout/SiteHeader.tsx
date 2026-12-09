@@ -243,15 +243,21 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </a>
             )}
-            <a
-              href={siteConfig.urls.rulebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--ink)] px-5 py-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--ivory)]"
-            >
-              <span>Official Rulebook</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            {siteConfig.urls.rulebook ? (
+              <a
+                href={siteConfig.urls.rulebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--ink)] px-5 py-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--ivory)]"
+              >
+                <span>Official Rulebook</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            ) : (
+              <p className="rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-[var(--paper)] px-3 py-2 text-center text-xs text-[var(--muted)]">
+                Combined rulebook PDF awaiting upload — per-event PDFs are on Events pages.
+              </p>
+            )}
           </div>
 
           <div className="mt-5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 text-xs text-[var(--muted)]">

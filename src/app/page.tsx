@@ -41,15 +41,20 @@ import {
   Ticket,
 } from "@/components/ui";
 import { getVerifiedAccreditations, isRegistrationClosed, siteConfig } from "@/config/site";
-import { announcementsData } from "@/data/announcements";
-import { eventsData, getEventsCountByCategory } from "@/data/events";
 import { faqData } from "@/data/faq";
 import { getFeatureFlags } from "@/lib/flags";
+import {
+  loadParticipatingColleges,
+  loadPublicEvents,
+  loadPublishedAnnouncements,
+} from "@/lib/public-data";
 import {
   buildFestivalEventJsonLd,
   buildOrganizationJsonLd,
   buildPageMetadata,
 } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: `${siteConfig.name} 2027 — ${siteConfig.descriptor}`,
@@ -60,10 +65,27 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function HomePage() {
   const flags = getFeatureFlags();
-  const closed = isRegistrationClosed();
+  const now = new Date();
+  const closed = isRegistrationClosed(now);
+  const daysLeftToDeadline = Math.max(
+    0,
+    Math.ceil((Date.parse(siteConfig.registrationDeadline.iso) - now.getTime()) / 86_400_000)
+  );
   const verifiedAccreditations = getVerifiedAccreditations();
-  const categoryCounts = getEventsCountByCategory();
-  const activeAnnouncements = announcementsData;
+
+  const [publicEvents, activeAnnouncements, participatingColleges] = await Promise.all([
+    loadPublicEvents(),
+    loadPublishedAnnouncements(),
+    loadParticipatingColleges(),
+  ]);
+
+  const categoryCounts: Record<string, number> = {};
+  for (const cat of siteConfig.categories) {
+    categoryCounts[cat.slug] = 0;
+  }
+  for (const ev of publicEvents) {
+    categoryCounts[ev.categorySlug] = (categoryCounts[ev.categorySlug] ?? 0) + 1;
+  }
 
   const qrOpts = {
     errorCorrectionLevel: "Q" as const,
@@ -73,7 +95,9 @@ export default async function HomePage() {
   };
   const [regQrDataUrl, rulebookQrDataUrl] = await Promise.all([
     QRCode.toDataURL(siteConfig.urls.registration, qrOpts),
-    QRCode.toDataURL(siteConfig.urls.rulebook, qrOpts),
+    siteConfig.urls.rulebook
+      ? QRCode.toDataURL(siteConfig.urls.rulebook, qrOpts)
+      : Promise.resolve(null),
   ]);
 
   const registerHref = flags.newRegistration ? "/register" : siteConfig.urls.registration;
@@ -167,7 +191,11 @@ export default async function HomePage() {
             </div>
 
             <div className="mt-6">
-              <Countdown targetIso={siteConfig.dates.startIso} endIso={siteConfig.dates.endIso} />
+              <Countdown
+                targetIso={siteConfig.dates.startIso}
+                endIso={siteConfig.dates.endIso}
+                initialNowMs={now.getTime()}
+              />
             </div>
 
             <div className="mt-6">
@@ -180,7 +208,8 @@ export default async function HomePage() {
                   <>
                     <span>Registration Deadline:</span>
                     <span className="text-[var(--crimson)]">
-                      {siteConfig.registrationDeadline.display}
+                      {siteConfig.registrationDeadline.display} ({daysLeftToDeadline}{" "}
+                      {daysLeftToDeadline === 1 ? "day" : "days"} left)
                     </span>
                   </>
                 )}
@@ -189,7 +218,7 @@ export default async function HomePage() {
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               {!closed ? (
-                flags.registration ? (
+                flags.newRegistration ? (
                   <Link
                     href={registerHref}
                     className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-7 py-3 text-base font-extrabold text-white shadow-[var(--shadow-magenta)] transition-colors hover:bg-[var(--magenta-press)]"
@@ -214,6 +243,13 @@ export default async function HomePage() {
                 className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-pill)] border-[1.5px] border-[var(--blue)] bg-transparent px-6 py-3 text-base font-semibold text-[var(--blue)] transition-colors hover:bg-[var(--blue-tint)]"
               >
                 <span>Explore Events</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/schedule"
+                className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-pill)] border-[1.5px] border-[var(--ink)]/20 bg-[var(--surface-card)] px-5 py-3 text-base font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--paper)]"
+              >
+                <span>View Schedule</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <AddFestivalCalendarButton
@@ -286,7 +322,7 @@ export default async function HomePage() {
               </div>
               <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--paper)] p-4">
                 <p className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--purple)]">
-                  {eventsData.length}
+                  {publicEvents.length}
                 </p>
                 <p className="mt-0.5 text-xs text-[var(--muted)]">Competitions</p>
               </div>
@@ -357,7 +393,7 @@ export default async function HomePage() {
                   Event Clusters
                 </p>
                 <h2 id="categories-heading" className="text-display-md mt-2 text-[var(--ink)]">
-                  Explore all {eventsData.length} competitions
+                  Explore all {publicEvents.length} competitions
                 </h2>
               </div>
               <Link
@@ -406,6 +442,50 @@ export default async function HomePage() {
                 );
               })}
             </div>
+
+            {publicEvents.length > 0 ? (
+              <div className="mt-12 border-t border-[var(--ink)]/10 pt-8">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
+                    Featured Competitions
+                  </h3>
+                  <Link
+                    href="/schedule"
+                    className="inline-flex min-h-10 items-center gap-1 text-xs font-bold tracking-wider text-[var(--blue)] uppercase hover:underline"
+                  >
+                    <span>See Full Day 1 &amp; Day 2 Schedule</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {publicEvents.slice(0, 4).map((ev) => (
+                    <Link
+                      key={ev.slug}
+                      href={`/events/${ev.slug}`}
+                      className="group block rounded-[var(--radius-lg)]"
+                    >
+                      <Card interactive className="flex h-full flex-col p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <Badge tone="paper">Day {ev.day}</Badge>
+                          <span className="font-mono text-[11px] font-bold text-[var(--muted)] uppercase">
+                            {ev.mode}
+                          </span>
+                        </div>
+                        <h4 className="mt-2 font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--ink)] group-hover:text-[var(--blue)]">
+                          {ev.title}
+                        </h4>
+                        <p className="mt-1 line-clamp-2 flex-1 text-xs text-[var(--muted)]">
+                          {ev.tagline}
+                        </p>
+                        <p className="mt-3 text-[11px] font-semibold text-[var(--ink)]/75">
+                          {ev.timeDisplay ?? "Timing TBA"} · {ev.venue ?? "TCE Campus"}
+                        </p>
+                      </Card>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
         </section>
 
@@ -450,10 +530,55 @@ export default async function HomePage() {
                 value={siteConfig.urls.rulebook}
                 caption="SCAN FOR RULEBOOK"
                 ctaLabel="Download Rulebook"
+                emptyLabel="Combined rulebook PDF awaiting upload — browse Events for individual PDF rulebooks."
                 initialDataUrl={rulebookQrDataUrl}
                 className="w-full max-w-xs"
               />
             </div>
+          </div>
+        </section>
+
+        {/* Participating Colleges Section (DB-backed) */}
+        <section
+          aria-labelledby="colleges-heading"
+          className="relative z-10 border-t border-[var(--ink)]/10 bg-[var(--paper)] py-12 sm:py-14"
+        >
+          <div className="mx-auto max-w-6xl px-4 sm:px-8 md:px-14">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-[0.2em] text-[var(--blue)] uppercase">
+                  Intercollegiate Contingents
+                </p>
+                <h2 id="colleges-heading" className="text-display-md mt-1 text-[var(--ink)]">
+                  Participating Colleges
+                </h2>
+              </div>
+              <Link
+                href="/events"
+                className="inline-flex min-h-10 items-center gap-1.5 text-sm font-bold text-[var(--blue)] hover:underline"
+              >
+                <span>Open Event Directory</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {participatingColleges.length > 0 ? (
+              <ul className="mt-6 flex flex-wrap gap-2.5">
+                {participatingColleges.map((col) => (
+                  <li key={col.id}>
+                    <Badge tone="paper" className="border border-[var(--ink)]/15 px-3.5 py-1.5">
+                      {col.name}
+                      {col.city ? ` · ${col.city}` : ""}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-4 text-sm text-[var(--muted)]">
+                Approved visiting colleges appear here as registrations and contingent entries are
+                verified.
+              </p>
+            )}
           </div>
         </section>
 

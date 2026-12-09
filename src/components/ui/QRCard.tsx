@@ -6,11 +6,12 @@ import { cn } from "@/lib/cn";
 import { DESIGN_PALETTE } from "@/lib/contrast";
 
 export interface QRCardProps {
-  value: string;
+  value: string | null;
   caption: string;
   ctaLabel?: string;
+  emptyLabel?: string;
   size?: number;
-  initialDataUrl?: string;
+  initialDataUrl?: string | null;
   className?: string;
 }
 
@@ -18,6 +19,7 @@ export function QRCard({
   value,
   caption,
   ctaLabel,
+  emptyLabel = "Releasing shortly — check back soon.",
   size = 180,
   initialDataUrl,
   className,
@@ -25,7 +27,7 @@ export function QRCard({
   const [dataUrl, setDataUrl] = useState<string | null>(initialDataUrl ?? null);
 
   useEffect(() => {
-    if (initialDataUrl) return;
+    if (initialDataUrl || !value) return;
     let cancelled = false;
     import("qrcode")
       .then((mod) =>
@@ -51,6 +53,24 @@ export function QRCard({
     };
   }, [value, size, initialDataUrl]);
 
+  if (!value) {
+    return (
+      <div
+        className={cn(
+          "inline-flex min-w-0 max-w-full flex-col items-center justify-center gap-3 rounded-[var(--radius-lg)] border border-dashed border-[var(--ink)]/20 bg-[var(--paper)] p-5 text-center shadow-[var(--shadow-1)]",
+          className
+        )}
+      >
+        <p className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--magenta-deep)] uppercase">
+          {caption}
+        </p>
+        <p className="max-w-[14rem] text-xs leading-relaxed text-[var(--muted)]">
+          {emptyLabel}
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
@@ -72,12 +92,15 @@ export function QRCard({
             className="block h-auto w-full max-w-[180px]"
           />
         ) : (
-          <div
+          <a
+            href={value}
+            target="_blank"
+            rel="noopener noreferrer"
             style={{ width: size, height: size }}
-            className="flex items-center justify-center bg-[var(--paper)] text-xs text-[var(--muted)]"
+            className="flex items-center justify-center bg-[var(--paper)] p-3 text-center text-xs font-bold text-[var(--blue)] underline"
           >
-            Generating QR…
-          </div>
+            Open QR destination directly
+          </a>
         )}
       </div>
       {ctaLabel ? (
