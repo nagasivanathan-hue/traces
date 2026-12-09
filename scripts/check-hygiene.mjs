@@ -9,6 +9,27 @@ const CONTACT_LITERALS = [
   "9003214100",
   "90032 14100",
 ];
+const CLIENT_FORBIDDEN_IMPORTS = [
+  "@/db",
+  "@/lib/auth",
+  "@/lib/audit",
+  "@/lib/pass",
+  "@neondatabase/serverless",
+  "drizzle-orm",
+];
+const SERVER_ONLY_ENV_NAMES = [
+  "DATABASE_URL",
+  "DIRECT_URL",
+  "BETTER_AUTH_SECRET",
+  "PASS_SIGNING_SECRET",
+  "LOOKUP_COOKIE_SECRET",
+  "IP_HASH_SALT",
+  "ADMIN_ALLOWLIST_EMAILS",
+  "RAZORPAY_KEY_SECRET",
+  "RAZORPAY_WEBHOOK_SECRET",
+  "BLOB_READ_WRITE_TOKEN",
+  "SUPABASE_SERVICE_ROLE_KEY",
+];
 
 function walk(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -41,6 +62,22 @@ for (const dir of SCAN_DIRS) {
       for (const literal of CONTACT_LITERALS) {
         if (content.includes(literal)) {
           errors.push(`Contact literal "${literal}" found outside src/config/site.ts in ${rel}`);
+        }
+      }
+    }
+
+    if (
+      dir === "src" &&
+      (/\r?\n/.test(content) ? content.split(/\r?\n/)[0].trim().replace(/['";]/g, "") === "use client" : false)
+    ) {
+      for (const mod of CLIENT_FORBIDDEN_IMPORTS) {
+        if (content.includes(`"${mod}`) || content.includes(`'${mod}`)) {
+          errors.push(`Client module ${rel} imports server-only module "${mod}"`);
+        }
+      }
+      for (const envName of SERVER_ONLY_ENV_NAMES) {
+        if (content.includes(envName)) {
+          errors.push(`Client module ${rel} references server-only secret "${envName}"`);
         }
       }
     }

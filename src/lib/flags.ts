@@ -5,16 +5,20 @@ export const LIVE_MODE_START_ISO = "2027-01-23T06:00:00+05:30";
 
 export interface FeatureFlags {
   registration: boolean;
+  newRegistration: boolean;
   payments: boolean;
+  paymentMode: "test" | "live";
   liveMode: boolean;
   results: boolean;
   certificates: boolean;
   myTrace: boolean;
   i18nTamil: boolean;
   nightTheme: boolean;
+  intro: boolean;
   pwa: boolean;
   maintenanceMode: boolean;
   designSystem: boolean;
+  gstInclusive: boolean;
 }
 
 export function isLiveModeActive(
@@ -28,17 +32,22 @@ export function isLiveModeActive(
 
 export function getFeatureFlags(now: Date = new Date()): FeatureFlags {
   const env = getEnv();
+  const regEnabled = Boolean(env.ENABLE_NEW_REGISTRATION || env.ENABLE_REGISTRATION);
   return {
-    registration: env.ENABLE_REGISTRATION,
+    registration: regEnabled,
+    newRegistration: regEnabled,
     payments: env.ENABLE_PAYMENTS,
+    paymentMode: env.PAYMENT_MODE,
     liveMode: isLiveModeActive(env.ENABLE_LIVE_MODE, now),
     results: env.ENABLE_RESULTS,
     certificates: env.ENABLE_CERTIFICATES,
     myTrace: env.ENABLE_MY_TRACE,
     i18nTamil: env.ENABLE_I18N_TA,
     nightTheme: env.ENABLE_NIGHT_THEME,
+    intro: env.ENABLE_INTRO,
     pwa: env.ENABLE_PWA,
     maintenanceMode: env.MAINTENANCE_MODE,
     designSystem: env.NODE_ENV !== "production" || env.NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM,
+    gstInclusive: env.GST_INCLUSIVE,
   };
 }

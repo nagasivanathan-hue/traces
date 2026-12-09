@@ -100,10 +100,9 @@ export function DashboardShell({
               Database &amp; Sign-in Pending Provisioning
             </h2>
             <p className="mt-2 text-sm text-[var(--muted)]">
-              Private participant records load securely once Neon Postgres (`DATABASE_URL`) and
-              `BETTER_AUTH_SECRET` are connected. You can browse all competitions, plan your
-              schedule with the local conflict detector, and use the official registration portal in
-              the meantime.
+              Private participant records load securely once the server database and authentication
+              services are connected. You can browse all competitions, plan your schedule with the
+              local conflict detector, and use the official registration portal in the meantime.
             </p>
           </Card>
         ) : !bundle.signedIn ? (
