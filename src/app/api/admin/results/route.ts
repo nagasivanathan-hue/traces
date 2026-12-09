@@ -3,7 +3,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, isDatabaseConfigured } from "@/db";
 import * as schema from "@/db/schema";
-import { getSessionUser } from "@/lib/auth";
+import { requireAdminApiUser } from "@/lib/admin-guard";
+import { recordAuditLog } from "@/lib/audit";
 import { canEnterResults, canPublishResults } from "@/lib/rbac";
 
 const resultSchema = z.object({
@@ -25,10 +26,9 @@ const resultSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const user = await getSessionUser();
-  if (!user || !canEnterResults(user.adminRoles)) {
-    return NextResponse.json({ error: "Coordinator or Admin access required." }, { status: 403 });
-  }
+  const gate = await requireAdminApiUser({ permissionCheck: canEnterResults });
+  if ("response" in gate) return gate.response;
+  const user = gate.user;
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "Database not configured." }, { status: 503 });
   }
@@ -69,22 +69,22 @@ export async function POST(request: Request) {
     })
     .returning();
 
-  await db.insert(schema.auditLogs).values({
-    userId: user.id,
+  await recordAuditLog({
+    actorUserId: user.id,
+    actorEmail: user.email,
     action: parsed.data.publish ? "result_published" : "result_drafted",
-    affectedEntity: "results",
-    affectedRecordId: String(inserted?.id ?? parsed.data.eventSlug),
-    detailsJson: parsed.data,
+    entity: "results",
+    entityId: String(inserted?.id ?? parsed.data.eventSlug),
+    after: parsed.data,
   });
 
   return NextResponse.json({ result: inserted }, { status: 201 });
 }
 
 export async function PATCH(request: Request) {
-  const user = await getSessionUser();
-  if (!user || !canPublishResults(user.adminRoles)) {
-    return NextResponse.json({ error: "Admin authorization required." }, { status: 403 });
-  }
+  const gate = await requireAdminApiUser({ permissionCheck: canPublishResults });
+  if ("response" in gate) return gate.response;
+  const user = gate.user;
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "Database not configured." }, { status: 503 });
   }
@@ -95,6 +95,11 @@ export async function PATCH(request: Request) {
   }
 
   const db = getDb();
+  const [before] = await db
+    .select()
+    .from(schema.results)
+    .where(eq(schema.results.id, body.id));
+
   const [updated] = await db
     .update(schema.results)
     .set({
@@ -103,6 +108,16 @@ export async function PATCH(request: Request) {
     })
     .where(eq(schema.results.id, body.id))
     .returning();
+
+  await recordAuditLog({
+    actorUserId: user.id,
+    actorEmail: user.email,
+    action: body.published ? "result_published" : "result_unpublished",
+    entity: "results",
+    entityId: String(body.id),
+    before: before ? { published: before.published } : null,
+    after: { published: body.published },
+  });
 
   return NextResponse.json({ result: updated });
 }

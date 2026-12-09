@@ -3,7 +3,8 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, isDatabaseConfigured } from "@/db";
 import * as schema from "@/db/schema";
-import { getSessionUser } from "@/lib/auth";
+import { requireAdminApiUser } from "@/lib/admin-guard";
+import { recordAuditLog } from "@/lib/audit";
 import { isValidParticipantCode, normalizeParticipantCode } from "@/lib/participant-id";
 import { verifySignedPass } from "@/lib/pass";
 import { canScanEvent, hasAnyRole } from "@/lib/rbac";
@@ -23,13 +24,9 @@ const scanSchema = z
   });
 
 export async function POST(request: Request) {
-  const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json(
-      { error: "Staff sign-in required for QR check-in." },
-      { status: 401 }
-    );
-  }
+  const gate = await requireAdminApiUser({ permissionCheck: (roles) => canScanEvent(roles) });
+  if ("response" in gate) return gate.response;
+  const user = gate.user;
 
   let body: unknown;
   try {
@@ -204,12 +201,13 @@ export async function POST(request: Request) {
     })
     .returning();
 
-  await db.insert(schema.auditLogs).values({
-    userId: user.id,
+  await recordAuditLog({
+    actorUserId: user.id,
+    actorEmail: user.email,
     action: allowCorrection ? "attendance_corrected" : "attendance_recorded",
-    affectedEntity: "attendance",
-    affectedRecordId: String(record?.id ?? participant.participantCode),
-    detailsJson: {
+    entity: "attendance",
+    entityId: String(record?.id ?? participant.participantCode),
+    after: {
       participantCode: participant.participantCode,
       eventSlug: eventSlug ?? null,
       checkType,

@@ -79,12 +79,15 @@ export async function POST(request: Request) {
       ["super_admin", "festival_admin", "registration_desk", "event_coordinator"].includes(r.role)
     )
   );
+  const participantEmailLower = participant.email?.toLowerCase() ?? null;
   const isSelfEmailMatch =
     Boolean(parsed.data.verificationEmail) &&
-    parsed.data.verificationEmail?.toLowerCase() === participant.email.toLowerCase();
+    Boolean(participantEmailLower) &&
+    parsed.data.verificationEmail?.toLowerCase() === participantEmailLower;
   const isSignedInOwner =
     Boolean(sessionUser?.email) &&
-    sessionUser?.email.toLowerCase() === participant.email.toLowerCase();
+    Boolean(participantEmailLower) &&
+    sessionUser?.email.toLowerCase() === participantEmailLower;
 
   const authorizedForFullRecord = isStaff || isSelfEmailMatch || isSignedInOwner;
 

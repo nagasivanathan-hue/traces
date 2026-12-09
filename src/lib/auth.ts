@@ -1,10 +1,13 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
+import { twoFactor } from "better-auth/plugins";
+import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
-import { eq } from "drizzle-orm";
 import { getDb, isDatabaseConfigured } from "@/db";
 import * as schema from "@/db/schema";
+import { getAllowlistedAdminEmails, getEnv } from "./env";
+import type { RoleAssignment } from "./rbac";
 
 export function isAuthConfigured(): boolean {
   return Boolean(
@@ -27,12 +30,18 @@ function createAuth() {
         session: schema.sessions,
         account: schema.accounts,
         verification: schema.verifications,
+        twoFactor: schema.twoFactor,
       },
     }),
     emailAndPassword: {
       enabled: true,
     },
-    plugins: [nextCookies()],
+    plugins: [
+      twoFactor({
+        issuer: "TRACES '27 Admin",
+      }),
+      nextCookies(),
+    ],
   });
 }
 
@@ -49,6 +58,20 @@ export function getAuth() {
   return cachedAuth;
 }
 
+export function isAllowlistedAdminEmail(
+  email: string | null | undefined,
+  overrideAllowlist?: ReadonlySet<string>
+): boolean {
+  if (!email || !email.trim()) return false;
+  const allowlist = overrideAllowlist ?? new Set(getAllowlistedAdminEmails());
+  if (allowlist.size === 0) return false;
+  return allowlist.has(email.trim().toLowerCase());
+}
+
+export function isAdminMfaRequired(): boolean {
+  return getEnv().ADMIN_REQUIRE_MFA;
+}
+
 export async function getSessionUser() {
   if (!isAuthConfigured()) {
     return null;
@@ -61,19 +84,62 @@ export async function getSessionUser() {
     if (!session?.user) return null;
 
     const db = getDb();
-    const roleRows = await db
-      .select({
-        role: schema.adminRoles.role,
-        assignedClub: schema.adminRoles.assignedClub,
-        assignedEventSlug: schema.adminRoles.assignedEventSlug,
-        assignedCollegeName: schema.adminRoles.assignedCollegeName,
-      })
-      .from(schema.adminRoles)
-      .where(eq(schema.adminRoles.userId, session.user.id));
+    const [adminUserRows, legacyRoleRows, userRow] = await Promise.all([
+      db
+        .select({
+          role: schema.adminUsers.role,
+          assignedCategorySlug: schema.adminUsers.assignedCategorySlug,
+          assignedEventSlug: schema.adminUsers.assignedEventSlug,
+          mfaEnforced: schema.adminUsers.mfaEnforced,
+        })
+        .from(schema.adminUsers)
+        .where(
+          and(
+            eq(schema.adminUsers.userId, session.user.id),
+            eq(schema.adminUsers.active, true)
+          )
+        ),
+      db
+        .select({
+          role: schema.adminRoles.role,
+          assignedClub: schema.adminRoles.assignedClub,
+          assignedEventSlug: schema.adminRoles.assignedEventSlug,
+          assignedCollegeName: schema.adminRoles.assignedCollegeName,
+        })
+        .from(schema.adminRoles)
+        .where(eq(schema.adminRoles.userId, session.user.id)),
+      db
+        .select({
+          twoFactorEnabled: schema.users.twoFactorEnabled,
+        })
+        .from(schema.users)
+        .where(eq(schema.users.id, session.user.id))
+        .limit(1),
+    ]);
+
+    const adminRoles: RoleAssignment[] = [
+      ...adminUserRows.map((r) => ({
+        role: r.role,
+        assignedCategorySlug: r.assignedCategorySlug,
+        assignedEventSlug: r.assignedEventSlug,
+      })),
+      ...legacyRoleRows,
+    ];
+
+    const allowlisted = isAllowlistedAdminEmail(session.user.email);
+    const twoFactorEnabled = Boolean(
+      userRow[0]?.twoFactorEnabled ??
+        (session.user as { twoFactorEnabled?: boolean }).twoFactorEnabled
+    );
+    const perUserMfaEnforced = adminUserRows.some((r) => r.mfaEnforced);
+    const requireMfa = isAdminMfaRequired() || perUserMfaEnforced;
 
     return {
       ...session.user,
-      adminRoles: roleRows,
+      adminRoles,
+      isAllowlistedAdmin: allowlisted,
+      twoFactorEnabled,
+      mfaSatisfied: !requireMfa || twoFactorEnabled,
     };
   } catch {
     return null;

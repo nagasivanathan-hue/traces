@@ -3,7 +3,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, isDatabaseConfigured } from "@/db";
 import * as schema from "@/db/schema";
-import { getSessionUser } from "@/lib/auth";
+import { requireAdminApiUser } from "@/lib/admin-guard";
+import { recordAuditLog } from "@/lib/audit";
 import { canManageEventsAndSchedule } from "@/lib/rbac";
 
 const patchEventSchema = z.object({
@@ -38,10 +39,9 @@ const patchEventSchema = z.object({
 });
 
 export async function PATCH(request: Request) {
-  const user = await getSessionUser();
-  if (!user || !canManageEventsAndSchedule(user.adminRoles)) {
-    return NextResponse.json({ error: "Festival Admin authorization required." }, { status: 403 });
-  }
+  const gate = await requireAdminApiUser({ permissionCheck: canManageEventsAndSchedule });
+  if ("response" in gate) return gate.response;
+  const user = gate.user;
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "Database not configured." }, { status: 503 });
   }
@@ -95,12 +95,20 @@ export async function PATCH(request: Request) {
     })
     .where(eq(schema.schedules.eventSlug, existing.slug));
 
-  await db.insert(schema.auditLogs).values({
-    userId: user.id,
+  await recordAuditLog({
+    actorUserId: user.id,
+    actorEmail: user.email,
     action: "event_updated",
-    affectedEntity: "events",
-    affectedRecordId: existing.slug,
-    detailsJson: parsed.data,
+    entity: "events",
+    entityId: existing.slug,
+    before: {
+      registrationStatus: existing.registrationStatus,
+      eventStatus: existing.eventStatus,
+      venueName: existing.venueName,
+      timeDisplay: existing.timeDisplay,
+      maxCapacity: existing.maxCapacity,
+    },
+    after: parsed.data,
   });
 
   return NextResponse.json({ event: updated });

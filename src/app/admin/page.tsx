@@ -7,13 +7,15 @@ import {
   type AdminParticipantSummary,
   type AdminResultRow,
 } from "@/components/admin/AdminDashboardClient";
+import { AdminMfaSetupCard } from "@/components/admin/AdminMfaSetupCard";
 import { Badge, Card } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 import { eventsData, getEventStatus } from "@/data/events";
 import { getDb, isDatabaseConfigured } from "@/db";
 import * as schema from "@/db/schema";
+import { evaluateAdminAccess } from "@/lib/admin-guard";
 import { getSessionUser, isAuthConfigured } from "@/lib/auth";
-import { canAccessAdminDashboard, canManageRoles } from "@/lib/rbac";
+import { canManageRoles } from "@/lib/rbac";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -30,7 +32,9 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   const authReady = isAuthConfigured() && isDatabaseConfigured();
   const user = authReady ? await getSessionUser() : null;
-  const hasStaffRole = Boolean(user && canAccessAdminDashboard(user.adminRoles));
+  const adminEval = evaluateAdminAccess(user, { allowPendingMfaSetup: true });
+  const hasStaffRole = adminEval.ok;
+  const mfaRequiredPending = hasStaffRole && !adminEval.user.mfaSatisfied;
 
   let metrics = {
     participants: 0,
@@ -51,7 +55,7 @@ export default async function AdminPage() {
   }));
   let resultsSummary: AdminResultRow[] = [];
 
-  if (authReady && hasStaffRole) {
+  if (authReady && hasStaffRole && !mfaRequiredPending) {
     const db = getDb();
     const [pRows, rRows, attRows, resRows] = await Promise.all([
       db.select().from(schema.participants),
@@ -123,18 +127,21 @@ export default async function AdminPage() {
               </div>
             </div>
           </Card>
-        ) : !hasStaffRole ? (
+        ) : !adminEval.ok ? (
           <Card accentVar="var(--crimson)" className="p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-[var(--crimson)]" aria-hidden="true" />
                 <div>
                   <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
-                    Staff Authorisation Required
+                    {adminEval.code === "NOT_ALLOWLISTED"
+                      ? "Account Not on Admin Allowlist"
+                      : "Staff Authorisation Required"}
                   </h2>
                   <p className="mt-1 text-sm text-[var(--muted)]">
-                    Access to participant management, QR gate scanners, and result publishing is
-                    restricted to authenticated {siteConfig.presentedBy} committee accounts.
+                    {adminEval.code === "NOT_ALLOWLISTED"
+                      ? adminEval.error
+                      : `Access to participant management, QR gate scanners, and result publishing is restricted to allowlisted ${siteConfig.presentedBy} committee accounts with MFA enabled.`}
                   </p>
                 </div>
               </div>
@@ -146,6 +153,8 @@ export default async function AdminPage() {
               </Link>
             </div>
           </Card>
+        ) : mfaRequiredPending ? (
+          <AdminMfaSetupCard email={adminEval.user.email} />
         ) : (
           <AdminDashboardClient
             metrics={metrics}

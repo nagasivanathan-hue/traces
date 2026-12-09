@@ -3,7 +3,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, isDatabaseConfigured } from "@/db";
 import * as schema from "@/db/schema";
-import { getSessionUser } from "@/lib/auth";
+import { requireAdminApiUser } from "@/lib/admin-guard";
+import { recordAuditLog } from "@/lib/audit";
 import { canManageEventsAndSchedule } from "@/lib/rbac";
 
 const settingsSchema = z.object({
@@ -15,10 +16,9 @@ const settingsSchema = z.object({
 });
 
 export async function PATCH(request: Request) {
-  const user = await getSessionUser();
-  if (!user || !canManageEventsAndSchedule(user.adminRoles)) {
-    return NextResponse.json({ error: "Admin authorization required." }, { status: 403 });
-  }
+  const gate = await requireAdminApiUser({ permissionCheck: canManageEventsAndSchedule });
+  if ("response" in gate) return gate.response;
+  const user = gate.user;
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "Database not configured." }, { status: 503 });
   }
@@ -30,6 +30,11 @@ export async function PATCH(request: Request) {
   }
 
   const db = getDb();
+  const [before] = await db
+    .select()
+    .from(schema.festivalSettings)
+    .where(eq(schema.festivalSettings.key, "default"));
+
   const [updated] = await db
     .insert(schema.festivalSettings)
     .values({
@@ -53,6 +58,24 @@ export async function PATCH(request: Request) {
     .update(schema.festivalSettings)
     .set({ ...parsed.data, updatedByUserId: user.id, updatedAt: new Date() })
     .where(eq(schema.festivalSettings.key, "default"));
+
+  await recordAuditLog({
+    actorUserId: user.id,
+    actorEmail: user.email,
+    action: "festival_settings_updated",
+    entity: "festival_settings",
+    entityId: "default",
+    before: before
+      ? {
+          transitionBufferMinutes: before.transitionBufferMinutes,
+          scoringEnabled: before.scoringEnabled,
+          pointsFirst: before.pointsFirst,
+          pointsSecond: before.pointsSecond,
+          pointsThird: before.pointsThird,
+        }
+      : null,
+    after: parsed.data,
+  });
 
   return NextResponse.json({ settings: updated });
 }

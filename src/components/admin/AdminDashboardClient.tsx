@@ -18,7 +18,7 @@ import { EVENT_STATUS_LABELS, type EventLifecycleStatus } from "@/data/events";
 export interface AdminParticipantSummary {
   participantCode: string;
   fullName: string;
-  email: string;
+  email: string | null;
   collegeName: string;
   department: string | null;
   status: string;

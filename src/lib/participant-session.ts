@@ -13,7 +13,7 @@ export interface AuthenticatedParticipantBundle {
     id: number;
     participantCode: string;
     fullName: string;
-    email: string;
+    email: string | null;
     phone: string;
     collegeName: string;
     department: string | null;

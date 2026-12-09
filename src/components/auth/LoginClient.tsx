@@ -9,16 +9,41 @@ import { Card, Input, useToast } from "@/components/ui";
 export function LoginClient({ authReady }: { authReady: boolean }) {
   const router = useRouter();
   const { pushToast } = useToast();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "totp">("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [totpCode, setTotpCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {
+      if (mode === "totp") {
+        const res = await fetch("/api/auth/two-factor/verify-totp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: totpCode.trim() }),
+        });
+        const json = (await res.json().catch(() => ({}))) as {
+          error?: { message?: string } | string;
+          message?: string;
+        };
+        if (!res.ok) {
+          const msg =
+            typeof json.error === "string"
+              ? json.error
+              : json.error?.message || json.message || "Invalid 2FA verification code.";
+          pushToast(msg, "error");
+          return;
+        }
+        pushToast("Two-factor authentication verified!", "success");
+        router.push("/admin");
+        router.refresh();
+        return;
+      }
+
       const endpoint =
         mode === "signin" ? "/api/auth/sign-in/email" : "/api/auth/sign-up/email";
       const res = await fetch(endpoint, {
@@ -30,13 +55,22 @@ export function LoginClient({ authReady }: { authReady: boolean }) {
             : { name: name.trim(), email: email.trim(), password }
         ),
       });
-      const json = (await res.json().catch(() => ({}))) as { error?: { message?: string } | string; message?: string };
+      const json = (await res.json().catch(() => ({}))) as {
+        twoFactorRedirect?: boolean;
+        error?: { message?: string } | string;
+        message?: string;
+      };
       if (!res.ok) {
         const msg =
           typeof json.error === "string"
             ? json.error
             : json.error?.message || json.message || "Authentication failed.";
         pushToast(msg, "error");
+        return;
+      }
+      if (json.twoFactorRedirect) {
+        setMode("totp");
+        pushToast("Enter the 6-digit code from your authenticator app.", "info");
         return;
       }
       pushToast(mode === "signin" ? "Signed in!" : "Account created!", "success");
@@ -86,29 +120,45 @@ export function LoginClient({ authReady }: { authReady: boolean }) {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {mode === "signup" ? (
+        {mode === "totp" ? (
           <Input
-            label="Full Name"
+            label="Authenticator 6-Digit Code"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]{6}"
+            maxLength={6}
             required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            value={totpCode}
+            onChange={(e) => setTotpCode(e.target.value)}
+            placeholder="123456"
           />
-        ) : null}
-        <Input
-          label="Email Address"
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        <Input
-          label="Password"
-          type="password"
-          required
-          minLength={8}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        ) : (
+          <>
+            {mode === "signup" ? (
+              <Input
+                label="Full Name"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            ) : null}
+            <Input
+              label="Email Address"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <Input
+              label="Password"
+              type="password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </>
+        )}
         <button
           type="submit"
           disabled={submitting}
@@ -117,9 +167,11 @@ export function LoginClient({ authReady }: { authReady: boolean }) {
           <span>
             {submitting
               ? "Please wait…"
-              : mode === "signin"
-                ? "Sign In to Dashboard"
-                : "Create Participant Account"}
+              : mode === "totp"
+                ? "Verify Authenticator Code"
+                : mode === "signin"
+                  ? "Sign In to Dashboard"
+                  : "Create Participant Account"}
           </span>
         </button>
       </form>

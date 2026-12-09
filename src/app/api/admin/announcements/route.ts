@@ -4,7 +4,8 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { getDb, isDatabaseConfigured } from "@/db";
 import * as schema from "@/db/schema";
-import { getSessionUser } from "@/lib/auth";
+import { requireAdminApiUser } from "@/lib/admin-guard";
+import { recordAuditLog } from "@/lib/audit";
 import { canManageEventsAndSchedule, canManageRoles } from "@/lib/rbac";
 
 const announcementSchema = z.object({
@@ -17,10 +18,9 @@ const announcementSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const user = await getSessionUser();
-  if (!user || !canManageEventsAndSchedule(user.adminRoles)) {
-    return NextResponse.json({ error: "Admin authorization required." }, { status: 403 });
-  }
+  const gate = await requireAdminApiUser({ permissionCheck: canManageEventsAndSchedule });
+  if ("response" in gate) return gate.response;
+  const user = gate.user;
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "Database not configured." }, { status: 503 });
   }
@@ -47,12 +47,13 @@ export async function POST(request: Request) {
     })
     .returning();
 
-  await db.insert(schema.auditLogs).values({
-    userId: user.id,
+  await recordAuditLog({
+    actorUserId: user.id,
+    actorEmail: user.email,
     action: "announcement_created",
-    affectedEntity: "announcements",
-    affectedRecordId: id,
-    detailsJson: parsed.data,
+    entity: "announcements",
+    entityId: id,
+    after: parsed.data,
   });
 
   return NextResponse.json({ announcement: created }, { status: 201 });
@@ -62,20 +63,23 @@ const roleSchema = z.object({
   email: z.string().trim().email(),
   role: z.enum([
     "super_admin",
+    "coordinator",
+    "registration_staff",
+    "judge",
     "festival_admin",
     "event_coordinator",
     "registration_desk",
     "college_coordinator",
   ]),
+  assignedCategorySlug: z.string().trim().optional(),
   assignedEventSlug: z.string().trim().optional(),
   assignedCollegeName: z.string().trim().optional(),
 });
 
 export async function PUT(request: Request) {
-  const user = await getSessionUser();
-  if (!user || !canManageRoles(user.adminRoles)) {
-    return NextResponse.json({ error: "Super Admin authorization required." }, { status: 403 });
-  }
+  const gate = await requireAdminApiUser({ permissionCheck: canManageRoles });
+  if ("response" in gate) return gate.response;
+  const user = gate.user;
   if (!isDatabaseConfigured()) {
     return NextResponse.json({ error: "Database not configured." }, { status: 503 });
   }
@@ -106,12 +110,37 @@ export async function PUT(request: Request) {
     })
     .returning();
 
-  await db.insert(schema.auditLogs).values({
-    userId: user.id,
+  await db
+    .insert(schema.adminUsers)
+    .values({
+      userId: targetUser.id,
+      email: targetUser.email.toLowerCase(),
+      role: parsed.data.role,
+      assignedCategorySlug: parsed.data.assignedCategorySlug || null,
+      assignedEventSlug: parsed.data.assignedEventSlug || null,
+      active: true,
+      mfaEnforced: true,
+      grantedByUserId: user.id,
+    })
+    .onConflictDoUpdate({
+      target: schema.adminUsers.userId,
+      set: {
+        role: parsed.data.role,
+        assignedCategorySlug: parsed.data.assignedCategorySlug || null,
+        assignedEventSlug: parsed.data.assignedEventSlug || null,
+        active: true,
+        grantedByUserId: user.id,
+        updatedAt: new Date(),
+      },
+    });
+
+  await recordAuditLog({
+    actorUserId: user.id,
+    actorEmail: user.email,
     action: "role_assigned",
-    affectedEntity: "admin_roles",
-    affectedRecordId: String(roleRow?.id ?? targetUser.id),
-    detailsJson: parsed.data,
+    entity: "admin_users",
+    entityId: String(roleRow?.id ?? targetUser.id),
+    after: parsed.data,
   });
 
   return NextResponse.json({ role: roleRow }, { status: 201 });

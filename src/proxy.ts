@@ -1,6 +1,39 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+const SESSION_COOKIE_NAMES = [
+  "better-auth.session_token",
+  "__Secure-better-auth.session_token",
+];
+
+function hasAuthSessionCookie(request: NextRequest): boolean {
+  return SESSION_COOKIE_NAMES.some((name) => Boolean(request.cookies.get(name)?.value));
+}
+
 export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const isAdminApi = pathname.startsWith("/api/admin");
+  const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
+  const hasSession = hasAuthSessionCookie(request);
+
+  if (isAdminApi) {
+    if (!hasSession) {
+      return NextResponse.json(
+        { error: "Admin authentication required.", code: "UNAUTHENTICATED" },
+        {
+          status: 401,
+          headers: {
+            "Cache-Control": "no-store",
+            "X-Robots-Tag": "noindex, nofollow, noarchive",
+          },
+        }
+      );
+    }
+    const res = NextResponse.next();
+    res.headers.set("Cache-Control", "no-store");
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    return res;
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV !== "production";
 
@@ -19,6 +52,9 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
+  if (isAdminPage) {
+    requestHeaders.set("x-admin-session", hasSession ? "present" : "missing");
+  }
 
   const response = NextResponse.next({
     request: {
@@ -27,11 +63,16 @@ export function proxy(request: NextRequest) {
   });
 
   response.headers.set("Content-Security-Policy", csp);
+  if (isAdminPage) {
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+  }
   return response;
 }
 
 export const config = {
   matcher: [
+    "/api/admin/:path*",
     {
       source:
         "/((?!api|_next/static|_next/image|favicon.ico|favicon.svg|favicon-16x16.png|favicon-32x32.png|apple-touch-icon.png|manifest.webmanifest|icons/|brand/|rulebooks/).*)",
