@@ -19,7 +19,7 @@ export default function ErrorBoundary({
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--ivory)] px-6 py-16">
       <div className="max-w-md rounded-[var(--radius-lg)] border border-[var(--ink)]/15 bg-[var(--ivory)] p-8 text-center shadow-[var(--shadow-2)]">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--paper)] text-[var(--crimson-deep)]">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--crimson-tint)] text-[var(--crimson)]">
           <HandPrint className="h-8 w-8" />
         </div>
         <h1 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">

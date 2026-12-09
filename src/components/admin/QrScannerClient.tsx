@@ -266,11 +266,11 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
                 <div className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 font-bold">
                     {item.status === "success" ? (
-                      <CheckCircle2 className="h-4 w-4 text-[var(--teal)]" aria-hidden="true" />
+                      <CheckCircle2 className="h-4 w-4 text-[var(--teal-deep)]" aria-hidden="true" />
                     ) : item.status === "warning" ? (
-                      <AlertTriangle className="h-4 w-4 text-[var(--orange-deep)]" aria-hidden="true" />
+                      <AlertTriangle className="h-4 w-4 text-[var(--orange)]" aria-hidden="true" />
                     ) : (
-                      <XCircle className="h-4 w-4 text-[var(--crimson-deep)]" aria-hidden="true" />
+                      <XCircle className="h-4 w-4 text-[var(--crimson)]" aria-hidden="true" />
                     )}
                     <span>{item.message}</span>
                   </span>

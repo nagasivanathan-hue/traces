@@ -113,7 +113,7 @@ export function LookupClient() {
 
       {result?.error ? (
         <Card accentVar="var(--crimson)" className="p-5">
-          <p className="text-sm font-semibold text-[var(--crimson-deep)]">{result.error}</p>
+          <p className="text-sm font-semibold text-[var(--crimson)]">{result.error}</p>
         </Card>
       ) : null}
 

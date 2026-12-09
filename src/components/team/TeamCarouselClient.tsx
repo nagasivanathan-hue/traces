@@ -65,22 +65,22 @@ export function TeamCarouselClient({ members }: { members: OrganiserMember[] }) 
   return (
     <div className="space-y-8">
       {/* Group Selector Switcher */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-xl)] border-2 border-[var(--gold)]/60 bg-[var(--plum)] p-4 text-[var(--ivory)] shadow-[var(--shadow-2)] sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--paper)] p-4 text-[var(--ink)] shadow-[var(--shadow-1)] sm:px-6">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={prev}
             aria-label="Previous team group"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--plum-surface)] text-[var(--ivory)] hover:bg-[var(--gold)] hover:text-[var(--ink)]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue)] transition-colors hover:bg-[var(--blue-tint)]"
           >
             <ChevronLeft className="h-5 w-5" aria-hidden="true" />
           </button>
 
           <div className="min-w-[12rem] text-center sm:min-w-[16rem]">
-            <p className="font-[family-name:var(--font-mono)] text-[11px] font-bold tracking-widest text-[var(--gold)] uppercase">
+            <p className="font-[family-name:var(--font-mono)] text-[11px] font-bold tracking-widest text-[var(--blue)] uppercase">
               Group {groupIndex + 1} of {groups.length}
             </p>
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ivory)]">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
               {activeGroup.title}
             </h2>
           </div>
@@ -89,7 +89,7 @@ export function TeamCarouselClient({ members }: { members: OrganiserMember[] }) 
             type="button"
             onClick={next}
             aria-label="Next team group"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--gold)] bg-[var(--plum-surface)] text-[var(--ivory)] hover:bg-[var(--gold)] hover:text-[var(--ink)]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue)] transition-colors hover:bg-[var(--blue-tint)]"
           >
             <ChevronRight className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -98,7 +98,7 @@ export function TeamCarouselClient({ members }: { members: OrganiserMember[] }) 
         <button
           type="button"
           onClick={() => setShowAll((v) => !v)}
-          className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] border border-[var(--ivory)]/35 bg-[var(--plum-surface)] px-4 py-1.5 text-xs font-bold text-[var(--ivory)] hover:bg-[var(--ivory)] hover:text-[var(--plum)]"
+          className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] px-4 py-1.5 text-xs font-bold text-[var(--blue)] transition-colors hover:bg-[var(--blue-tint)]"
         >
           {showAll ? "Show Carousel Group" : "View Full Directory"}
         </button>
@@ -119,8 +119,8 @@ export function TeamCarouselClient({ members }: { members: OrganiserMember[] }) 
                 accentVar="var(--magenta)"
                 className="flex flex-col items-center p-6 text-center"
               >
-                <div className="flex h-16 w-16 items-center justify-center rounded-t-full rounded-b-[var(--radius-md)] border-2 border-[var(--gold)] bg-[var(--plum)] text-[var(--ivory)]">
-                  <Users className="h-7 w-7 text-[var(--gold)]" aria-hidden="true" />
+                <div className="flex h-16 w-16 items-center justify-center rounded-t-full rounded-b-[var(--radius-md)] border border-[var(--blue)]/25 bg-[var(--blue-tint)] text-[var(--blue)]">
+                  <Users className="h-7 w-7 text-[var(--blue)]" aria-hidden="true" />
                 </div>
                 <Badge tone="paper" className="mt-4">
                   {grp.title}

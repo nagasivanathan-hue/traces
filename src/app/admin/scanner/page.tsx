@@ -47,7 +47,7 @@ export default async function AdminScannerPage() {
         {!authReady ? (
           <Card accentVar="var(--crimson)" className="p-6">
             <div className="flex items-start gap-3">
-              <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-[var(--crimson-deep)]" aria-hidden="true" />
+              <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-[var(--crimson)]" aria-hidden="true" />
               <div>
                 <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
                   Database &amp; Auth Pending Provisioning

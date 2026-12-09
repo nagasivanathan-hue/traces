@@ -21,12 +21,12 @@ export function Chip({
 }: ChipProps) {
   const toneStyles =
     tone === "crimson"
-      ? "border-[var(--crimson-deep)]/30 bg-[var(--crimson-deep)]/10 text-[var(--crimson-deep)]"
+      ? "border-[var(--crimson)] bg-[var(--crimson-tint)] text-[var(--ink)]"
       : selected
-        ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--ivory)]"
+        ? "border-[var(--blue)] bg-[var(--blue)] text-white"
         : tone === "accent"
-          ? "border-[var(--magenta-deep)] bg-[var(--magenta-deep)] text-[var(--ivory)]"
-          : "border-[var(--ink)]/20 bg-[var(--ivory)] text-[var(--ink)] hover:border-[var(--ink)]/50";
+          ? "border-[var(--magenta-hover)] bg-[var(--magenta-hover)] text-white"
+          : "border-[var(--border)] bg-[var(--surface-card)] text-[var(--ink)] hover:border-[var(--blue)] hover:bg-[var(--blue-tint)]";
 
   if (onRemove) {
     return (

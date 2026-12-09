@@ -18,7 +18,7 @@ export function Ribbon({ children, className }: RibbonProps) {
         className
       )}
     >
-      <div className="relative z-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-[family-name:var(--font-display)] text-base font-bold sm:text-xl">
+      <div className="relative z-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-[family-name:var(--font-display)] text-[1.1875rem] font-bold sm:text-xl">
         {children}
       </div>
     </div>

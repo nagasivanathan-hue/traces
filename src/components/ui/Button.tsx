@@ -20,9 +20,9 @@ const SIZE_CLASSES: Record<NonNullable<ButtonProps["size"]>, string> = {
 
 const VARIANT_CLASSES: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary:
-    "group relative overflow-hidden bg-gradient-to-r from-[var(--blue)] via-[var(--magenta-deep)] to-[var(--blue)] text-[var(--ivory)] shadow-[var(--shadow-2)] hover:shadow-[var(--shadow-3)] active:scale-[0.98]",
+    "group relative overflow-hidden bg-[var(--magenta-deep)] text-white shadow-[var(--shadow-magenta)] hover:bg-[var(--magenta-press)] active:brightness-95 disabled:bg-[var(--magenta-tint)] disabled:text-[var(--muted)] disabled:shadow-none disabled:opacity-100",
   secondary:
-    "border-2 border-[var(--ink)] bg-transparent text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--ivory)] active:scale-[0.98]",
+    "border-[1.5px] border-[var(--blue)] bg-transparent text-[var(--blue)] hover:bg-[var(--blue-tint)] active:bg-[var(--blue-tint)]/80 disabled:border-[var(--muted)]/35 disabled:text-[var(--muted)] disabled:opacity-100",
   ghost:
     "bg-transparent text-[var(--ink)] hover:bg-[var(--paper)] active:bg-[var(--paper)]/80",
 };
@@ -63,7 +63,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {variant === "primary" && !isDisabled && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100 motion-safe:group-hover:animate-[sheen-sweep_700ms_ease-out]"
+            style={{ backgroundImage: "var(--gradient-sunrise)" }}
+            className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-200 group-hover:opacity-20"
           />
         )}
         {loading ? (

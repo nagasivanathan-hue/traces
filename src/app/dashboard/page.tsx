@@ -65,7 +65,7 @@ export default async function DashboardOverviewPage() {
 
       {conflictReport.conflicts.length > 0 ? (
         <Card accentVar="var(--crimson)" className="p-5">
-          <p className="font-bold text-[var(--crimson-deep)]">
+          <p className="font-bold text-[var(--crimson)]">
             Schedule Notices ({conflictReport.conflicts.length})
           </p>
           <ul className="mt-2 list-disc pl-5 text-sm text-[var(--ink)]">

@@ -43,15 +43,22 @@ const PALETTE_SWATCHES = [
   { name: "Ink", token: "--ink" },
   { name: "Muted", token: "--muted" },
   { name: "Blue", token: "--blue" },
+  { name: "Blue Hover", token: "--blue-hover" },
+  { name: "Blue Tint", token: "--blue-tint" },
   { name: "Magenta", token: "--magenta" },
   { name: "Magenta Deep", token: "--magenta-deep" },
+  { name: "Magenta Hover", token: "--magenta-hover" },
+  { name: "Magenta Tint", token: "--magenta-tint" },
   { name: "Gold", token: "--gold" },
+  { name: "Gold Light", token: "--gold-light" },
   { name: "Orange", token: "--orange" },
   { name: "Teal", token: "--teal" },
+  { name: "Teal Deep", token: "--teal-deep" },
   { name: "Purple", token: "--purple" },
   { name: "Crimson", token: "--crimson" },
-  { name: "Crimson Deep", token: "--crimson-deep" },
+  { name: "Crimson Tint", token: "--crimson-tint" },
   { name: "Mint", token: "--mint" },
+  { name: "Night", token: "--night" },
 ];
 
 export function DesignSystemClient() {
@@ -412,7 +419,7 @@ export function DesignSystemClient() {
             </Ticket>
             <Ribbon>
               <span>Registration Deadline:</span>
-              <span className="text-[var(--crimson-deep)]">
+              <span className="text-[var(--crimson)]">
                 {siteConfig.registrationDeadline.display}
               </span>
             </Ribbon>

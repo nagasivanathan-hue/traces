@@ -1,5 +1,5 @@
 import { forwardRef, useId, type SelectHTMLAttributes } from "react";
-import { ChevronDown } from "lucide-react";
+import { AlertCircle, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export interface SelectOption {
@@ -32,7 +32,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
       <label htmlFor={selectId} className="text-sm font-semibold text-[var(--ink)]">
         {label}
         {required ? (
-          <span className="ml-1 text-[var(--crimson-deep)]" aria-hidden="true">
+          <span className="ml-1 text-[var(--crimson)]" aria-hidden="true">
             *
           </span>
         ) : null}
@@ -45,12 +45,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            "min-h-11 w-full appearance-none rounded-[var(--radius-md)] border bg-[var(--ivory)] pr-10 pl-4 py-2.5 text-base text-[var(--ink)]",
+            "min-h-11 w-full appearance-none rounded-[var(--radius-md)] border bg-[var(--surface-card)] pr-10 pl-4 py-2.5 text-base text-[var(--ink)]",
             "transition-colors duration-[var(--dur-1)]",
             "disabled:cursor-not-allowed disabled:bg-[var(--paper)] disabled:opacity-60",
             error
-              ? "border-[var(--crimson-deep)] ring-1 ring-[var(--crimson-deep)]"
-              : "border-[var(--ink)]/25 hover:border-[var(--ink)]/50"
+              ? "border-[var(--crimson)] ring-1 ring-[var(--crimson)]"
+              : "border-[var(--border-input)] hover:border-[var(--ink)]/50"
           )}
           {...props}
         >
@@ -67,8 +67,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         />
       </div>
       {error ? (
-        <p id={errorId} role="alert" className="text-xs font-semibold text-[var(--crimson-deep)]">
-          {error}
+        <p id={errorId} role="alert" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--crimson)]">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </p>
       ) : null}
       {helperText ? (

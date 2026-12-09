@@ -28,7 +28,7 @@ export function Ticket({ children, className }: TicketProps) {
         className="pointer-events-none absolute top-1/2 -right-2.5 h-5 w-5 -translate-y-1/2 rounded-full bg-[var(--bg)]"
       />
       {/* Inner dashed stitching */}
-      <div className="rounded-[4px] border border-dashed border-[var(--ink)]/35 px-4 py-1.5 text-center">
+      <div className="rounded-[4px] border border-dashed border-[var(--ink)]/40 px-4 py-1.5 text-center">
         {children}
       </div>
     </div>

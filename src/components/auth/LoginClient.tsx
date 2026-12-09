@@ -52,7 +52,7 @@ export function LoginClient({ authReady }: { authReady: boolean }) {
   return (
     <Card className="p-6 sm:p-8">
       {!authReady ? (
-        <div className="mb-6 rounded-[var(--radius-md)] border border-[var(--crimson-deep)]/30 bg-[var(--crimson-deep)]/10 p-4 text-sm text-[var(--crimson-deep)]">
+        <div className="mb-6 rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--ink)]">
           Database and authentication secrets (`DATABASE_URL` + `BETTER_AUTH_SECRET`) are pending
           Neon provisioning. Account sign-in activates immediately once provisioned.
         </div>

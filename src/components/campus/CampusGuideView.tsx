@@ -254,7 +254,7 @@ export function CampusGuideView({ canonicalPath }: CampusGuideViewProps) {
               </Card>
 
               <Card className="p-5">
-                <div className="flex items-center gap-2 text-[var(--orange-deep)]">
+                <div className="flex items-center gap-2 text-[var(--orange)]">
                   <Compass className="h-5 w-5" aria-hidden="true" />
                   <h3 className="font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--ink)]">
                     Restrooms &amp; Green Rooms
@@ -267,7 +267,7 @@ export function CampusGuideView({ canonicalPath }: CampusGuideViewProps) {
               </Card>
 
               <Card className="p-5">
-                <div className="flex items-center gap-2 text-[var(--crimson-deep)]">
+                <div className="flex items-center gap-2 text-[var(--crimson)]">
                   <HeartPulse className="h-5 w-5" aria-hidden="true" />
                   <h3 className="font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--ink)]">
                     Medical Assistance

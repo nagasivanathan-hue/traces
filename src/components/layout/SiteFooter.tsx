@@ -15,13 +15,13 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
   const faculty = teamData.filter((m) => m.group === "Faculty Coordinators");
 
   return (
-    <footer className="relative overflow-hidden border-t border-[var(--ink)]/15 bg-[var(--paper)] pb-20 text-[var(--ink)] sm:pb-16">
+    <footer className="dark-surface relative overflow-hidden border-t border-[var(--ivory)]/15 bg-[var(--ink)] pb-20 text-[var(--ivory)] sm:pb-16">
       <FolkBorder side="top" />
 
       {/* Giant subtle wordmark watermark */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 -bottom-6 left-0 text-center font-[family-name:var(--font-display)] text-[clamp(4.5rem,18vw,13rem)] leading-none font-black tracking-tighter text-[var(--ink)]/[0.04] select-none"
+        className="pointer-events-none absolute right-0 -bottom-6 left-0 text-center font-[family-name:var(--font-display)] text-[clamp(4.5rem,18vw,13rem)] leading-none font-black tracking-tighter text-[var(--ivory)]/[0.04] select-none"
       >
         TRACES &apos;27
       </span>
@@ -30,16 +30,20 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
         <div className="grid gap-10 md:grid-cols-12">
           <div className="min-w-0 md:col-span-5">
             <div className="w-40">
-              <TracesWordmark textured={false} label={`${siteConfig.name} 2027`} />
+              <TracesWordmark
+                variant="reversed"
+                textured={false}
+                label={`${siteConfig.name} 2027`}
+              />
             </div>
-            <p className="mt-4 text-sm font-bold text-[var(--ink)]">
+            <p className="mt-4 text-sm font-bold text-[var(--ivory)]">
               {siteConfig.presentedBy}
             </p>
-            <p className="mt-1 text-sm text-[var(--muted)]">
+            <p className="mt-1 text-sm text-[var(--ivory)]/75">
               {siteConfig.college} (Since {siteConfig.since}) —{" "}
               <span className="italic">{siteConfig.motto}</span>
             </p>
-            <p className="mt-3 text-sm font-semibold text-[var(--blue)]">
+            <p className="mt-3 text-sm font-semibold text-[var(--gold)]">
               {siteConfig.dates.display} · {siteConfig.venue}
             </p>
 
@@ -47,7 +51,7 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
               {enableRegistration ? (
                 <Link
                   href="/register"
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-xs font-bold text-[var(--ivory)] hover:opacity-95"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-4 py-2 text-xs font-bold text-white shadow-[var(--shadow-magenta)] transition-colors hover:bg-[var(--magenta-press)]"
                 >
                   <span>Register Now</span>
                 </Link>
@@ -56,7 +60,7 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
                   href={siteConfig.urls.registration}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-xs font-bold text-[var(--ivory)] hover:opacity-95"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-4 py-2 text-xs font-bold text-white shadow-[var(--shadow-magenta)] transition-colors hover:bg-[var(--magenta-press)]"
                 >
                   <span>Register Now</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -68,7 +72,7 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
               {siteConfig.sdgs.map((sdg) => (
                 <span
                   key={sdg.number}
-                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--ink)]/15 bg-[var(--ivory)] px-2.5 py-1 text-xs font-bold text-[var(--ink)]"
+                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--ivory)]/20 bg-[var(--surface)] px-2.5 py-1 text-xs font-bold text-[var(--ivory)]"
                 >
                   <span
                     aria-hidden="true"
@@ -85,42 +89,42 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
 
           <div className="grid min-w-0 grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr] md:col-span-7">
             <div className="min-w-0">
-              <h2 className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--ink)] uppercase">
+              <h2 className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--gold)] uppercase">
                 Festival
               </h2>
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
-                  <Link href="/events" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/events" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Competitions
                   </Link>
                 </li>
                 <li>
-                  <Link href="/schedule" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/schedule" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Schedule
                   </Link>
                 </li>
                 <li>
-                  <Link href="/explore" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/explore" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Explore Campus
                   </Link>
                 </li>
                 <li>
-                  <Link href="/leaderboard" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/leaderboard" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Leaderboard
                   </Link>
                 </li>
                 <li>
-                  <Link href="/team" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/team" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Organising Team
                   </Link>
                 </li>
                 <li>
-                  <Link href="/hospitality" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/hospitality" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Hospitality
                   </Link>
                 </li>
                 <li>
-                  <Link href="/proshows" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/proshows" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Proshows
                   </Link>
                 </li>
@@ -128,60 +132,60 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
             </div>
 
             <div>
-              <h2 className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--ink)] uppercase">
+              <h2 className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--gold)] uppercase">
                 Portals &amp; Legal
               </h2>
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
-                  <Link href="/lookup" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/lookup" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Participant Lookup
                   </Link>
                 </li>
                 <li>
-                  <Link href="/login" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/login" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Participant Login
                   </Link>
                 </li>
                 <li>
-                  <Link href="/dashboard" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/dashboard" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     My Dashboard
                   </Link>
                 </li>
                 <li>
-                  <Link href="/college-dashboard" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/college-dashboard" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     College Delegation
                   </Link>
                 </li>
                 <li>
-                  <Link href="/admin" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/admin" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Admin Console
                   </Link>
                 </li>
                 <li>
-                  <Link href="/sponsors" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/sponsors" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Sponsors
                   </Link>
                 </li>
                 <li>
-                  <Link href="/faq" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/faq" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     FAQ
                   </Link>
                 </li>
                 <li>
                   <Link
                     href="/legal/code-of-conduct"
-                    className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline"
+                    className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline"
                   >
                     Code of Conduct
                   </Link>
                 </li>
                 <li>
-                  <Link href="/legal/privacy" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/legal/privacy" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Privacy
                   </Link>
                 </li>
                 <li>
-                  <Link href="/legal/terms" className="text-[var(--muted)] hover:text-[var(--ink)] hover:underline">
+                  <Link href="/legal/terms" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Terms
                   </Link>
                 </li>
@@ -189,42 +193,42 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
             </div>
 
             <div className="min-w-0 lg:col-span-1">
-              <h2 className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--ink)] uppercase">
+              <h2 className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--gold)] uppercase">
                 Contact
               </h2>
               <ul className="mt-3 space-y-2.5 text-sm">
                 <li className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 shrink-0 text-[var(--blue)]" aria-hidden="true" />
+                  <Phone className="h-4 w-4 shrink-0 text-[var(--gold)]" aria-hidden="true" />
                   <a
                     href={siteConfig.contact.enquiryPhone.tel}
-                    className="font-medium text-[var(--ink)] hover:underline"
+                    className="font-medium text-[var(--ivory)] hover:text-[var(--gold)] hover:underline"
                   >
                     {siteConfig.contact.enquiryPhone.display}
                   </a>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--magenta-deep)]" aria-hidden="true" />
-                  <EmailAddress className="break-words text-[var(--ink)]" />
+                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold)]" aria-hidden="true" />
+                  <EmailAddress className="break-words text-[var(--ivory)] hover:text-[var(--gold)]" />
                 </li>
                 <li className="flex items-center gap-2">
-                  <InstagramIcon className="h-4 w-4 shrink-0 text-[var(--purple)]" />
+                  <InstagramIcon className="h-4 w-4 shrink-0 text-[var(--gold)]" />
                   <a
                     href={siteConfig.contact.instagram.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-[var(--ink)] hover:underline"
+                    className="font-medium text-[var(--ivory)] hover:text-[var(--gold)] hover:underline"
                   >
                     {siteConfig.contact.instagram.handle}
                   </a>
                 </li>
                 {siteConfig.contact.whatsapp.enabled ? (
                   <li className="flex items-center gap-2">
-                    <MessageCircle className="h-4 w-4 shrink-0 text-[var(--teal)]" aria-hidden="true" />
+                    <MessageCircle className="h-4 w-4 shrink-0 text-[var(--mint)]" aria-hidden="true" />
                     <a
                       href={siteConfig.contact.whatsapp.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-medium text-[var(--ink)] hover:underline"
+                      className="font-medium text-[var(--ivory)] hover:text-[var(--gold)] hover:underline"
                     >
                       WhatsApp Desk
                     </a>
@@ -236,7 +240,7 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
         </div>
 
         {/* Scrolling Coordinator & Helpline Ticker */}
-        <div className="mt-8 rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--ivory)] px-3 text-xs font-semibold text-[var(--ink)]">
+        <div className="mt-8 rounded-[var(--radius-md)] border border-[var(--ivory)]/15 bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ivory)]">
           <Marquee>
             <span>Helpline: {siteConfig.contact.enquiryPhone.display}</span>
             <span aria-hidden="true">·</span>
@@ -251,15 +255,15 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
         </div>
 
         {verifiedAccreditations.length > 0 ? (
-          <div className="mt-8 border-t border-[var(--ink)]/12 pt-8">
-            <p className="text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
+          <div className="mt-8 border-t border-[var(--ivory)]/15 pt-8">
+            <p className="text-xs font-bold tracking-wider text-[var(--ivory)]/75 uppercase">
               Institutional Rankings &amp; Accreditations
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               {verifiedAccreditations.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--ivory)] px-3 py-2 text-xs"
+                  className="flex items-center gap-2.5 rounded-[var(--radius-md)] border border-[var(--ivory)]/20 bg-[var(--ivory)] px-3 py-2 text-xs text-[var(--ink)]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={item.logo} alt={item.title} className="h-6 w-auto" />
@@ -273,7 +277,7 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
           </div>
         ) : null}
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--ink)]/12 pt-6 text-xs text-[var(--muted)]">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--ivory)]/15 pt-6 text-xs text-[var(--ivory)]/75">
           <p>
             © 2027 {siteConfig.presentedBy}, {siteConfig.college}. All rights reserved.
           </p>

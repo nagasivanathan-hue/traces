@@ -29,15 +29,15 @@ export function Timeline({
   }
 
   return (
-    <ol className={cn("relative space-y-6 border-l-2 border-[var(--ink)]/15 pl-6", className)}>
+    <ol className={cn("relative space-y-6 border-l-2 border-[var(--border-strong)] pl-6", className)}>
       {items.map((item) => (
         <li key={item.id} className="relative">
           <span
             aria-hidden="true"
-            style={{ backgroundColor: item.accent ?? "var(--magenta)" }}
+            style={{ backgroundColor: item.accent ?? "var(--blue)" }}
             className="absolute top-1.5 -left-[33px] h-4 w-4 rounded-full border-2 border-[var(--ivory)] shadow-xs"
           />
-          <div className="rounded-[var(--radius-md)] border border-[var(--ink)]/10 bg-[var(--ivory)] p-4 shadow-[var(--shadow-1)]">
+          <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-4 shadow-[var(--shadow-1)]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-wide text-[var(--blue)] uppercase">
                 {item.time}

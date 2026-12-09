@@ -38,7 +38,7 @@ export function Accordion({
   };
 
   return (
-    <div className={cn("min-w-0 max-w-full divide-y divide-[var(--ink)]/12 rounded-[var(--radius-lg)] border border-[var(--ink)]/12 bg-[var(--ivory)]", className)}>
+    <div className={cn("min-w-0 max-w-full divide-y divide-[var(--border-subtle)] rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-[var(--surface-card)]", className)}>
       {items.map((item) => {
         const isOpen = openIds.includes(item.id);
         const btnId = `${uid}-btn-${item.id}`;
@@ -58,7 +58,7 @@ export function Accordion({
                 <ChevronDown
                   aria-hidden="true"
                   className={cn(
-                    "h-5 w-5 shrink-0 text-[var(--blue)] transition-transform duration-[var(--dur-2)]",
+                    "h-5 w-5 shrink-0 text-[var(--accent,var(--blue))] transition-transform duration-[var(--dur-2)]",
                     isOpen && "rotate-180"
                   )}
                 />

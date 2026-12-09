@@ -1,4 +1,5 @@
 import { forwardRef, useId, type InputHTMLAttributes } from "react";
+import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -27,7 +28,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       >
         {label}
         {required ? (
-          <span className="ml-1 text-[var(--crimson-deep)]" aria-hidden="true">
+          <span className="ml-1 text-[var(--crimson)]" aria-hidden="true">
             *
           </span>
         ) : null}
@@ -39,18 +40,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          "min-h-11 w-full rounded-[var(--radius-md)] border bg-[var(--ivory)] px-4 py-2.5 text-base text-[var(--ink)] placeholder:text-[var(--muted)]/75",
+          "min-h-11 w-full rounded-[var(--radius-md)] border bg-[var(--surface-card)] px-4 py-2.5 text-base text-[var(--ink)] caret-[var(--magenta-deep)] placeholder:text-[var(--muted)]/75",
           "transition-colors duration-[var(--dur-1)]",
           "disabled:cursor-not-allowed disabled:bg-[var(--paper)] disabled:opacity-60",
           error
-            ? "border-[var(--crimson-deep)] ring-1 ring-[var(--crimson-deep)]"
-            : "border-[var(--ink)]/25 hover:border-[var(--ink)]/50"
+            ? "border-[var(--crimson)] ring-1 ring-[var(--crimson)]"
+            : "border-[var(--border-input)] hover:border-[var(--ink)]/50"
         )}
         {...props}
       />
       {error ? (
-        <p id={errorId} role="alert" className="text-xs font-semibold text-[var(--crimson-deep)]">
-          {error}
+        <p id={errorId} role="alert" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--crimson)]">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
         </p>
       ) : null}
       {helperText ? (

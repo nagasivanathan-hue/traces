@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, CheckCircle2, FileDown, Printer } from "lucide-react";
 import { Badge, Chip, Input, Tabs, Timeline, type TimelineEntry, useToast } from "@/components/ui";
 import { siteConfig } from "@/config/site";
+import { DESIGN_PALETTE, parseHex } from "@/lib/contrast";
 import { eventsData } from "@/data/events";
 import { computeSlotStatus, type ScheduleSlot, type SlotStatus } from "@/data/schedule";
 import { analyzeScheduleConflicts } from "@/lib/shortlist";
@@ -106,6 +107,14 @@ export function ScheduleClient({
     setExportingPdf(true);
     try {
       const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+      const toPdfRgb = (hex: string) => {
+        const c = parseHex(hex);
+        return rgb(c.r / 255, c.g / 255, c.b / 255);
+      };
+      const pdfInk = toPdfRgb(DESIGN_PALETTE.ink);
+      const pdfMuted = toPdfRgb(DESIGN_PALETTE.muted);
+      const pdfBlue = toPdfRgb(DESIGN_PALETTE.blue);
+
       const pdfDoc = await PDFDocument.create();
       const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
       const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -118,7 +127,7 @@ export function ScheduleClient({
         y,
         size: 16,
         font: fontBold,
-        color: rgb(0.14, 0.07, 0.2),
+        color: pdfInk,
       });
       y -= 20;
       const sub = `${siteConfig.dates.display} · ${siteConfig.venue}${
@@ -129,7 +138,7 @@ export function ScheduleClient({
         y,
         size: 10,
         font: fontRegular,
-        color: rgb(0.3, 0.28, 0.35),
+        color: pdfMuted,
       });
       y -= 28;
 
@@ -149,7 +158,7 @@ export function ScheduleClient({
             y,
             size: 12,
             font: fontBold,
-            color: rgb(0.1, 0.25, 0.65),
+            color: pdfBlue,
           }
         );
         y -= 18;
@@ -160,7 +169,7 @@ export function ScheduleClient({
             y,
             size: 10,
             font: fontRegular,
-            color: rgb(0.4, 0.4, 0.45),
+            color: pdfMuted,
           });
           y -= 20;
         } else {
@@ -176,7 +185,7 @@ export function ScheduleClient({
               y,
               size: 10,
               font: fontRegular,
-              color: rgb(0.1, 0.1, 0.15),
+              color: pdfInk,
             });
             y -= 16;
           }
@@ -242,21 +251,28 @@ export function ScheduleClient({
           role={conflictReport.overallSeverity === "overlap_error" ? "alert" : "status"}
           className={
             conflictReport.overallSeverity === "overlap_error"
-              ? "rounded-[var(--radius-md)] border border-[var(--crimson-deep)]/40 bg-[var(--crimson-deep)]/10 p-4 text-sm text-[var(--crimson-deep)]"
+              ? "rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--ink)]"
               : conflictReport.overallSeverity === "buffer_warning"
-                ? "rounded-[var(--radius-md)] border border-[var(--orange-deep)]/40 bg-[var(--gold)]/20 p-4 text-sm text-[var(--ink)]"
-                : "rounded-[var(--radius-md)] border border-[var(--teal)]/40 bg-[var(--teal)]/15 p-3 text-xs font-semibold text-[var(--ink)]"
+                ? "rounded-[var(--radius-md)] border border-[var(--gold)] bg-[var(--gold-tint)] p-4 text-sm text-[var(--ink)]"
+                : "rounded-[var(--radius-md)] border border-[var(--teal-deep)]/40 bg-[var(--teal-tint)] p-3 text-xs font-semibold text-[var(--ink)]"
           }
         >
           {conflictReport.overallSeverity === "none" ? (
             <p className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-[var(--teal)]" aria-hidden="true" />
+              <CheckCircle2 className="h-4 w-4 text-[var(--teal-deep)]" aria-hidden="true" />
               <span>No schedule conflicts detected in your personal timetable.</span>
             </p>
           ) : (
             <div>
-              <p className="flex items-center gap-2 font-bold">
-                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <p className="flex items-center gap-2 font-bold text-[var(--ink)]">
+                <AlertTriangle
+                  className={
+                    conflictReport.overallSeverity === "overlap_error"
+                      ? "h-4 w-4 shrink-0 text-[var(--crimson)]"
+                      : "h-4 w-4 shrink-0 text-[var(--orange)]"
+                  }
+                  aria-hidden="true"
+                />
                 <span>
                   {conflictReport.overallSeverity === "overlap_error"
                     ? "Personal Schedule Conflict Detected"

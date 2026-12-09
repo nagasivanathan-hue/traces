@@ -316,7 +316,7 @@ export function RegisterWizardClient({
                       type="button"
                       onClick={() => removeMember(idx)}
                       aria-label={`Remove member ${idx + 2}`}
-                      className="text-xs font-semibold text-[var(--crimson-deep)] hover:underline"
+                      className="text-xs font-semibold text-[var(--crimson)] hover:underline"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -370,15 +370,15 @@ export function RegisterWizardClient({
             role={conflictReport.overallSeverity === "overlap_error" ? "alert" : "status"}
             className={
               conflictReport.overallSeverity === "overlap_error"
-                ? "rounded-[var(--radius-md)] border border-[var(--crimson-deep)]/40 bg-[var(--crimson-deep)]/10 p-4 text-sm text-[var(--crimson-deep)]"
+                ? "rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--ink)]"
                 : conflictReport.overallSeverity === "buffer_warning"
-                  ? "rounded-[var(--radius-md)] border border-[var(--orange-deep)]/40 bg-[var(--gold)]/20 p-4 text-sm text-[var(--ink)]"
-                  : "rounded-[var(--radius-md)] border border-[var(--teal)]/40 bg-[var(--teal)]/15 p-3 text-xs font-semibold text-[var(--ink)]"
+                  ? "rounded-[var(--radius-md)] border border-[var(--gold)] bg-[var(--gold-tint)] p-4 text-sm text-[var(--ink)]"
+                  : "rounded-[var(--radius-md)] border border-[var(--teal-deep)]/40 bg-[var(--teal-tint)] p-3 text-xs font-semibold text-[var(--ink)]"
             }
           >
             {conflictReport.overallSeverity === "none" ? (
               <p className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[var(--teal)]" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 text-[var(--teal-deep)]" aria-hidden="true" />
                 <span>No schedule conflicts detected across your {selectedEvents.length} selected event(s).</span>
               </p>
             ) : (

@@ -129,8 +129,13 @@ export function Countdown({
       {cells.map((cell) => (
         <div
           key={cell.label}
-          className="flex min-w-[3.75rem] flex-col items-center rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--ivory)] px-2 py-2.5 shadow-[var(--shadow-1)] sm:min-w-[5rem] sm:py-3"
+          className="relative flex min-w-[3.75rem] flex-col items-center overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-card)] px-2 pt-3 pb-2.5 shadow-[var(--shadow-1)] sm:min-w-[5rem] sm:pt-3.5 sm:pb-3"
         >
+          <span
+            aria-hidden="true"
+            style={{ backgroundImage: "var(--gradient-festival)" }}
+            className="pointer-events-none absolute inset-x-0 top-0 h-[3px]"
+          />
           <span className="font-[family-name:var(--font-mono)] text-xl font-bold tabular-nums text-[var(--ink)] sm:text-3xl">
             {cell.value}
           </span>

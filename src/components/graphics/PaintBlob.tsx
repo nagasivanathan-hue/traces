@@ -79,7 +79,12 @@ export function PaintBlob({
           fill={fill}
         />
       </svg>
-      <span className="relative z-10 text-ivory">
+      <span
+        className={cn(
+          "relative z-10",
+          colorToken === "orange" ? "text-[var(--ink)]" : "text-[var(--ivory)]"
+        )}
+      >
         {renderCategoryIcon(iconName, dims.icon)}
       </span>
     </div>

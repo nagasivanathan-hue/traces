@@ -5,6 +5,13 @@ import { Download, FileDown, Share2, ShieldCheck } from "lucide-react";
 import { TracesWordmark } from "@/components/graphics";
 import { Badge, Card, useToast } from "@/components/ui";
 import { siteConfig } from "@/config/site";
+import { DESIGN_PALETTE } from "@/lib/contrast";
+
+function readCssToken(token: string, fallback: string): string {
+  if (typeof document === "undefined") return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  return val || fallback;
+}
 
 export interface DigitalPassData {
   participantCode: string;
@@ -32,7 +39,7 @@ export function DigitalPassCard({ pass }: { pass: DigitalPassData }) {
           errorCorrectionLevel: "Q",
           margin: 2,
           width: 320,
-          color: { dark: "#141A3C", light: "#FFFFFF" },
+          color: { dark: DESIGN_PALETTE.ink, light: DESIGN_PALETTE.white },
         })
       )
       .then((url) => {
@@ -47,12 +54,20 @@ export function DigitalPassCard({ pass }: { pass: DigitalPassData }) {
   }, [pass.signedToken]);
 
   const drawPassCanvas = async (): Promise<HTMLCanvasElement> => {
+    const ivory = readCssToken("--ivory", DESIGN_PALETTE.ivory);
+    const paper = readCssToken("--paper", DESIGN_PALETTE.paper);
+    const ink = readCssToken("--ink", DESIGN_PALETTE.ink);
+    const muted = readCssToken("--muted", DESIGN_PALETTE.muted);
+    const blue = readCssToken("--blue", DESIGN_PALETTE.blue);
+    const magentaDeep = readCssToken("--magenta-deep", DESIGN_PALETTE.magentaDeep);
+    const gold = readCssToken("--gold", DESIGN_PALETTE.gold);
+
     const QR = await import("qrcode");
     const highResQr = await QR.default.toDataURL(pass.signedToken, {
       errorCorrectionLevel: "Q",
       margin: 2,
       width: 360,
-      color: { dark: "#141A3C", light: "#FFFFFF" },
+      color: { dark: ink, light: DESIGN_PALETTE.white },
     });
 
     const canvas = document.createElement("canvas");
@@ -61,87 +76,89 @@ export function DigitalPassCard({ pass }: { pass: DigitalPassData }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas context unavailable");
 
-    // Card background
-    ctx.fillStyle = "#FBF9F4";
+    // Print-friendly ivory card base
+    ctx.fillStyle = ivory;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Header strip (Deep Plum)
-    ctx.fillStyle = "#241134";
-    ctx.fillRect(0, 0, canvas.width, 136);
+    // Role stripe (Participant = --blue) & gold trim
+    ctx.fillStyle = blue;
+    ctx.fillRect(0, 0, canvas.width, 16);
+    ctx.fillStyle = gold;
+    ctx.fillRect(0, 16, canvas.width, 6);
 
-    // Gold accent stripe
-    ctx.fillStyle = "#F5D300";
-    ctx.fillRect(0, 136, canvas.width, 8);
+    // Light header band
+    ctx.fillStyle = paper;
+    ctx.fillRect(0, 22, canvas.width, 118);
 
-    ctx.fillStyle = "#FBF9F4";
-    ctx.font = "bold 40px sans-serif";
-    ctx.fillText(`${siteConfig.name} 2027`, 44, 68);
-    ctx.fillStyle = "#D5CCE2";
+    ctx.fillStyle = ink;
+    ctx.font = "bold 38px sans-serif";
+    ctx.fillText(`${siteConfig.name} 2027`, 44, 78);
+    ctx.fillStyle = muted;
     ctx.font = "600 18px sans-serif";
-    ctx.fillText(`${siteConfig.presentedBy} · ${siteConfig.college}`, 44, 104);
+    ctx.fillText(`${siteConfig.presentedBy} · ${siteConfig.college}`, 44, 112);
 
-    // Date Pill top-right
-    ctx.fillStyle = "#F5D300";
+    // Date & venue top-right
+    ctx.fillStyle = blue;
     ctx.font = "bold 20px monospace";
-    ctx.fillText(siteConfig.dates.displayShort, 680, 68);
-    ctx.fillStyle = "#FBF9F4";
+    ctx.fillText(siteConfig.dates.displayShort, 680, 76);
+    ctx.fillStyle = ink;
     ctx.font = "600 16px sans-serif";
-    ctx.fillText(siteConfig.venue, 680, 102);
+    ctx.fillText(siteConfig.venue, 680, 110);
 
     // Left details
-    ctx.fillStyle = "#141A3C";
-    ctx.font = "bold 18px monospace";
-    ctx.fillText("PARTICIPANT ID", 44, 196);
-    ctx.fillStyle = "#D01B7E";
+    ctx.fillStyle = muted;
+    ctx.font = "bold 16px monospace";
+    ctx.fillText("OFFICIAL PARTICIPANT PASS", 44, 194);
+    ctx.fillStyle = magentaDeep;
     ctx.font = "bold 36px monospace";
-    ctx.fillText(pass.participantCode, 44, 238);
+    ctx.fillText(pass.participantCode, 44, 236);
 
-    ctx.fillStyle = "#141A3C";
+    ctx.fillStyle = ink;
     ctx.font = "bold 34px sans-serif";
-    ctx.fillText(pass.fullName, 44, 300);
+    ctx.fillText(pass.fullName, 44, 298);
 
-    ctx.fillStyle = "#4A4458";
+    ctx.fillStyle = muted;
     ctx.font = "600 22px sans-serif";
-    ctx.fillText(pass.collegeName, 44, 340);
+    ctx.fillText(pass.collegeName, 44, 338);
 
     const deptLine = [pass.department, pass.yearOfStudy].filter(Boolean).join(" · ");
     if (deptLine) {
       ctx.font = "500 18px sans-serif";
-      ctx.fillText(deptLine, 44, 374);
+      ctx.fillText(deptLine, 44, 372);
     }
 
-    ctx.fillStyle = "#141A3C";
+    ctx.fillStyle = ink;
     ctx.font = "bold 16px sans-serif";
-    ctx.fillText("REGISTERED EVENTS:", 44, 428);
-    ctx.fillStyle = "#4A4458";
+    ctx.fillText("REGISTERED EVENTS:", 44, 426);
+    ctx.fillStyle = muted;
     ctx.font = "500 17px sans-serif";
     const eventsText =
       pass.registeredEvents.length > 0
         ? pass.registeredEvents.slice(0, 5).join(", ")
         : "General Festival Pass";
-    ctx.fillText(eventsText.slice(0, 58), 44, 458);
+    ctx.fillText(eventsText.slice(0, 58), 44, 456);
 
-    // QR Code image on right
+    // High-contrast QR Code on white (never tinted)
     const qrImg = new Image();
     qrImg.src = highResQr;
     await new Promise<void>((resolve, reject) => {
       qrImg.onload = () => resolve();
       qrImg.onerror = () => reject(new Error("Failed to render QR"));
     });
-    ctx.fillStyle = "#FFFFFF";
+    ctx.fillStyle = DESIGN_PALETTE.white;
     ctx.fillRect(628, 178, 284, 284);
-    ctx.strokeStyle = "#141A3C";
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
     ctx.strokeRect(628, 178, 284, 284);
     ctx.drawImage(qrImg, 642, 192, 256, 256);
 
-    ctx.fillStyle = "#141A3C";
+    ctx.fillStyle = ink;
     ctx.font = "bold 15px monospace";
     ctx.fillText(pass.passCode, 668, 492);
 
-    ctx.fillStyle = "#4A4458";
+    ctx.fillStyle = muted;
     ctx.font = "500 14px sans-serif";
-    ctx.fillText(`Official Digital Pass · Carry valid College ID for gate verification`, 44, 526);
+    ctx.fillText("Official Digital Pass · Carry valid College ID for gate verification", 44, 526);
 
     return canvas;
   };
@@ -211,19 +228,20 @@ export function DigitalPassCard({ pass }: { pass: DigitalPassData }) {
   };
 
   return (
-    <Card className="overflow-hidden border-2 border-[var(--plum)]/25 p-0 shadow-[var(--shadow-2)]">
-      {/* Identity Card Header */}
-      <div className="bg-[var(--plum)] px-6 py-5 text-[var(--ivory)]">
+    <Card className="overflow-hidden border border-[var(--border-strong)] p-0 shadow-[var(--shadow-2)]">
+      {/* Role Stripe (Participant = --blue) + Light Print-Friendly Header */}
+      <div className="h-2 w-full bg-[var(--blue)]" aria-hidden="true" />
+      <div className="border-b border-[var(--border-subtle)] bg-[var(--paper)] px-6 py-5 text-[var(--ink)]">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-28">
               <TracesWordmark textured={false} label={`${siteConfig.name} 2027`} />
             </div>
             <div>
-              <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-widest text-[var(--gold)] uppercase">
+              <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-widest text-[var(--blue)] uppercase">
                 Official Participant Pass
               </p>
-              <p className="text-xs text-[var(--plum-muted)]">
+              <p className="text-xs text-[var(--muted)]">
                 {siteConfig.presentedBy} · {siteConfig.collegeShort}
               </p>
             </div>

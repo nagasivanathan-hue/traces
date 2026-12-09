@@ -141,25 +141,25 @@ export function CampusExploreClient({
 
       {/* Schematic Interactive Map Board + Selected Details */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="bg-[var(--plum)] p-6 text-[var(--ivory)] lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ivory)]/15 pb-3">
+        <Card className="bg-[var(--paper)] p-6 text-[var(--ink)] lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
             <div className="flex items-center gap-2">
-              <Compass className="h-4 w-4 text-[var(--gold)]" aria-hidden="true" />
-              <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ivory)]">
+              <Compass className="h-4 w-4 text-[var(--blue)]" aria-hidden="true" />
+              <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ink)]">
                 Interactive Campus Venue Directory
               </h2>
             </div>
             <Badge tone="gold">Schematic View</Badge>
           </div>
 
-          <p className="mt-2 text-xs text-[var(--plum-muted)]">
+          <p className="mt-2 text-xs text-[var(--muted)]">
             Select a venue pin below to view scheduled TRACES &apos;27 competitions and instructions.
             (Accurate GPS campus overlay map awaits organizer spatial data.)
           </p>
 
           <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
             {filtered.length === 0 ? (
-              <p className="col-span-2 py-6 text-center text-sm text-[var(--plum-muted)]">
+              <p className="col-span-2 py-6 text-center text-sm text-[var(--muted)]">
                 No venues match your search.
               </p>
             ) : (
@@ -173,13 +173,13 @@ export function CampusExploreClient({
                     aria-pressed={isSelected}
                     className={`flex items-start gap-2.5 rounded-[var(--radius-md)] border p-3 text-left transition-colors ${
                       isSelected
-                        ? "border-[var(--gold)] bg-[var(--ivory)] text-[var(--ink)] shadow-[var(--shadow-2)]"
-                        : "border-[var(--ivory)]/15 bg-[var(--plum-surface)] text-[var(--ivory)] hover:border-[var(--gold)]/60"
+                        ? "border-[var(--blue)] bg-[var(--blue)] text-white shadow-[var(--shadow-blue)]"
+                        : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--ink)] hover:border-[var(--blue)] hover:bg-[var(--blue-tint)]"
                     }`}
                   >
                     <MapPin
                       className={`mt-0.5 h-4 w-4 shrink-0 ${
-                        isSelected ? "text-[var(--magenta-deep)]" : "text-[var(--gold)]"
+                        isSelected ? "text-[var(--gold)]" : "text-[var(--magenta-deep)]"
                       }`}
                       aria-hidden="true"
                     />
@@ -189,7 +189,7 @@ export function CampusExploreClient({
                       </p>
                       <p
                         className={`text-xs ${
-                          isSelected ? "text-[var(--muted)]" : "text-[var(--plum-muted)]"
+                          isSelected ? "text-[var(--ivory)]/80" : "text-[var(--muted)]"
                         }`}
                       >
                         {loc.zone} ·{" "}

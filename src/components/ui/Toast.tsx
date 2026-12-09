@@ -10,7 +10,7 @@ import {
 import { CheckCircle2, Info, AlertTriangle, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-export type ToastTone = "info" | "success" | "error";
+export type ToastTone = "info" | "success" | "error" | "warning";
 
 export interface ToastItem {
   id: string;
@@ -60,22 +60,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             role="status"
             className={cn(
-              "pointer-events-auto flex items-center justify-between gap-3 rounded-[var(--radius-md)] border px-4 py-3 text-sm font-semibold shadow-[var(--shadow-3)]",
-              toast.tone === "success" &&
-                "border-[var(--teal)] bg-[var(--ink)] text-[var(--ivory)]",
-              toast.tone === "error" &&
-                "border-[var(--crimson-deep)] bg-[var(--crimson-deep)] text-[var(--ivory)]",
-              toast.tone === "info" &&
-                "border-[var(--ink)]/20 bg-[var(--ink)] text-[var(--ivory)]"
+              "pointer-events-auto flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] border-l-4 bg-[var(--surface-card)] px-4 py-3 text-sm font-semibold text-[var(--ink)] shadow-[var(--shadow-3)]",
+              toast.tone === "success" && "border-l-[var(--teal-deep)]",
+              toast.tone === "error" && "border-l-[var(--crimson)]",
+              toast.tone === "warning" && "border-l-[var(--gold)]",
+              toast.tone === "info" && "border-l-[var(--blue)]"
             )}
           >
             <div className="flex items-center gap-2.5">
               {toast.tone === "success" ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--mint)]" aria-hidden="true" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--teal-deep)]" aria-hidden="true" />
               ) : toast.tone === "error" ? (
-                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--crimson)]" aria-hidden="true" />
+              ) : toast.tone === "warning" ? (
+                <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--gold)]" aria-hidden="true" />
               ) : (
-                <Info className="h-4 w-4 shrink-0 text-[var(--gold)]" aria-hidden="true" />
+                <Info className="h-4 w-4 shrink-0 text-[var(--blue)]" aria-hidden="true" />
               )}
               <span>{toast.message}</span>
             </div>
@@ -83,7 +83,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => dismiss(toast.id)}
               aria-label="Dismiss notification"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-white/15"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--paper)] hover:text-[var(--ink)]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

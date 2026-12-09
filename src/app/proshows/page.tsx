@@ -30,12 +30,12 @@ export default function ProshowsPage() {
       />
       <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl space-y-12 px-4 sm:px-8">
-          <section className="rounded-[var(--radius-xl)] bg-[var(--plum)] p-6 text-[var(--ivory)] shadow-[var(--shadow-2)] sm:p-10">
+          <section className="rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--paper)] p-6 text-[var(--ink)] shadow-[var(--shadow-1)] sm:p-10">
             <Badge tone="gold">Main Stage Highlights</Badge>
-            <h1 className="text-display-lg mt-4 text-[var(--ivory)]">
+            <h1 className="text-display-lg mt-4 text-[var(--ink)]">
               Proshows &amp; Cultural Evenings
             </h1>
-            <p className="mt-3 max-w-2xl text-base text-[var(--plum-muted)] sm:text-lg">
+            <p className="mt-3 max-w-2xl text-base text-[var(--muted)] sm:text-lg">
               After day-long competitions across five cultural tracks, all colleges gather at the
               Main Stage for the Day 1 DJ / Concert night and Day 2 Valedictory Celebration.
             </p>
@@ -45,14 +45,14 @@ export default function ProshowsPage() {
                   href={siteConfig.urls.registration}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--gold)] px-6 py-2.5 text-sm font-extrabold text-[var(--ink)] hover:opacity-95"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-6 py-2.5 text-sm font-bold text-white shadow-[var(--shadow-magenta)] transition-colors hover:bg-[var(--magenta-press)]"
                 >
                   <span>Included with {siteConfig.registrationFee.display} Pass</span>
                 </a>
               ) : null}
               <Link
                 href="/schedule"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--ivory)]/35 bg-[var(--plum-surface)] px-5 py-2.5 text-sm font-semibold text-[var(--ivory)] hover:bg-[var(--ivory)] hover:text-[var(--plum)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-[1.5px] border-[var(--blue)] bg-transparent px-5 py-2.5 text-sm font-semibold text-[var(--blue)] transition-colors hover:bg-[var(--blue-tint)]"
               >
                 <span>View 2-Day Schedule</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

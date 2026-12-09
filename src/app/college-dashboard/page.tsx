@@ -91,7 +91,7 @@ export default async function CollegeDashboardPage() {
         {!authReady ? (
           <Card accentVar="var(--crimson)" className="p-6">
             <div className="flex items-start gap-3">
-              <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-[var(--crimson-deep)]" aria-hidden="true" />
+              <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-[var(--crimson)]" aria-hidden="true" />
               <div>
                 <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
                   Database &amp; Auth Pending Provisioning
@@ -126,7 +126,7 @@ export default async function CollegeDashboardPage() {
         ) : (
           <>
             <div className="grid gap-5 sm:grid-cols-4">
-              <Card accentVar="var(--plum)" className="p-5 sm:col-span-2">
+              <Card accentVar="var(--purple)" className="p-5 sm:col-span-2">
                 <div className="flex items-center gap-2 text-[var(--blue)]">
                   <Users className="h-4 w-4" aria-hidden="true" />
                   <span className="font-[family-name:var(--font-mono)] text-xs font-bold uppercase">

@@ -43,11 +43,11 @@ export function LeaderboardClient({ standings }: { standings: CollegeStanding[] 
   }
 
   return (
-    <Card className="border-2 border-[var(--gold)] bg-[var(--charcoal)] p-6 text-[var(--ivory)] shadow-[var(--shadow-3)] sm:p-8">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--ivory)]/15 pb-4">
+    <Card className="border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 text-[var(--ink)] shadow-[var(--shadow-2)] sm:p-8">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
         <div>
           <Badge tone="gold">Approved Standings</Badge>
-          <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ivory)]">
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
             College Leaderboard ({filtered.length})
           </h2>
         </div>
@@ -57,7 +57,6 @@ export function LeaderboardClient({ standings }: { standings: CollegeStanding[] 
             placeholder="Filter by college name…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="bg-[var(--ivory)] text-[var(--ink)]"
           />
         </div>
       </div>
@@ -65,7 +64,7 @@ export function LeaderboardClient({ standings }: { standings: CollegeStanding[] 
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-[var(--ivory)]/20 text-xs font-bold text-[var(--gold)] uppercase">
+            <tr className="border-b border-[var(--border-subtle)] text-xs font-bold text-[var(--blue)] uppercase">
               <th className="py-3 pr-4">Rank</th>
               <th className="py-3 pr-4">College Name</th>
               <th className="py-3 pr-4">1st</th>
@@ -74,17 +73,17 @@ export function LeaderboardClient({ standings }: { standings: CollegeStanding[] 
               <th className="py-3 text-right">Points</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--ivory)]/10">
+          <tbody className="divide-y divide-[var(--border-subtle)]">
             {filtered.map((row, idx) => {
               const rank = idx + 1;
               const rowClass =
                 rank === 1
-                  ? "bg-[var(--gold)]/20 text-[var(--gold)]"
+                  ? "bg-[var(--gold-tint)] text-[var(--ink)]"
                   : rank === 2
-                    ? "bg-[var(--ivory)]/10 text-[var(--ivory)]"
+                    ? "bg-[var(--blue-tint)] text-[var(--ink)]"
                     : rank === 3
-                      ? "bg-[var(--coral)]/15 text-[var(--ivory)]"
-                      : "text-[var(--plum-muted)]";
+                      ? "bg-[var(--magenta-tint)] text-[var(--ink)]"
+                      : "text-[var(--ink)]";
               return (
                 <tr key={row.college} className={rowClass}>
                   <td className="py-3 pr-4 font-mono font-extrabold">#{rank}</td>

@@ -63,7 +63,7 @@ export function Tabs({
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className="inline-flex flex-wrap gap-2 rounded-[var(--radius-pill)] border border-[var(--ink)]/12 bg-[var(--paper)] p-1.5"
+        className="inline-flex flex-wrap gap-2 rounded-[var(--radius-pill)] border border-[var(--border-subtle)] bg-[var(--paper)] p-1.5"
       >
         {items.map((tab, idx) => {
           const selected = tab.id === activeId;
@@ -83,8 +83,8 @@ export function Tabs({
                 "min-h-11 rounded-[var(--radius-pill)] px-5 py-2 text-sm font-semibold transition-all duration-[var(--dur-1)]",
                 "disabled:cursor-not-allowed disabled:opacity-40",
                 selected
-                  ? "bg-[var(--ink)] text-[var(--ivory)] shadow-[var(--shadow-1)]"
-                  : "text-[var(--ink)] hover:bg-[var(--ivory)]/80"
+                  ? "border-b-2 border-[var(--accent,var(--blue))] bg-[var(--ink)] text-[var(--ivory)] shadow-[var(--shadow-1)]"
+                  : "text-[var(--ink)] hover:bg-[var(--surface-card)]"
               )}
             >
               {tab.label}

@@ -192,9 +192,9 @@ export function EventsExplorerClient({
       {conflictReport.overlaps.length > 0 ? (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--crimson-deep)]/40 bg-[var(--crimson-deep)]/10 p-4 text-sm text-[var(--crimson-deep)]"
+          className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--ink)]"
         >
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--crimson)]" aria-hidden="true" />
           <div>
             <p className="font-bold">Schedule Conflict Detected (Time Overlap)</p>
             <ul className="mt-1 list-disc pl-5">
@@ -209,9 +209,9 @@ export function EventsExplorerClient({
       {conflictReport.warnings.length > 0 ? (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--orange-deep)]/40 bg-[var(--gold)]/20 p-4 text-sm text-[var(--ink)]"
+          className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--gold)] bg-[var(--gold-tint)] p-4 text-sm text-[var(--ink)]"
         >
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--orange-deep)]" aria-hidden="true" />
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--orange)]" aria-hidden="true" />
           <div>
             <p className="font-bold">Short Transition Buffer Notice (&lt; 15 min)</p>
             <ul className="mt-1 list-disc pl-5">
