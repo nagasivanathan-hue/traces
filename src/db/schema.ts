@@ -1,5 +1,7 @@
 import {
   boolean,
+  date,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -8,6 +10,7 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  uuid,
 } from "drizzle-orm/pg-core";
 
 /* -------------------------------------------------------------------------- */
@@ -21,6 +24,7 @@ export const users = pgTable("user", {
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
   role: text("role").notNull().default("participant"),
+  twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -65,6 +69,22 @@ export const verifications = pgTable("verification", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });
 
+export const twoFactor = pgTable(
+  "two_factor",
+  {
+    id: text("id").primaryKey(),
+    secret: text("secret").notNull(),
+    backupCodes: text("backup_codes").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    verified: boolean("verified").default(false),
+    failedVerificationCount: integer("failed_verification_count").default(0),
+    lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  },
+  (t) => [index("two_factor_user_idx").on(t.userId)]
+);
+
 /* -------------------------------------------------------------------------- */
 /* TRACES '27 Domain Tables                                                   */
 /* -------------------------------------------------------------------------- */
@@ -72,14 +92,26 @@ export const verifications = pgTable("verification", {
 export const colleges = pgTable("colleges", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
+  canonicalName: text("canonical_name").unique(),
   city: text("city"),
   state: text("state").default("Tamil Nadu"),
   collegeType: text("college_type"),
   code: text("code"),
+  logoUrl: text("logo_url"),
+  status: text("status").notNull().default("approved"), // approved | pending
   coordinatorUserId: text("coordinator_user_id").references(() => users.id, {
     onDelete: "set null",
   }),
   verified: boolean("verified").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const collegeAliases = pgTable("college_aliases", {
+  id: serial("id").primaryKey(),
+  collegeId: integer("college_id")
+    .notNull()
+    .references(() => colleges.id, { onDelete: "cascade" }),
+  alias: text("alias").notNull().unique(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -95,14 +127,21 @@ export const categories = pgTable("categories", {
 export const venues = pgTable("venues", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
+  slug: text("slug").unique(),
   zone: text("zone"),
+  description: text("description"),
+  locationNote: text("location_note"),
   locationDescription: text("location_description"),
+  photoUrl: text("photo_url"),
+  mapX: doublePrecision("map_x"),
+  mapY: doublePrecision("map_y"),
   capacity: integer("capacity"),
   facilities: text("facilities"),
   notes: text("notes"),
 });
 
 export const events = pgTable("events", {
+  id: uuid("id").defaultRandom().unique(),
   slug: text("slug").primaryKey(),
   categorySlug: text("category_slug")
     .notNull()
@@ -117,7 +156,10 @@ export const events = pgTable("events", {
   day: integer("day").notNull(), // 1 | 2
   startIso: text("start_iso"),
   endIso: text("end_iso"),
+  startsAt: timestamp("starts_at", { withTimezone: true }),
+  endsAt: timestamp("ends_at", { withTimezone: true }),
   timeDisplay: text("time_display"),
+  venueId: integer("venue_id").references(() => venues.id, { onDelete: "set null" }),
   venueName: text("venue_name"),
   format: text("format"),
   duration: text("duration"),
@@ -131,6 +173,10 @@ export const events = pgTable("events", {
   posterUrl: text("poster_url"),
   feeInr: integer("fee_inr").notNull().default(531),
   maxCapacity: integer("max_capacity"),
+  maxParticipants: integer("max_participants"),
+  registrationOpen: boolean("registration_open").notNull().default(true),
+  coordinatorName: text("coordinator_name"),
+  coordinatorContact: text("coordinator_contact"),
   registrationStatus: text("registration_status").notNull().default("registration_open"), // upcoming | registration_open | registration_closed | check_in_open | event_ongoing | completed | results_published
   eventStatus: text("event_status").notNull().default("upcoming"), // upcoming | registration_open | registration_closed | check_in_open | event_ongoing | completed | results_published
   isPublished: boolean("is_published").notNull().default(true),
@@ -141,10 +187,12 @@ export const participants = pgTable(
   "participants",
   {
     id: serial("id").primaryKey(),
-    participantCode: text("participant_code").notNull().unique(), // TRACES27-00001
+    publicId: text("public_id").unique(), // L3: TRACESTONE_27_XXXXXXXX
+    participantCode: text("participant_code").notNull().unique(), // legacy TRACES27-XXXXX or compat
     userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
     fullName: text("full_name").notNull(),
-    email: text("email").notNull(),
+    dob: date("dob", { mode: "string" }), // L4: Date of Birth verification
+    email: text("email"), // Optional in P2+ (L4 / P1)
     phone: text("phone").notNull(),
     gender: text("gender"),
     collegeId: integer("college_id").references(() => colleges.id, { onDelete: "set null" }),
@@ -154,14 +202,20 @@ export const participants = pgTable(
     state: text("state"),
     department: text("department"),
     yearOfStudy: text("year_of_study"),
+    entitlement: text("entitlement").notNull().default("tiered"), // tiered | all_events (L2 grandfathering)
+    source: text("source").notNull().default("web"), // web | legacy_import
+    consentVersion: text("consent_version"),
+    consentAt: timestamp("consent_at", { withTimezone: true }),
     profileImageUrl: text("profile_image_url"),
     collegeIdCardUrl: text("college_id_card_url"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
+    uniqueIndex("participants_public_id_idx").on(t.publicId),
     uniqueIndex("participants_code_idx").on(t.participantCode),
-    uniqueIndex("participants_email_unique_idx").on(t.email),
+    index("participants_email_idx").on(t.email),
+    index("participants_phone_dob_idx").on(t.phone, t.dob),
     index("participants_college_idx").on(t.collegeName),
   ]
 );
@@ -208,6 +262,53 @@ export const registrations = pgTable(
   ]
 );
 
+export const eventRegistrations = pgTable(
+  "event_registrations",
+  {
+    id: serial("id").primaryKey(),
+    registrationId: integer("registration_id").references(() => registrations.id, {
+      onDelete: "set null",
+    }),
+    participantId: integer("participant_id")
+      .notNull()
+      .references(() => participants.id, { onDelete: "cascade" }),
+    eventSlug: text("event_slug")
+      .notNull()
+      .references(() => events.slug, { onDelete: "cascade" }),
+    teamId: integer("team_id").references(() => teams.id, { onDelete: "set null" }),
+    status: text("status").notNull().default("registered"), // registered | checked_in | participated | completed | absent | disqualified
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("event_registrations_participant_event_uidx").on(t.participantId, t.eventSlug),
+    index("event_registrations_event_idx").on(t.eventSlug),
+  ]
+);
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    amountPaise: integer("amount_paise").notNull(),
+    currency: text("currency").notNull().default("INR"),
+    gateway: text("gateway").notNull().default("razorpay"),
+    gatewayOrderId: text("gateway_order_id").unique(),
+    status: text("status").notNull().default("created"), // created | paid | failed | expired | refunded
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    draftPayload: jsonb("draft_payload").$type<Record<string, unknown>>().notNull().default({}),
+    participantId: integer("participant_id").references(() => participants.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("orders_gateway_order_uidx").on(t.gatewayOrderId),
+    index("orders_status_expires_idx").on(t.status, t.expiresAt),
+  ]
+);
+
 export const teamMembers = pgTable("team_members", {
   id: serial("id").primaryKey(),
   registrationId: integer("registration_id")
@@ -231,20 +332,29 @@ export const payments = pgTable(
     registrationId: integer("registration_id")
       .notNull()
       .references(() => registrations.id, { onDelete: "cascade" }),
+    orderId: uuid("order_id").references(() => orders.id, { onDelete: "set null" }),
     amountInr: integer("amount_inr").notNull().default(531),
+    amountPaise: integer("amount_paise").notNull().default(53100),
+    currency: text("currency").notNull().default("INR"),
     provider: text("provider").notNull().default("manual"), // razorpay | manual | google_form
     providerOrderId: text("provider_order_id"),
     providerPaymentId: text("provider_payment_id"),
+    gatewayPaymentId: text("gateway_payment_id").unique(),
+    gatewayEventId: text("gateway_event_id").unique(),
     utrReference: text("utr_reference"),
     receiptBlobUrl: text("receipt_blob_url"),
-    status: text("status").notNull().default("pending"), // pending | verified | failed | refunded
+    status: text("status").notNull().default("pending"), // pending | verified | paid | failed | refunded
     verifiedByUserId: text("verified_by_user_id").references(() => users.id, {
       onDelete: "set null",
     }),
     verifiedAt: timestamp("verified_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("payments_reg_idx").on(t.registrationId)]
+  (t) => [
+    index("payments_reg_idx").on(t.registrationId),
+    uniqueIndex("payments_gateway_payment_uidx").on(t.gatewayPaymentId),
+    uniqueIndex("payments_gateway_event_uidx").on(t.gatewayEventId),
+  ]
 );
 
 export const qrPasses = pgTable(
@@ -352,6 +462,7 @@ export const results = pgTable("results", {
   eventSlug: text("event_slug")
     .notNull()
     .references(() => events.slug, { onDelete: "cascade" }),
+  collegeId: integer("college_id").references(() => colleges.id, { onDelete: "set null" }),
   participantId: integer("participant_id").references(() => participants.id, {
     onDelete: "set null",
   }),
@@ -366,6 +477,76 @@ export const results = pgTable("results", {
   published: boolean("published").notNull().default(false),
   publishedAt: timestamp("published_at", { withTimezone: true }),
 });
+
+export const pointsConfig = pgTable("points_config", {
+  position: integer("position").primaryKey(),
+  label: text("label").notNull(),
+  points: integer("points").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const pointsLedger = pgTable(
+  "points_ledger",
+  {
+    id: serial("id").primaryKey(),
+    resultId: integer("result_id").references(() => results.id, { onDelete: "restrict" }),
+    collegeId: integer("college_id")
+      .notNull()
+      .references(() => colleges.id, { onDelete: "restrict" }),
+    eventSlug: text("event_slug")
+      .notNull()
+      .references(() => events.slug, { onDelete: "restrict" }),
+    pointsDelta: integer("points_delta").notNull(),
+    reason: text("reason").notNull(),
+    reversesLedgerId: integer("reverses_ledger_id"),
+    awardedByUserId: text("awarded_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("points_ledger_college_idx").on(t.collegeId, t.eventSlug)]
+);
+
+export const teamProfiles = pgTable(
+  "team_profiles",
+  {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull(),
+    designation: text("designation").notNull(),
+    department: text("department"),
+    photoUrl: text("photo_url"),
+    displayOrder: integer("display_order").notNull().default(0),
+    section: text("section").notNull().default("student"), // student | staff | hospitality
+    isPublic: boolean("is_public").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("team_profiles_section_order_idx").on(t.section, t.displayOrder)]
+);
+
+export const adminUsers = pgTable(
+  "admin_users",
+  {
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    email: text("email").notNull().unique(),
+    role: text("role").notNull(), // super_admin | coordinator | registration_staff | judge
+    assignedCategorySlug: text("assigned_category_slug").references(() => categories.slug, {
+      onDelete: "set null",
+    }),
+    assignedEventSlug: text("assigned_event_slug").references(() => events.slug, {
+      onDelete: "set null",
+    }),
+    active: boolean("active").notNull().default(true),
+    mfaEnforced: boolean("mfa_enforced").notNull().default(true),
+    grantedByUserId: text("granted_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("admin_users_role_active_idx").on(t.role, t.active)]
+);
 
 export const adminRoles = pgTable("admin_roles", {
   id: serial("id").primaryKey(),
@@ -411,6 +592,56 @@ export const auditLogs = pgTable(
   },
   (t) => [index("audit_logs_entity_idx").on(t.affectedEntity, t.affectedRecordId)]
 );
+
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: serial("id").primaryKey(),
+    actorUserId: text("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+    actorEmail: text("actor_email"),
+    action: text("action").notNull(),
+    entity: text("entity").notNull(),
+    entityId: text("entity_id"),
+    beforeJson: jsonb("before_json").$type<Record<string, unknown> | null>(),
+    afterJson: jsonb("after_json").$type<Record<string, unknown> | null>(),
+    ipHash: text("ip_hash"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("audit_log_entity_created_idx").on(t.entity, t.createdAt)]
+);
+
+export const consentLog = pgTable(
+  "consent_log",
+  {
+    id: serial("id").primaryKey(),
+    participantId: integer("participant_id")
+      .notNull()
+      .references(() => participants.id, { onDelete: "cascade" }),
+    consentVersion: text("consent_version").notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
+    ipHash: text("ip_hash"),
+  },
+  (t) => [index("consent_log_participant_idx").on(t.participantId)]
+);
+
+export const lookupAttempts = pgTable(
+  "lookup_attempts",
+  {
+    id: serial("id").primaryKey(),
+    publicId: text("public_id").notNull(),
+    ipHash: text("ip_hash").notNull(),
+    success: boolean("success").notNull(),
+    attemptedAt: timestamp("attempted_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("lookup_attempts_id_time_idx").on(t.publicId, t.attemptedAt)]
+);
+
+export const rateLimitBuckets = pgTable("rate_limit_buckets", {
+  bucketKey: text("bucket_key").primaryKey(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
+  hitCount: integer("hit_count").notNull().default(1),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+});
 
 export const festivalSettings = pgTable("festival_settings", {
   key: text("key").primaryKey(),
