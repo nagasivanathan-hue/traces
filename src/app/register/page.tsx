@@ -1,19 +1,50 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
-import { RegisterWizardClient } from "@/components/register/RegisterWizardClient";
+import { asc, eq } from "drizzle-orm";
+import { FeeCalculator } from "@/components/pricing/FeeCalculator";
+import { RegisterWizardClient, type ApprovedCollegeOption } from "@/components/register/RegisterWizardClient";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge, Card } from "@/components/ui";
 import { isRegistrationClosed, siteConfig } from "@/config/site";
 import { eventsData } from "@/data/events";
+import { isDatabaseConfigured } from "@/db";
+import { withRlsContext } from "@/db/rls";
+import * as schema from "@/db/schema";
+import { getEnv } from "@/lib/env";
 import { getFeatureFlags } from "@/lib/flags";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Register",
-  description: `Register for ${siteConfig.name} 2027 (${siteConfig.dates.display}) at ${siteConfig.venueFull}. Fee: ${siteConfig.registrationFee.display} (${siteConfig.registrationFee.note}).`,
+  description: `Register for ${siteConfig.name} 2027 (${siteConfig.dates.display}) at ${siteConfig.venueFull}. ${siteConfig.registrationFee.note}`,
   path: "/register",
 });
+
+export const dynamic = "force-dynamic";
+
+async function loadApprovedColleges(): Promise<ApprovedCollegeOption[]> {
+  const fallback: ApprovedCollegeOption[] = [
+    { id: null, name: siteConfig.college, city: "Madurai" },
+  ];
+  if (!isDatabaseConfigured()) return fallback;
+  try {
+    const rows = await withRlsContext({ role: "anon" }, (tx) =>
+      tx
+        .select({
+          id: schema.colleges.id,
+          name: schema.colleges.name,
+          city: schema.colleges.city,
+        })
+        .from(schema.colleges)
+        .where(eq(schema.colleges.status, "approved"))
+        .orderBy(asc(schema.colleges.name))
+    );
+    return rows.length > 0 ? rows : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 export default async function RegisterPage({
   searchParams,
@@ -21,8 +52,10 @@ export default async function RegisterPage({
   searchParams: Promise<{ event?: string }>;
 }) {
   const flags = getFeatureFlags();
+  const env = getEnv();
   const closed = isRegistrationClosed();
   const params = await searchParams;
+  const approvedColleges = flags.newRegistration ? await loadApprovedColleges() : [];
 
   return (
     <>
@@ -44,10 +77,15 @@ export default async function RegisterPage({
               Register for {siteConfig.name} 2027
             </h1>
             <p className="mt-2 text-base text-[var(--muted)] sm:text-lg">
-              {siteConfig.registrationFee.display} ({siteConfig.registrationFee.note}) ·{" "}
-              {siteConfig.dates.display} at {siteConfig.venueFull}.
+              {siteConfig.registrationFee.note} {siteConfig.dates.display} at {siteConfig.venueFull}.
             </p>
           </div>
+
+          <FeeCalculator
+            compact
+            gstInclusive={flags.gstInclusive}
+            maxEvents={env.MAX_EVENTS_PER_PARTICIPANT}
+          />
 
           {closed ? (
             <Card className="p-6">
@@ -59,8 +97,14 @@ export default async function RegisterPage({
                 {siteConfig.contact.email}.
               </p>
             </Card>
-          ) : flags.registration ? (
-            <RegisterWizardClient events={eventsData} initialEventSlug={params.event} />
+          ) : flags.newRegistration ? (
+            <RegisterWizardClient
+              events={eventsData}
+              colleges={approvedColleges}
+              maxEvents={env.MAX_EVENTS_PER_PARTICIPANT}
+              gstInclusive={flags.gstInclusive}
+              initialEventSlug={params.event}
+            />
           ) : (
             <Card accentVar="var(--blue)" className="space-y-4 p-6 sm:p-8">
               <div className="flex items-center gap-2 text-[var(--blue)]">
@@ -71,8 +115,8 @@ export default async function RegisterPage({
               </div>
               <p className="text-sm text-[var(--muted)]">
                 Complete your team and solo competition registration through the official{" "}
-                {siteConfig.name} 2027 Google Form. One {siteConfig.registrationFee.display} fee
-                grants access across events.
+                {siteConfig.name} 2027 Google Form until online payment checkout opens.{" "}
+                {siteConfig.registrationFee.note}
               </p>
               <div className="flex flex-wrap gap-3 pt-2">
                 <a

@@ -1,543 +1,938 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Check,
   CheckCircle2,
+  Copy,
+  CreditCard,
   Plus,
   Trash2,
 } from "lucide-react";
-import { DigitalPassCard, type DigitalPassData } from "@/components/pass/DigitalPassCard";
 import { Badge, Card, Chip, Input, useToast } from "@/components/ui";
+import {
+  BASE_FEE_PAISE,
+  buildFeeShortLine,
+  calculateRegistrationFeePaise,
+  EXTRA_EVENT_FEE_PAISE,
+  formatInrFromPaise,
+  INCLUDED_EVENTS,
+} from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 import type { EventItem } from "@/data/events";
+import { CONSENT_VERSION, normalizeIndianMobile } from "@/lib/registrations/schemas";
 import { analyzeScheduleConflicts } from "@/lib/shortlist";
+
+export interface ApprovedCollegeOption {
+  id: number | null;
+  name: string;
+  city: string | null;
+}
 
 interface TeamMemberDraft {
   fullName: string;
-  email: string;
-  phone: string;
+  mobile: string;
   collegeName: string;
+}
+
+interface ConfirmationRecord {
+  publicId: string;
+  participantName: string;
+  collegeName: string;
+  eventTitles: string[];
+  formattedAmount: string;
+  gatewayPaymentId: string;
+  gatewayOrderId: string;
+}
+
+interface PersistedDraft {
+  step: 1 | 2 | 3;
+  fullName: string;
+  dob: string;
+  mobile: string;
+  email: string;
+  collegeSelection: string;
+  collegeOther: string;
+  department: string;
+  yearOfStudy: string;
+  selectedSlugs: string[];
+  teamName: string;
+  teamMembers: TeamMemberDraft[];
+}
+
+const DRAFT_STORAGE_KEY = "traces27_reg_draft_v2";
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void;
+    };
+  }
+}
+
+async function loadRazorpayCheckoutScript(): Promise<boolean> {
+  if (typeof window === "undefined") return false;
+  if (window.Razorpay) return true;
+  return new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
 }
 
 export function RegisterWizardClient({
   events,
+  colleges,
+  maxEvents,
+  gstInclusive = false,
   initialEventSlug,
 }: {
   events: EventItem[];
+  colleges: ApprovedCollegeOption[];
+  maxEvents: number;
+  gstInclusive?: boolean;
   initialEventSlug?: string;
 }) {
   const { pushToast } = useToast();
   const resolvedInitial =
-    events.find((e) => e.slug === initialEventSlug)?.slug ?? events[0]?.slug ?? "";
+    events.find((e) => e.slug === initialEventSlug)?.slug ?? "";
 
-  const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [submitting, setSubmitting] = useState(false);
 
   const [fullName, setFullName] = useState("");
+  const [dob, setDob] = useState("");
+  const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [gender, setGender] = useState("");
-  const [collegeName, setCollegeName] = useState("");
-  const [collegeType, setCollegeType] = useState("");
-  const [city, setCity] = useState("");
-  const [stateName, setStateName] = useState("Tamil Nadu");
+  const [collegeSearch, setCollegeSearch] = useState("");
+  const [collegeSelection, setCollegeSelection] = useState<string>(
+    colleges[0]?.id ? String(colleges[0].id) : "other"
+  );
+  const [collegeOther, setCollegeOther] = useState("");
   const [department, setDepartment] = useState("");
   const [yearOfStudy, setYearOfStudy] = useState("");
 
-  const [primaryEventSlug, setPrimaryEventSlug] = useState(resolvedInitial);
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>(
     resolvedInitial ? [resolvedInitial] : []
   );
   const [teamName, setTeamName] = useState("");
   const [teamMembers, setTeamMembers] = useState<TeamMemberDraft[]>([]);
-  const [utrReference, setUtrReference] = useState("");
+  const [consentAccepted, setConsentAccepted] = useState(false);
+  const [confirmation, setConfirmation] = useState<ConfirmationRecord | null>(null);
+  const [copiedId, setCopiedId] = useState(false);
 
-  const [confirmationPass, setConfirmationPass] = useState<DigitalPassData | null>(null);
+  // Restore draft from sessionStorage on mount
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+      if (!raw) return;
+      const draft = JSON.parse(raw) as Partial<PersistedDraft>;
+      if (draft.fullName) setFullName(draft.fullName);
+      if (draft.dob) setDob(draft.dob);
+      if (draft.mobile) setMobile(draft.mobile);
+      if (draft.email) setEmail(draft.email);
+      if (draft.collegeSelection) setCollegeSelection(draft.collegeSelection);
+      if (draft.collegeOther) setCollegeOther(draft.collegeOther);
+      if (draft.department) setDepartment(draft.department);
+      if (draft.yearOfStudy) setYearOfStudy(draft.yearOfStudy);
+      if (Array.isArray(draft.selectedSlugs) && draft.selectedSlugs.length > 0) {
+        setSelectedSlugs(draft.selectedSlugs.slice(0, maxEvents));
+      }
+      if (draft.teamName) setTeamName(draft.teamName);
+      if (Array.isArray(draft.teamMembers)) setTeamMembers(draft.teamMembers);
+      if (draft.step === 2 || draft.step === 3) setStep(draft.step);
+    } catch {
+      // ignore corrupted sessionStorage
+    }
+  }, [maxEvents]);
 
-  const primaryEvent = useMemo(
-    () => events.find((e) => e.slug === primaryEventSlug) ?? events[0],
-    [events, primaryEventSlug]
+  // Autosave draft to sessionStorage
+  useEffect(() => {
+    if (confirmation) return;
+    try {
+      const payload: PersistedDraft = {
+        step: step === 4 ? 3 : step,
+        fullName,
+        dob,
+        mobile,
+        email,
+        collegeSelection,
+        collegeOther,
+        department,
+        yearOfStudy,
+        selectedSlugs,
+        teamName,
+        teamMembers,
+      };
+      sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore quota/private mode failures
+    }
+  }, [
+    step,
+    fullName,
+    dob,
+    mobile,
+    email,
+    collegeSelection,
+    collegeOther,
+    department,
+    yearOfStudy,
+    selectedSlugs,
+    teamName,
+    teamMembers,
+    confirmation,
+  ]);
+
+  const filteredColleges = useMemo(() => {
+    const q = collegeSearch.trim().toLowerCase();
+    if (!q) return colleges;
+    return colleges.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        (c.city?.toLowerCase().includes(q) ?? false)
+    );
+  }, [colleges, collegeSearch]);
+
+  const selectedCollegeRecord = useMemo(
+    () => colleges.find((c) => String(c.id) === collegeSelection),
+    [colleges, collegeSelection]
   );
 
-  const selectedEvents = useMemo(() => {
-    const slugs = new Set([primaryEventSlug, ...selectedSlugs]);
-    return events.filter((ev) => slugs.has(ev.slug));
-  }, [events, primaryEventSlug, selectedSlugs]);
+  const resolvedCollegeDisplay =
+    collegeSelection === "other"
+      ? collegeOther.trim()
+      : selectedCollegeRecord?.name ?? collegeOther.trim();
+
+  const selectedEvents = useMemo(
+    () => events.filter((ev) => selectedSlugs.includes(ev.slug)),
+    [events, selectedSlugs]
+  );
 
   const conflictReport = useMemo(
     () => analyzeScheduleConflicts(selectedEvents, 15),
     [selectedEvents]
   );
 
-  const totalMembers = 1 + teamMembers.length;
-  const teamValid = primaryEvent
-    ? totalMembers >= primaryEvent.teamSize.min &&
-      totalMembers <= primaryEvent.teamSize.max
-    : false;
+  const feeBreakdown = useMemo(() => {
+    if (selectedSlugs.length === 0) return null;
+    return calculateRegistrationFeePaise({
+      eventCount: selectedSlugs.length,
+      maxEvents,
+    });
+  }, [selectedSlugs.length, maxEvents]);
 
-  const emailLooksValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-  const phoneLooksValid = /^[+\d][\d\s-]{6,18}$/.test(phone.trim());
+  const requiresTeamDetails = selectedEvents.some((e) => e.mode === "team" || e.teamSize.max > 1);
+  const teamEventWithMin = selectedEvents.find((e) => e.mode === "team");
+  const totalMembers = 1 + teamMembers.length;
+  const teamSizeOk = teamEventWithMin
+    ? totalMembers >= teamEventWithMin.teamSize.min &&
+      totalMembers <= teamEventWithMin.teamSize.max
+    : true;
+
+  const mobileValid = Boolean(normalizeIndianMobile(mobile));
+  const emailValid = !email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const dobValid = /^\d{4}-\d{2}-\d{2}$/.test(dob.trim());
+  const collegeValid =
+    collegeSelection !== "other" ? Boolean(selectedCollegeRecord) : collegeOther.trim().length >= 2;
+
   const step1Valid =
     fullName.trim().length >= 2 &&
-    emailLooksValid &&
-    phoneLooksValid &&
-    collegeName.trim().length >= 2;
+    dobValid &&
+    mobileValid &&
+    emailValid &&
+    collegeValid &&
+    department.trim().length >= 2 &&
+    yearOfStudy.trim().length >= 1;
 
-  const toggleExtraEvent = (slug: string) => {
-    if (slug === primaryEventSlug) return;
-    setSelectedSlugs((prev) =>
-      prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug]
-    );
+  const step2Valid =
+    selectedSlugs.length >= 1 &&
+    selectedSlugs.length <= maxEvents &&
+    !conflictReport.hasOverlap &&
+    teamSizeOk;
+
+  const toggleEvent = (slug: string) => {
+    if (selectedSlugs.includes(slug)) {
+      setSelectedSlugs((prev) => prev.filter((s) => s !== slug));
+      return;
+    }
+    if (selectedSlugs.length >= maxEvents) {
+      pushToast(`You can select at most ${maxEvents} competitions.`, "warning");
+      return;
+    }
+    const candidateEvent = events.find((e) => e.slug === slug);
+    if (!candidateEvent) return;
+    const hypothetical = analyzeScheduleConflicts([...selectedEvents, candidateEvent], 15);
+    if (hypothetical.hasOverlap) {
+      pushToast(
+        `${candidateEvent.title} overlaps with an already selected competition.`,
+        "error"
+      );
+      return;
+    }
+    setSelectedSlugs((prev) => [...prev, slug]);
   };
 
-  const addTeamMember = () => {
-    if (!primaryEvent || totalMembers >= primaryEvent.teamSize.max) return;
-    setTeamMembers((prev) => [
-      ...prev,
-      { fullName: "", email: "", phone: "", collegeName },
-    ]);
-  };
+  const handlePayNow = async () => {
+    if (!consentAccepted) {
+      pushToast("Accept the Terms, Privacy Notice, and Refund Policy first.", "error");
+      return;
+    }
 
-  const updateMember = (idx: number, field: keyof TeamMemberDraft, value: string) => {
-    setTeamMembers((prev) =>
-      prev.map((m, i) => (i === idx ? { ...m, [field]: value } : m))
-    );
-  };
-
-  const removeMember = (idx: number) => {
-    setTeamMembers((prev) => prev.filter((_, i) => i !== idx));
-  };
-
-  const handleSubmit = async () => {
-    if (!primaryEvent) return;
     setSubmitting(true);
     try {
-      const uniqueSlugs = Array.from(new Set([primaryEvent.slug, ...selectedSlugs]));
-      const res = await fetch("/api/registrations", {
+      const parsedCollegeId =
+        collegeSelection !== "other" && Number.isInteger(Number(collegeSelection))
+          ? Number(collegeSelection)
+          : null;
+
+      const orderRes = await fetch("/api/registrations/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          fullName,
-          email,
-          phone,
-          gender: gender || undefined,
-          collegeName,
-          collegeType: collegeType || undefined,
-          city: city || undefined,
-          state: stateName || undefined,
-          department: department || undefined,
-          yearOfStudy: yearOfStudy || undefined,
-          primaryEventSlug: primaryEvent.slug,
-          selectedEventSlugs: uniqueSlugs,
-          teamName: teamName || undefined,
+          fullName: fullName.trim(),
+          dob: dob.trim(),
+          mobile: mobile.trim(),
+          email: email.trim(),
+          collegeId: parsedCollegeId,
+          collegeOther: parsedCollegeId ? undefined : resolvedCollegeDisplay,
+          department: department.trim(),
+          yearOfStudy: yearOfStudy.trim(),
+          eventSlugs: selectedSlugs,
+          teamName: teamName.trim() || undefined,
           teamMembers,
-          utrReference: utrReference || undefined,
+          consentAccepted: true,
+          consentVersion: CONSENT_VERSION,
         }),
       });
-      const json = (await res.json()) as {
+
+      const orderJson = (await orderRes.json().catch(() => ({}))) as {
+        orderId?: string;
+        gatewayOrderId?: string;
+        gatewayKeyId?: string | null;
+        mode?: string;
+        amountPaise?: number;
+        currency?: string;
+        formattedTotal?: string;
         error?: string;
-        pass?: DigitalPassData;
       };
-      if (!res.ok || !json.pass) {
-        pushToast(json.error ?? "Unable to save registration.", "error");
+
+      if (!orderRes.ok || !orderJson.gatewayOrderId || !orderJson.gatewayKeyId) {
+        pushToast(orderJson.error || "Unable to create payment order.", "error");
+        setSubmitting(false);
         return;
       }
-      setConfirmationPass(json.pass);
-      setStep(5);
-      pushToast(`Registered! Pass ${json.pass.participantCode} generated.`, "success");
+
+      const loaded = await loadRazorpayCheckoutScript();
+      if (!loaded || !window.Razorpay) {
+        pushToast("Unable to load Razorpay Checkout script. Check network/adblocker.", "error");
+        setSubmitting(false);
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: orderJson.gatewayKeyId,
+        amount: orderJson.amountPaise,
+        currency: orderJson.currency ?? "INR",
+        name: `${siteConfig.name} '27`,
+        description: `${selectedSlugs.length} Competition Registration (${orderJson.mode === "test" ? "TEST" : "LIVE"})`,
+        order_id: orderJson.gatewayOrderId,
+        prefill: {
+          name: fullName.trim(),
+          contact: normalizeIndianMobile(mobile) ?? mobile.trim(),
+          email: email.trim() || undefined,
+        },
+        theme: { color: "#1D2DBA" },
+        modal: {
+          ondismiss: () => {
+            setSubmitting(false);
+            pushToast("Payment window closed before completion.", "warning");
+          },
+        },
+        handler: async (resp: {
+          razorpay_order_id?: string;
+          razorpay_payment_id?: string;
+          razorpay_signature?: string;
+        }) => {
+          try {
+            const verifyRes = await fetch("/api/registrations/verify", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                orderId: orderJson.orderId,
+                razorpay_order_id: resp.razorpay_order_id,
+                razorpay_payment_id: resp.razorpay_payment_id,
+                razorpay_signature: resp.razorpay_signature,
+              }),
+            });
+            const verifyJson = (await verifyRes.json().catch(() => ({}))) as Partial<ConfirmationRecord> & {
+              verified?: boolean;
+              error?: string;
+            };
+            if (!verifyRes.ok || !verifyJson.verified || !verifyJson.publicId) {
+              pushToast(
+                verifyJson.error || "Payment signature verification failed.",
+                "error"
+              );
+              setSubmitting(false);
+              return;
+            }
+            sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+            setConfirmation({
+              publicId: verifyJson.publicId,
+              participantName: verifyJson.participantName ?? fullName,
+              collegeName: verifyJson.collegeName ?? resolvedCollegeDisplay,
+              eventTitles: verifyJson.eventTitles ?? [],
+              formattedAmount: verifyJson.formattedAmount ?? feeBreakdown?.formattedTotal ?? "₹531",
+              gatewayPaymentId: verifyJson.gatewayPaymentId ?? resp.razorpay_payment_id ?? "",
+              gatewayOrderId: verifyJson.gatewayOrderId ?? resp.razorpay_order_id ?? "",
+            });
+            setStep(4);
+            pushToast("Payment verified! Your TRACES '27 ID is confirmed.", "success");
+          } catch {
+            pushToast("Server verification failed after checkout.", "error");
+          } finally {
+            setSubmitting(false);
+          }
+        },
+      });
+
+      rzp.open();
     } catch {
-      pushToast("Network error while submitting registration.", "error");
-    } finally {
+      pushToast("Unable to connect to payment initialization endpoint.", "error");
       setSubmitting(false);
     }
   };
 
+  const handleCopyId = async () => {
+    if (!confirmation) return;
+    try {
+      await navigator.clipboard.writeText(confirmation.publicId);
+      setCopiedId(true);
+      pushToast("Participant ID copied to clipboard.", "success");
+      setTimeout(() => setCopiedId(false), 2500);
+    } catch {
+      pushToast("Unable to access clipboard — copy manually.", "warning");
+    }
+  };
+
+  const eventsByCategory = useMemo(
+    () =>
+      siteConfig.categories.map((cat) => ({
+        category: cat,
+        items: events.filter((e) => e.categorySlug === cat.slug),
+      })),
+    [events]
+  );
+
   return (
-    <Card className="p-6 sm:p-8">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ink)]/10 pb-4">
-        <Badge tone="ink">Step {step} of 5</Badge>
-        <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)]">
-          One-Pass Fee: {siteConfig.registrationFee.display} ({siteConfig.registrationFee.note})
-        </p>
-      </div>
+    <div className="space-y-6">
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Registration steps">
+        {[
+          { num: 1, label: "1. Details" },
+          { num: 2, label: "2. Events" },
+          { num: 3, label: "3. Review & Pay" },
+          { num: 4, label: "4. Confirmed ID" },
+        ].map((item) => (
+          <li
+            key={item.num}
+            className={`rounded-[var(--radius-md)] border px-3 py-2 text-center text-xs font-extrabold ${
+              step === item.num
+                ? "border-[var(--blue)] bg-[var(--blue)] text-[var(--ivory)]"
+                : step > item.num
+                  ? "border-[var(--teal)] bg-[var(--teal-tint)] text-[var(--teal-deep)]"
+                  : "border-[var(--ink)]/15 bg-[var(--paper)] text-[var(--muted)]"
+            }`}
+          >
+            {item.label}
+          </li>
+        ))}
+      </ol>
 
       {step === 1 ? (
-        <div className="space-y-4">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
-            Personal &amp; College Information
-          </h2>
+        <Card className="space-y-5 p-6 sm:p-8">
+          <div>
+            <Badge tone="blue">Step 1 · Autosaved</Badge>
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+              Participant Details
+            </h2>
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              Your Date of Birth + permanent Participant ID will be your credentials on Participant
+              Lookup.
+            </p>
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
               label="Full Name"
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
+              placeholder="As on college ID"
             />
             <Input
-              label="Email Address"
-              type="email"
+              label="Date of Birth"
+              type="date"
               required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              value={dob}
+              onChange={(e) => setDob(e.target.value)}
             />
             <Input
-              label="Mobile Number"
+              label="Mobile Number (+91)"
               type="tel"
               required
+              value={mobile}
+              onChange={(e) => setMobile(e.target.value)}
               placeholder="+91 98765 43210"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              error={mobile && !mobileValid ? "Enter a valid 10-digit +91 mobile number" : undefined}
             />
             <Input
-              label="College / Institution Name"
-              required
-              value={collegeName}
-              onChange={(e) => setCollegeName(e.target.value)}
-            />
-            <Input
-              label="Department"
-              placeholder="e.g. CSE / Commerce"
-              value={department}
-              onChange={(e) => setDepartment(e.target.value)}
-            />
-            <Input
-              label="Year of Study"
-              placeholder="e.g. III Year"
-              value={yearOfStudy}
-              onChange={(e) => setYearOfStudy(e.target.value)}
-            />
-            <Input
-              label="City"
-              placeholder="e.g. Madurai"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-            />
-            <Input
-              label="State"
-              value={stateName}
-              onChange={(e) => setStateName(e.target.value)}
-            />
-            <Input
-              label="College Type (optional)"
-              placeholder="Engineering / Arts & Science"
-              value={collegeType}
-              onChange={(e) => setCollegeType(e.target.value)}
-            />
-            <Input
-              label="Gender (optional)"
-              value={gender}
-              onChange={(e) => setGender(e.target.value)}
+              label="Email Address (Optional)"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Only if you want an email receipt"
+              error={email && !emailValid ? "Enter a valid email address" : undefined}
             />
           </div>
-          <div className="flex justify-end pt-4">
+
+          <div className="space-y-3 rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--paper)] p-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Input
+                label="Search Approved Colleges"
+                value={collegeSearch}
+                onChange={(e) => setCollegeSearch(e.target.value)}
+                placeholder="Filter college list..."
+              />
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-semibold text-[var(--ink)]">
+                  Select College <span className="text-[var(--crimson)]">*</span>
+                </span>
+                <select
+                  value={collegeSelection}
+                  onChange={(e) => setCollegeSelection(e.target.value)}
+                  className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-white px-3 text-sm font-semibold text-[var(--ink)]"
+                >
+                  {filteredColleges.map((col) => (
+                    <option key={col.id ?? col.name} value={col.id ? String(col.id) : "other"}>
+                      {col.name}
+                      {col.city ? ` (${col.city})` : ""}
+                    </option>
+                  ))}
+                  <option value="other">Other (My college is not listed — submit for approval)</option>
+                </select>
+              </label>
+            </div>
+            {collegeSelection === "other" ? (
+              <Input
+                label="Enter Your Full College Name"
+                required
+                value={collegeOther}
+                onChange={(e) => setCollegeOther(e.target.value)}
+                placeholder="Official college name (queued for admin approval)"
+              />
+            ) : null}
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Input
+              label="Department"
+              required
+              value={department}
+              onChange={(e) => setDepartment(e.target.value)}
+              placeholder="e.g., B.E. CSE / B.A. English"
+            />
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-semibold text-[var(--ink)]">
+                Year of Study <span className="text-[var(--crimson)]">*</span>
+              </span>
+              <select
+                value={yearOfStudy}
+                onChange={(e) => setYearOfStudy(e.target.value)}
+                className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-white px-3 text-sm font-semibold text-[var(--ink)]"
+              >
+                <option value="">Select year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+                <option value="5th Year">5th Year</option>
+                <option value="PG / Research">PG / Research</option>
+              </select>
+            </label>
+          </div>
+
+          <div className="flex justify-end pt-2">
             <button
               type="button"
               disabled={!step1Valid}
               onClick={() => setStep(2)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-[var(--ivory)] disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-[var(--ivory)] disabled:opacity-45"
             >
               <span>Continue to Event Selection</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-        </div>
+        </Card>
       ) : null}
 
       {step === 2 ? (
-        <div className="space-y-5">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
-            Select Competitions &amp; Check Conflicts
-          </h2>
+        <Card className="space-y-6 p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--ink)]/10 pb-4">
+            <div>
+              <Badge tone="purple">Step 2 · Up to {maxEvents} Events</Badge>
+              <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+                Select Competitions
+              </h2>
+              <p className="mt-1 text-xs text-[var(--muted)]">{buildFeeShortLine(gstInclusive)}</p>
+            </div>
+            <div className="rounded-[var(--radius-md)] border border-[var(--blue)]/25 bg-[var(--blue-tint)] px-4 py-2 text-right">
+              <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--blue)] uppercase">
+                Selected: {selectedSlugs.length} / {maxEvents}
+              </p>
+              <p
+                data-testid="wizard-live-total"
+                className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]"
+              >
+                {feeBreakdown ? feeBreakdown.formattedTotal : "₹0"}
+              </p>
+            </div>
+          </div>
 
-          <label className="block">
-            <span className="mb-1.5 block text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
-              Primary Competition
-            </span>
-            <select
-              value={primaryEventSlug}
-              onChange={(e) => {
-                const nextSlug = e.target.value;
-                setPrimaryEventSlug(nextSlug);
-                if (!selectedSlugs.includes(nextSlug)) {
-                  setSelectedSlugs((prev) => [nextSlug, ...prev]);
-                }
-              }}
-              className="min-h-11 w-full rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-2 text-sm font-semibold text-[var(--ink)]"
+          {conflictReport.hasOverlap ? (
+            <div
+              role="alert"
+              className="rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--ink)]"
             >
-              {events.map((ev) => (
-                <option key={ev.slug} value={ev.slug}>
-                  {ev.title} (Day {ev.day} · {ev.timeDisplay ?? "TBA"} · {ev.teamSize.min === ev.teamSize.max ? `${ev.teamSize.min}` : `${ev.teamSize.min}–${ev.teamSize.max}`} member{ev.teamSize.max > 1 ? "s" : ""})
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {primaryEvent?.eligibility ? (
-            <div className="rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--paper)] p-3 text-xs text-[var(--ink)]">
-              <strong>Eligibility Requirement:</strong> {primaryEvent.eligibility}
+              <p className="flex items-center gap-2 font-bold text-[var(--crimson)]">
+                <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                <span>Schedule Overlap Blocked</span>
+              </p>
+              <p className="mt-1 text-xs">
+                {conflictReport.conflicts.map((c) => c.message).join(" ")}
+              </p>
             </div>
           ) : null}
 
-          {primaryEvent && primaryEvent.teamSize.max > 1 ? (
+          <div className="space-y-6">
+            {eventsByCategory.map(({ category, items }) => (
+              <div key={category.slug} className="space-y-2.5">
+                <h3 className="font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--ink)]">
+                  {category.name}
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {items.map((ev) => {
+                    const selected = selectedSlugs.includes(ev.slug);
+                    return (
+                      <Chip
+                        key={ev.slug}
+                        pressed={selected}
+                        onClick={() => toggleEvent(ev.slug)}
+                      >
+                        <span>{ev.title}</span>
+                        <span className="ml-1.5 text-[10px] opacity-75">
+                          (D{ev.day} · {ev.mode === "team" ? "Team" : "Solo"})
+                        </span>
+                      </Chip>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {requiresTeamDetails ? (
             <div className="space-y-4 rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--paper)] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-bold text-[var(--ink)]">
-                  Team Members ({totalMembers} / {primaryEvent.teamSize.min}–{primaryEvent.teamSize.max})
-                </p>
+                <div>
+                  <h3 className="font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--ink)]">
+                    Team Details
+                  </h3>
+                  <p className="text-xs text-[var(--muted)]">
+                    {teamEventWithMin
+                      ? `${teamEventWithMin.title} requires ${teamEventWithMin.teamSize.min}–${teamEventWithMin.teamSize.max} total members (including you).`
+                      : "Add team members if participating in a group competition."}
+                  </p>
+                </div>
                 <button
                   type="button"
-                  onClick={addTeamMember}
-                  disabled={totalMembers >= primaryEvent.teamSize.max}
-                  className="inline-flex min-h-10 items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--ink)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ivory)] disabled:opacity-40"
+                  onClick={() =>
+                    setTeamMembers((prev) => [
+                      ...prev,
+                      { fullName: "", mobile: "", collegeName: resolvedCollegeDisplay },
+                    ])
+                  }
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--ink)] px-3.5 py-1.5 text-xs font-bold text-[var(--ivory)]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Add Member</span>
                 </button>
               </div>
+
               <Input
-                label="Team Name (optional)"
+                label="Team Name (if applicable)"
                 value={teamName}
                 onChange={(e) => setTeamName(e.target.value)}
+                placeholder="e.g., Shristhi Ensemble"
               />
+
               {teamMembers.map((member, idx) => (
                 <div
                   key={idx}
-                  className="space-y-3 rounded-[var(--radius-md)] border border-[var(--ink)]/10 bg-[var(--ivory)] p-3"
+                  className="grid gap-3 rounded-[var(--radius-md)] border border-[var(--ink)]/10 bg-white p-3 sm:grid-cols-3"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-[var(--muted)]">
-                      Member #{idx + 2}
-                    </span>
+                  <Input
+                    label={`Member ${idx + 2} Name`}
+                    required
+                    value={member.fullName}
+                    onChange={(e) =>
+                      setTeamMembers((prev) =>
+                        prev.map((m, i) => (i === idx ? { ...m, fullName: e.target.value } : m))
+                      )
+                    }
+                  />
+                  <Input
+                    label="Mobile (+91)"
+                    type="tel"
+                    required
+                    value={member.mobile}
+                    onChange={(e) =>
+                      setTeamMembers((prev) =>
+                        prev.map((m, i) => (i === idx ? { ...m, mobile: e.target.value } : m))
+                      )
+                    }
+                  />
+                  <div className="flex items-end">
                     <button
                       type="button"
-                      onClick={() => removeMember(idx)}
-                      aria-label={`Remove member ${idx + 2}`}
-                      className="text-xs font-semibold text-[var(--crimson)] hover:underline"
+                      onClick={() =>
+                        setTeamMembers((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[var(--crimson)]"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      <span>Remove</span>
                     </button>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    <Input
-                      label="Name"
-                      required
-                      value={member.fullName}
-                      onChange={(e) => updateMember(idx, "fullName", e.target.value)}
-                    />
-                    <Input
-                      label="Email"
-                      type="email"
-                      required
-                      value={member.email}
-                      onChange={(e) => updateMember(idx, "email", e.target.value)}
-                    />
-                    <Input
-                      label="Phone"
-                      type="tel"
-                      required
-                      value={member.phone}
-                      onChange={(e) => updateMember(idx, "phone", e.target.value)}
-                    />
                   </div>
                 </div>
               ))}
             </div>
           ) : null}
 
-          <div>
-            <p className="mb-2 text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
-              Additional Competitions Covered by One Pass
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {events.map((ev) => (
-                <Chip
-                  key={ev.slug}
-                  selected={selectedSlugs.includes(ev.slug) || ev.slug === primaryEventSlug}
-                  onClick={() => toggleExtraEvent(ev.slug)}
-                >
-                  {ev.title}
-                </Chip>
-              ))}
-            </div>
-          </div>
-
-          {/* 3-Tier Conflict Detector */}
-          <div
-            role={conflictReport.overallSeverity === "overlap_error" ? "alert" : "status"}
-            className={
-              conflictReport.overallSeverity === "overlap_error"
-                ? "rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--ink)]"
-                : conflictReport.overallSeverity === "buffer_warning"
-                  ? "rounded-[var(--radius-md)] border border-[var(--gold)] bg-[var(--gold-tint)] p-4 text-sm text-[var(--ink)]"
-                  : "rounded-[var(--radius-md)] border border-[var(--teal-deep)]/40 bg-[var(--teal-tint)] p-3 text-xs font-semibold text-[var(--ink)]"
-            }
-          >
-            {conflictReport.overallSeverity === "none" ? (
-              <p className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-[var(--teal-deep)]" aria-hidden="true" />
-                <span>No schedule conflicts detected across your {selectedEvents.length} selected event(s).</span>
-              </p>
-            ) : (
-              <div>
-                <p className="flex items-center gap-2 font-bold">
-                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    {conflictReport.overallSeverity === "overlap_error"
-                      ? "Schedule Conflict Detected — Events overlap"
-                      : "Tight Transition Buffer Warning (< 15 min)"}
-                  </span>
-                </p>
-                <ul className="mt-1 list-disc pl-5 text-xs">
-                  {conflictReport.conflicts.map((c) => (
-                    <li key={`${c.a.slug}-${c.b.slug}`}>{c.message}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-wrap justify-between gap-3 pt-4">
+          <div className="flex flex-wrap justify-between gap-3 pt-2">
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 px-5 py-2 text-sm font-semibold text-[var(--ink)]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/25 px-5 py-2 text-sm font-bold text-[var(--ink)]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Back</span>
             </button>
             <button
               type="button"
-              disabled={!teamValid}
+              disabled={!step2Valid}
               onClick={() => setStep(3)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-[var(--ivory)] disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-[var(--ivory)] disabled:opacity-45"
             >
-              <span>Review Summary</span>
+              <span>Review &amp; Consent</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-        </div>
+        </Card>
       ) : null}
 
-      {step === 3 ? (
-        <div className="space-y-4">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
-            Review Registration Summary
-          </h2>
-          <dl className="grid gap-3 rounded-[var(--radius-md)] bg-[var(--paper)] p-4 text-sm sm:grid-cols-2">
+      {step === 3 && feeBreakdown ? (
+        <Card className="space-y-6 p-6 sm:p-8">
+          <div>
+            <Badge tone="gold">Step 3 · Review &amp; Payment</Badge>
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+              Review Details &amp; Proceed to Payment
+            </h2>
+          </div>
+
+          <dl className="grid gap-4 rounded-[var(--radius-md)] bg-[var(--paper)] p-5 text-sm sm:grid-cols-2">
             <div>
               <dt className="text-xs font-bold text-[var(--muted)] uppercase">Participant</dt>
-              <dd className="font-semibold text-[var(--ink)]">{fullName}</dd>
+              <dd className="mt-0.5 font-bold text-[var(--ink)]">
+                {fullName} ({dob})
+              </dd>
             </div>
             <div>
-              <dt className="text-xs font-bold text-[var(--muted)] uppercase">College</dt>
-              <dd className="font-semibold text-[var(--ink)]">{collegeName}</dd>
+              <dt className="text-xs font-bold text-[var(--muted)] uppercase">Mobile &amp; Email</dt>
+              <dd className="mt-0.5 font-bold text-[var(--ink)]">
+                {normalizeIndianMobile(mobile)} {email ? `· ${email}` : "· No email provided"}
+              </dd>
             </div>
             <div>
-              <dt className="text-xs font-bold text-[var(--muted)] uppercase">Selected Events</dt>
-              <dd className="font-semibold text-[var(--ink)]">
+              <dt className="text-xs font-bold text-[var(--muted)] uppercase">College &amp; Dept</dt>
+              <dd className="mt-0.5 font-bold text-[var(--ink)]">
+                {resolvedCollegeDisplay} · {department} ({yearOfStudy})
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-bold text-[var(--muted)] uppercase">
+                Selected Events ({selectedEvents.length})
+              </dt>
+              <dd className="mt-0.5 font-bold text-[var(--ink)]">
                 {selectedEvents.map((e) => e.title).join(", ")}
               </dd>
             </div>
+          </dl>
+
+          <dl className="grid gap-3 rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-white p-5 text-sm sm:grid-cols-3">
             <div>
-              <dt className="text-xs font-bold text-[var(--muted)] uppercase">Festival Pass Fee</dt>
-              <dd className="font-extrabold text-[var(--blue)]">
-                {siteConfig.registrationFee.display} ({siteConfig.registrationFee.note})
+              <dt className="text-xs font-bold text-[var(--muted)] uppercase">
+                Base Fee (up to {INCLUDED_EVENTS} events)
+              </dt>
+              <dd className="mt-1 font-[family-name:var(--font-mono)] text-lg font-bold text-[var(--ink)]">
+                {formatInrFromPaise(BASE_FEE_PAISE)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-bold text-[var(--muted)] uppercase">
+                Extra Events ({feeBreakdown.extraEvents} × {formatInrFromPaise(EXTRA_EVENT_FEE_PAISE)})
+              </dt>
+              <dd className="mt-1 font-[family-name:var(--font-mono)] text-lg font-bold text-[var(--ink)]">
+                {formatInrFromPaise(feeBreakdown.extraPaise)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-bold text-[var(--blue)] uppercase">Total Payable</dt>
+              <dd className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-extrabold text-[var(--blue)]">
+                {feeBreakdown.formattedTotal}
               </dd>
             </div>
           </dl>
-          <div className="flex flex-wrap justify-between gap-3 pt-4">
+
+          <label className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-[var(--paper)] p-4 text-sm text-[var(--ink)]">
+            <input
+              type="checkbox"
+              checked={consentAccepted}
+              onChange={(e) => setConsentAccepted(e.target.checked)}
+              className="mt-1 h-4 w-4 accent-[var(--blue)]"
+            />
+            <span>
+              I confirm these registration details are accurate and accept the{" "}
+              <Link href="/legal/terms" className="font-bold text-[var(--blue)] underline">
+                Terms of Participation
+              </Link>
+              ,{" "}
+              <Link href="/legal/privacy" className="font-bold text-[var(--blue)] underline">
+                Privacy Notice
+              </Link>
+              , and{" "}
+              <Link href="/legal/refund" className="font-bold text-[var(--blue)] underline">
+                Refund &amp; Cancellation Policy
+              </Link>{" "}
+              (Consent version {CONSENT_VERSION}).
+            </span>
+          </label>
+
+          <div className="flex flex-wrap justify-between gap-3 pt-2">
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 px-5 py-2 text-sm font-semibold text-[var(--ink)]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/25 px-5 py-2 text-sm font-bold text-[var(--ink)]"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Edit Events</span>
             </button>
             <button
               type="button"
-              onClick={() => setStep(4)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-[var(--ivory)]"
+              disabled={submitting || !consentAccepted}
+              onClick={handlePayNow}
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-7 py-2.5 text-sm font-bold text-white shadow-[var(--shadow-magenta)] disabled:opacity-45"
             >
-              <span>Proceed to Payment Reference</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <CreditCard className="h-4 w-4" aria-hidden="true" />
+              <span>
+                {submitting ? "Opening Checkout..." : `Pay ${feeBreakdown.formattedTotal} & Register`}
+              </span>
             </button>
           </div>
-        </div>
+        </Card>
       ) : null}
 
-      {step === 4 ? (
-        <div className="space-y-4">
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
-            Payment &amp; Confirmation
-          </h2>
-          <p className="text-sm text-[var(--muted)]">
-            Enter your UPI / transaction reference (UTR) after paying{" "}
-            {siteConfig.registrationFee.display} so the finance desk can verify your pass, or leave
-            blank to record a pending registration before deadline.
-          </p>
-          <Input
-            label="UTR / Payment Reference ID"
-            placeholder="e.g. 402391827364"
-            value={utrReference}
-            onChange={(e) => setUtrReference(e.target.value)}
-          />
-          <div className="flex flex-wrap justify-between gap-3 pt-4">
-            <button
-              type="button"
-              onClick={() => setStep(3)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 px-5 py-2 text-sm font-semibold text-[var(--ink)]"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Back</span>
-            </button>
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={handleSubmit}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-6 py-2.5 text-sm font-semibold text-[var(--ivory)] disabled:opacity-50"
-            >
-              <span>{submitting ? "Saving to Database…" : "Complete Registration"}</span>
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      {step === 5 && confirmationPass ? (
-        <div className="space-y-6">
-          <div className="text-center">
-            <CheckCircle2 className="mx-auto h-12 w-12 text-[var(--teal)]" aria-hidden="true" />
-            <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
-              Registration Confirmed · {confirmationPass.participantCode}
+      {step === 4 && confirmation ? (
+        <Card accentVar="var(--teal)" className="space-y-6 p-6 sm:p-8">
+          <div className="flex items-center gap-2 text-[var(--teal-deep)]">
+            <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
+              Registration Confirmed!
             </h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              Save or download your TRACES &apos;27 Digital Pass below and keep your Participant ID
-              handy.
+          </div>
+
+          <div className="rounded-[var(--radius-md)] border border-[var(--blue)]/25 bg-[var(--blue-tint)] p-5">
+            <p className="text-xs font-bold tracking-wider text-[var(--blue)] uppercase">
+              Your Permanent TRACES &apos;27 Participant ID
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <span
+                data-testid="confirmed-public-id"
+                className="font-[family-name:var(--font-mono)] text-2xl font-extrabold text-[var(--ink)]"
+              >
+                {confirmation.publicId}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyId}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--ink)] px-4 py-1.5 text-xs font-bold text-[var(--ivory)]"
+              >
+                {copiedId ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copiedId ? "Copied" : "Copy ID"}</span>
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-[var(--muted)]">
+              Save this ID along with your Date of Birth to check your events anytime on Participant
+              Lookup.
             </p>
           </div>
 
-          <DigitalPassCard pass={confirmationPass} />
+          <dl className="grid gap-4 rounded-[var(--radius-md)] bg-[var(--paper)] p-5 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="text-xs font-bold text-[var(--muted)] uppercase">Participant</dt>
+              <dd className="mt-0.5 font-bold text-[var(--ink)]">
+                {confirmation.participantName} · {confirmation.collegeName}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs font-bold text-[var(--muted)] uppercase">
+                Amount Paid &amp; Gateway Receipt
+              </dt>
+              <dd className="mt-0.5 font-[family-name:var(--font-mono)] font-bold text-[var(--ink)]">
+                {confirmation.formattedAmount} · {confirmation.gatewayPaymentId}
+              </dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-xs font-bold text-[var(--muted)] uppercase">Confirmed Events</dt>
+              <dd className="mt-0.5 font-bold text-[var(--ink)]">
+                {confirmation.eventTitles.join(", ")}
+              </dd>
+            </div>
+          </dl>
 
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap gap-3">
             <Link
-              href="/dashboard"
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--ink)] px-6 py-2.5 text-sm font-semibold text-[var(--ivory)]"
+              href="/lookup"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--ivory)]"
             >
-              <span>Go to Participant Dashboard</span>
+              <span>Open Participant Lookup</span>
             </Link>
             <Link
               href="/schedule"
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 px-6 py-2.5 text-sm font-semibold text-[var(--ink)]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--ink)]/25 px-5 py-2 text-sm font-bold text-[var(--ink)]"
             >
-              <span>View Personal Schedule</span>
+              <span>View Festival Schedule</span>
             </Link>
           </div>
-        </div>
+        </Card>
       ) : null}
-    </Card>
+    </div>
   );
 }

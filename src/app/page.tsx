@@ -76,7 +76,7 @@ export default async function HomePage() {
     QRCode.toDataURL(siteConfig.urls.rulebook, qrOpts),
   ]);
 
-  const registerHref = flags.registration ? "/register" : siteConfig.urls.registration;
+  const registerHref = flags.newRegistration ? "/register" : siteConfig.urls.registration;
 
   return (
     <>

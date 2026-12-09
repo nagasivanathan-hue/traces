@@ -28,6 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/legal/code-of-conduct", priority: 0.4, changeFrequency: "yearly" as const },
     { path: "/legal/privacy", priority: 0.4, changeFrequency: "yearly" as const },
     { path: "/legal/terms", priority: 0.4, changeFrequency: "yearly" as const },
+    { path: "/legal/refund", priority: 0.4, changeFrequency: "yearly" as const },
   ];
 
   const categoryPaths = siteConfig.categories.map((cat) => ({

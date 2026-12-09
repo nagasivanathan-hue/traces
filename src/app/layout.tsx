@@ -138,11 +138,11 @@ export default async function RootLayout({
             </div>
           ) : (
             <>
-              <SiteHeader enableRegistration={flags.registration} />
+              <SiteHeader enableRegistration={flags.newRegistration} />
               <div id="main-content" tabIndex={-1} className="outline-none">
                 {children}
               </div>
-              <SiteFooter enableRegistration={flags.registration} />
+              <SiteFooter enableRegistration={flags.newRegistration} />
               <FloatingFestUtilities />
             </>
           )}
