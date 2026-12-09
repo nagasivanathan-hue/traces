@@ -12,10 +12,10 @@ function resolveLookupCookieSecret(): string {
   const env = getEnv();
   const configured = env.LOOKUP_COOKIE_SECRET || env.BETTER_AUTH_SECRET || process.env.PASS_SIGNING_SECRET;
   if (configured && configured.length >= 16) return configured;
-  if (process.env.NODE_ENV === "production") {
+  if (process.env.VERCEL_ENV === "production") {
     throw new Error("LOOKUP_COOKIE_SECRET or BETTER_AUTH_SECRET must be set in production.");
   }
-  return "traces-2027-local-dev-lookup-secret";
+  return "traces-2027-preview-or-local-lookup-secret";
 }
 
 export function isValidLookupParticipantId(raw: string): boolean {
