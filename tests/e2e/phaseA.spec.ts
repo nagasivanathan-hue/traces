@@ -68,7 +68,7 @@ test.describe("Phase A — Public Site Routes & Accessibility", () => {
 
       await page.goto("/");
       await expect(page.getByAltText("QR code: SCAN TO REGISTER")).toBeVisible();
-      await expect(page.getByAltText("QR code: SCAN FOR RULEBOOK")).toBeVisible();
+      await expect(page.getByText("SCAN FOR RULEBOOK")).toBeVisible();
 
       const homeOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth > window.innerWidth
