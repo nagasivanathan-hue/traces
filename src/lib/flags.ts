@@ -1,7 +1,8 @@
 import { getEnv } from "./env";
 
-/** Fest start timestamp in IST (2027-01-23 06:00:00 +05:30). */
+/** Fest live-mode window in IST (2027-01-23 06:00:00 through 2027-01-24 23:59:59 +05:30). */
 export const LIVE_MODE_START_ISO = "2027-01-23T06:00:00+05:30";
+export const LIVE_MODE_END_ISO = "2027-01-24T23:59:59+05:30";
 
 export interface FeatureFlags {
   registration: boolean;
@@ -27,7 +28,8 @@ export function isLiveModeActive(
 ): boolean {
   if (mode === "true") return true;
   if (mode === "false") return false;
-  return now.getTime() >= new Date(LIVE_MODE_START_ISO).getTime();
+  const t = now.getTime();
+  return t >= new Date(LIVE_MODE_START_ISO).getTime() && t <= new Date(LIVE_MODE_END_ISO).getTime();
 }
 
 export function getFeatureFlags(now: Date = new Date()): FeatureFlags {

@@ -655,3 +655,31 @@ export const festivalSettings = pgTable("festival_settings", {
   }),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export interface SnapshotRankEntry {
+  collegeKey: string;
+  collegeName: string;
+  rank: number;
+  totalPoints: number;
+}
+
+export const leaderboardSnapshots = pgTable(
+  "leaderboard_snapshots",
+  {
+    id: serial("id").primaryKey(),
+    previousRanksJson: jsonb("previous_ranks_json")
+      .$type<SnapshotRankEntry[]>()
+      .notNull()
+      .default([]),
+    currentRanksJson: jsonb("current_ranks_json")
+      .$type<SnapshotRankEntry[]>()
+      .notNull()
+      .default([]),
+    reason: text("reason").notNull().default("publish"),
+    triggeredByUserId: text("triggered_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("leaderboard_snapshots_created_idx").on(t.createdAt)]
+);
