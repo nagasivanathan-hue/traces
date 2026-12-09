@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { LookupClient } from "@/components/lookup/LookupClient";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui";
-import { siteConfig } from "@/config/site";
 import { getEnv } from "@/lib/env";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 

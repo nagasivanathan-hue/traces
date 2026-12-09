@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { calculateRegistrationFeePaise } from "@/config/pricing";
+import { calculateRegistrationFeePaise, formatInrFromPaise } from "@/config/pricing";
 import { isRegistrationClosed, siteConfig } from "@/config/site";
 import { eventsData } from "@/data/events";
 import { isDatabaseConfigured } from "@/db";
@@ -87,7 +87,7 @@ export async function POST(request: Request) {
 
   // Block time-clashing competitions server-side
   const conflicts = analyzeScheduleConflicts(selectedEvents, 15);
-  if (conflicts.hasOverlap) {
+  if (conflicts.overlaps.length > 0) {
     return NextResponse.json(
       {
         error: "Selected events overlap in timing. Remove conflicting competitions to continue.",
@@ -120,6 +120,8 @@ export async function POST(request: Request) {
     maxEvents: env.MAX_EVENTS_PER_PARTICIPANT,
   });
 
+  const formattedTotal = formatInrFromPaise(pricing.totalPaise);
+
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
       {
@@ -138,7 +140,7 @@ export async function POST(request: Request) {
           "Online payment gateway is pending TEST/LIVE API keys from the organisers. No payment order was created.",
         code: "GATEWAY_UNCONFIGURED",
         amountPaise: pricing.totalPaise,
-        formattedTotal: pricing.formattedTotal,
+        formattedTotal,
       },
       { status: 503 }
     );
@@ -232,9 +234,9 @@ export async function POST(request: Request) {
         gatewayKeyId: gateway.getPublicKeyId(),
         mode: gateway.getMode(),
         amountPaise: pricing.totalPaise,
-        basePaise: pricing.basePaise,
-        extraPaise: pricing.extraPaise,
-        formattedTotal: pricing.formattedTotal,
+        basePaise: pricing.baseFeePaise,
+        extraPaise: pricing.extraFeePaise,
+        formattedTotal,
         currency: "INR" as const,
         expiresAt: expiresAt.toISOString(),
       };

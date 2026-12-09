@@ -128,29 +128,36 @@ export function RegisterWizardClient({
   const [confirmation, setConfirmation] = useState<ConfirmationRecord | null>(null);
   const [copiedId, setCopiedId] = useState(false);
 
-  // Restore draft from sessionStorage on mount
+  // Restore draft from sessionStorage cleanly after hydration
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
-      if (!raw) return;
-      const draft = JSON.parse(raw) as Partial<PersistedDraft>;
-      if (draft.fullName) setFullName(draft.fullName);
-      if (draft.dob) setDob(draft.dob);
-      if (draft.mobile) setMobile(draft.mobile);
-      if (draft.email) setEmail(draft.email);
-      if (draft.collegeSelection) setCollegeSelection(draft.collegeSelection);
-      if (draft.collegeOther) setCollegeOther(draft.collegeOther);
-      if (draft.department) setDepartment(draft.department);
-      if (draft.yearOfStudy) setYearOfStudy(draft.yearOfStudy);
-      if (Array.isArray(draft.selectedSlugs) && draft.selectedSlugs.length > 0) {
-        setSelectedSlugs(draft.selectedSlugs.slice(0, maxEvents));
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY);
+        if (!raw) return;
+        const draft = JSON.parse(raw) as Partial<PersistedDraft>;
+        if (draft.fullName) setFullName(draft.fullName);
+        if (draft.dob) setDob(draft.dob);
+        if (draft.mobile) setMobile(draft.mobile);
+        if (draft.email) setEmail(draft.email);
+        if (draft.collegeSelection) setCollegeSelection(draft.collegeSelection);
+        if (draft.collegeOther) setCollegeOther(draft.collegeOther);
+        if (draft.department) setDepartment(draft.department);
+        if (draft.yearOfStudy) setYearOfStudy(draft.yearOfStudy);
+        if (Array.isArray(draft.selectedSlugs) && draft.selectedSlugs.length > 0) {
+          setSelectedSlugs(draft.selectedSlugs.slice(0, maxEvents));
+        }
+        if (draft.teamName) setTeamName(draft.teamName);
+        if (Array.isArray(draft.teamMembers)) setTeamMembers(draft.teamMembers);
+        if (draft.step === 2 || draft.step === 3) setStep(draft.step);
+      } catch {
+        // ignore corrupted sessionStorage
       }
-      if (draft.teamName) setTeamName(draft.teamName);
-      if (Array.isArray(draft.teamMembers)) setTeamMembers(draft.teamMembers);
-      if (draft.step === 2 || draft.step === 3) setStep(draft.step);
-    } catch {
-      // ignore corrupted sessionStorage
-    }
+    });
+    return () => {
+      active = false;
+    };
   }, [maxEvents]);
 
   // Autosave draft to sessionStorage
@@ -255,7 +262,7 @@ export function RegisterWizardClient({
   const step2Valid =
     selectedSlugs.length >= 1 &&
     selectedSlugs.length <= maxEvents &&
-    !conflictReport.hasOverlap &&
+    conflictReport.overlaps.length === 0 &&
     teamSizeOk;
 
   const toggleEvent = (slug: string) => {
@@ -270,7 +277,7 @@ export function RegisterWizardClient({
     const candidateEvent = events.find((e) => e.slug === slug);
     if (!candidateEvent) return;
     const hypothetical = analyzeScheduleConflicts([...selectedEvents, candidateEvent], 15);
-    if (hypothetical.hasOverlap) {
+    if (hypothetical.overlaps.length > 0) {
       pushToast(
         `${candidateEvent.title} overlaps with an already selected competition.`,
         "error"
@@ -390,7 +397,9 @@ export function RegisterWizardClient({
               participantName: verifyJson.participantName ?? fullName,
               collegeName: verifyJson.collegeName ?? resolvedCollegeDisplay,
               eventTitles: verifyJson.eventTitles ?? [],
-              formattedAmount: verifyJson.formattedAmount ?? feeBreakdown?.formattedTotal ?? "₹531",
+              formattedAmount:
+                verifyJson.formattedAmount ??
+                (feeBreakdown ? formatInrFromPaise(feeBreakdown.totalPaise) : "₹531"),
               gatewayPaymentId: verifyJson.gatewayPaymentId ?? resp.razorpay_payment_id ?? "",
               gatewayOrderId: verifyJson.gatewayOrderId ?? resp.razorpay_order_id ?? "",
             });
@@ -601,12 +610,12 @@ export function RegisterWizardClient({
                 data-testid="wizard-live-total"
                 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]"
               >
-                {feeBreakdown ? feeBreakdown.formattedTotal : "₹0"}
+                {feeBreakdown ? formatInrFromPaise(feeBreakdown.totalPaise) : "₹0"}
               </p>
             </div>
           </div>
 
-          {conflictReport.hasOverlap ? (
+          {conflictReport.overlaps.length > 0 ? (
             <div
               role="alert"
               className="rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--ink)]"
@@ -633,7 +642,7 @@ export function RegisterWizardClient({
                     return (
                       <Chip
                         key={ev.slug}
-                        pressed={selected}
+                        selected={selected}
                         onClick={() => toggleEvent(ev.slug)}
                       >
                         <span>{ev.title}</span>
@@ -797,16 +806,16 @@ export function RegisterWizardClient({
             </div>
             <div>
               <dt className="text-xs font-bold text-[var(--muted)] uppercase">
-                Extra Events ({feeBreakdown.extraEvents} × {formatInrFromPaise(EXTRA_EVENT_FEE_PAISE)})
+                Extra Events ({feeBreakdown.extraEventCount} × {formatInrFromPaise(EXTRA_EVENT_FEE_PAISE)})
               </dt>
               <dd className="mt-1 font-[family-name:var(--font-mono)] text-lg font-bold text-[var(--ink)]">
-                {formatInrFromPaise(feeBreakdown.extraPaise)}
+                {formatInrFromPaise(feeBreakdown.extraFeePaise)}
               </dd>
             </div>
             <div>
               <dt className="text-xs font-bold text-[var(--blue)] uppercase">Total Payable</dt>
               <dd className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-extrabold text-[var(--blue)]">
-                {feeBreakdown.formattedTotal}
+                {formatInrFromPaise(feeBreakdown.totalPaise)}
               </dd>
             </div>
           </dl>
@@ -852,7 +861,9 @@ export function RegisterWizardClient({
             >
               <CreditCard className="h-4 w-4" aria-hidden="true" />
               <span>
-                {submitting ? "Opening Checkout..." : `Pay ${feeBreakdown.formattedTotal} & Register`}
+                {submitting
+                  ? "Opening Checkout..."
+                  : `Pay ${formatInrFromPaise(feeBreakdown.totalPaise)} & Register`}
               </span>
             </button>
           </div>
