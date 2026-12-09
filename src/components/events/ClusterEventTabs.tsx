@@ -27,13 +27,19 @@ export function ClusterEventTabs({
               key={ev.slug}
               href={`/events/${ev.slug}`}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex min-h-10 shrink-0 items-center rounded-[var(--radius-pill)] px-4 py-1.5 text-xs font-bold transition-colors ${
+              className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-1.5 text-xs font-bold transition-colors ${
                 active
-                  ? "bg-[var(--accent,var(--blue))] text-white shadow-[var(--shadow-1)]"
+                  ? "bg-[var(--ink)] text-[var(--ivory)] ring-2 ring-[var(--accent,var(--blue))] ring-offset-1 shadow-[var(--shadow-1)]"
                   : "border border-[var(--border)] bg-[var(--surface-card)] text-[var(--ink)] hover:border-[var(--accent,var(--blue))] hover:bg-[var(--blue-tint)]"
               }`}
             >
-              {ev.title}
+              {active ? (
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full bg-[var(--accent,var(--blue))]"
+                />
+              ) : null}
+              <span>{ev.title}</span>
             </Link>
           );
         })}

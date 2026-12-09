@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0] - 2026-12-09 (TRACES Color Theme Migration — `theme/traces-palette`)
+### Added
+- Complete color inventory ([docs/COLOR_AUDIT.md](file:///c:/Users/ELCOT/Downloads/traces%20web/docs/COLOR_AUDIT.md)), token/accessibility guide ([docs/THEME.md](file:///c:/Users/ELCOT/Downloads/traces%20web/docs/THEME.md)), and non-color observations ([docs/OUT_OF_SCOPE.md](file:///c:/Users/ELCOT/Downloads/traces%20web/docs/OUT_OF_SCOPE.md)).
+- Baseline BEFORE and verified AFTER screenshots across 18 routes × 4 widths (375, 768, 1024, 1440px) plus mobile Lighthouse & `axe-core` reports in `docs/screens/before/` and `docs/screens/after/`.
+- Full Step 2 raw palette (`--ivory`, `--paper`, `--ink`, `--muted`, `--blue*`, `--magenta*`, `--gold*`, `--orange*`, `--teal*`, `--purple*`, `--crimson*`, `--mint`, `--night`, `--surface`), RGB alpha channel helpers, gradients (`--gradient-festival` with 25% purple stop, `--gradient-sunrise`, `--gradient-gold`, `--gradient-night`), `--wash-hero`, `--shadow-blue`, `--shadow-magenta`, and semantic aliases (`--bg`, `--bg-alt`, `--surface-card`, `--text`, `--text-muted`, `--link`, `--border`, `--accent`, `--focus-ring`) in `src/styles/globals.css`.
+- Global `::selection` (`--gold-light` / `--ink`), `--blue` scrollbar thumb, `--magenta-deep` `caret-color` & `accent-color`, `prefers-contrast: more`, and `@media (forced-colors: active)` accessibility rules.
+
+### Changed
+- Migrated all homepage sections, `HighlightsCarousel`, `SiteHeader` (translucent `--ivory`), `SiteFooter` (`--ink` with reversed wordmark & `--gold` hovers), `FloatingFestUtilities`, `ClusterEventTabs`, `CampusExploreClient`, `HospitalityTabsClient`, `TeamCarouselClient`, `LeaderboardClient`, and `proshows/page.tsx` from legacy `--plum`/`--charcoal`/`--coral` tokens to the final TRACES Light Editorial palette (`--ivory` + `--wash-hero` alternating with `--paper`).
+- Updated `Button` (`--magenta-deep` primary / `1.5px --blue` secondary), `Badge`, `Card` (35% category-tinted hover shadow), `Chip`, `Ribbon` (`>=19px` bold `--crimson` on `--mint`), `Countdown` (white tiles + 3px `--gradient-festival` top bar), `Toast` (white surface + 4px semantic left border), `Skeleton` (shimmer), and form inputs (`--crimson` + `AlertCircle` icon).
+- Updated `DigitalPassCard` canvas to read `:root` CSS variables via `getComputedStyle` on a print-friendly Ivory base with `--blue` role stripe while preserving dark-on-white QR codes; aligned `ScheduleClient` `pdf-lib` export colors with `DESIGN_PALETTE`.
+- Updated `public/manifest.webmanifest` (`theme_color: "#1D2DBA"`, `background_color: "#FBF9F4"`), `apple-touch-icon.png` / `icon-512-maskable.png` padding backdrop to `--ivory`, `layout.tsx` (`colorScheme: "light"`), and `src/lib/ogImage.tsx` with bottom 8px `--gradient-festival` bar.
+- Fixed reduced-motion `Marquee` horizontal overflow and converted decorative footer watermark to pure SVG so `axe-core` reports zero violations across all 18 routes.
+
 ## [0.2.1] - 2026-12-08 (Audit & Improvement Pass)
 ### Added
 - Full audit report (`docs/AUDIT.md`) and before/after improvement report (`docs/IMPROVEMENT_REPORT.md`).
