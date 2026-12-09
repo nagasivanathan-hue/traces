@@ -16,12 +16,13 @@ export function Marquee({ children, className }: MarqueeProps) {
     <div
       className={cn(
         "group relative w-full overflow-hidden py-2",
-        "motion-reduce:overflow-visible",
         className
       )}
     >
       <div className="flex w-max gap-6 animate-marquee motion-reduce:w-full motion-reduce:flex-wrap motion-reduce:justify-center motion-reduce:animate-none">
-        <div className="flex shrink-0 items-center gap-6">{children}</div>
+        <div className="flex shrink-0 items-center gap-6 motion-reduce:shrink motion-reduce:flex-wrap motion-reduce:justify-center">
+          {children}
+        </div>
         <div
           aria-hidden="true"
           className="flex shrink-0 items-center gap-6 motion-reduce:hidden"

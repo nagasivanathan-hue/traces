@@ -456,7 +456,7 @@ export default async function HomePage() {
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-8 md:px-14">
             <div className="max-w-2xl">
-              <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-[0.2em] text-[var(--crimson)] uppercase">
+              <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-[0.2em] text-[var(--magenta-deep)] uppercase">
                 Purpose &amp; Impact
               </p>
               <h2 id="sdg-heading" className="text-display-md mt-2 text-[var(--ink)]">

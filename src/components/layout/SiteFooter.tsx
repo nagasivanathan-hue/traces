@@ -18,13 +18,24 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
     <footer className="dark-surface relative overflow-hidden border-t border-[var(--ivory)]/15 bg-[var(--ink)] pb-20 text-[var(--ivory)] sm:pb-16">
       <FolkBorder side="top" />
 
-      {/* Giant subtle wordmark watermark */}
-      <span
+      {/* Giant subtle wordmark watermark (purely graphical SVG) */}
+      <svg
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 -bottom-6 left-0 text-center font-[family-name:var(--font-display)] text-[clamp(4.5rem,18vw,13rem)] leading-none font-black tracking-tighter text-[var(--ivory)]/[0.04] select-none"
+        viewBox="0 0 1200 180"
+        className="pointer-events-none absolute right-0 -bottom-4 left-0 w-full select-none text-[var(--ivory)] opacity-[0.04]"
       >
-        TRACES &apos;27
-      </span>
+        <text
+          x="600"
+          y="150"
+          textAnchor="middle"
+          fill="currentColor"
+          fontSize="168"
+          fontWeight="900"
+          letterSpacing="-4"
+        >
+          TRACES &apos;27
+        </text>
+      </svg>
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-16">
         <div className="grid gap-10 md:grid-cols-12">
