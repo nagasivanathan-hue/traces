@@ -68,7 +68,7 @@ export default async function HomePage() {
     errorCorrectionLevel: "Q" as const,
     margin: 1,
     width: 180,
-    color: { dark: DESIGN_PALETTE.ink, light: "#FFFFFF" },
+    color: { dark: DESIGN_PALETTE.ink, light: DESIGN_PALETTE.white },
   };
   const [regQrDataUrl, rulebookQrDataUrl] = await Promise.all([
     QRCode.toDataURL(siteConfig.urls.registration, qrOpts),

@@ -35,7 +35,7 @@ export function QRCard({
           width: size,
           color: {
             dark: DESIGN_PALETTE.ink,
-            light: "#FFFFFF",
+            light: DESIGN_PALETTE.white,
           },
         })
       )

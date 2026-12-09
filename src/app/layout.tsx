@@ -18,6 +18,7 @@ import {
 import { FloatingFestUtilities } from "@/components/layout/FloatingFestUtilities";
 import { ToastProvider } from "@/components/ui";
 import { siteConfig } from "@/config/site";
+import { DESIGN_PALETTE } from "@/lib/contrast";
 import { getFeatureFlags } from "@/lib/flags";
 import "@/styles/globals.css";
 
@@ -65,7 +66,8 @@ const notoTamil = Noto_Sans_Tamil({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#FBF9F4",
+  themeColor: DESIGN_PALETTE.ivory,
+  colorScheme: "light",
 };
 
 const defaultTitle = `${siteConfig.name} 2027 — ${siteConfig.descriptor}`;
@@ -120,7 +122,7 @@ export default async function RootLayout({
       className={`${bricolage.variable} ${jakarta.variable} ${kaushan.variable} ${jetbrains.variable} ${notoTamil.variable}`}
     >
       <head>
-        <style nonce={nonce}>{`html,body{background-color:#FBF9F4;color:#141A3C;}`}</style>
+        <style nonce={nonce}>{`html,body{background-color:${DESIGN_PALETTE.ivory};color:${DESIGN_PALETTE.ink};}`}</style>
       </head>
       <body className="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased">
         <a href="#main-content" className="skip-link">
