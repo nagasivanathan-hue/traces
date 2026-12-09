@@ -73,7 +73,11 @@ export const siteConfig = {
     overrideClosed: false as boolean | undefined,
   },
   urls: {
-    site: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+    site:
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : "https://traces-2027.vercel.app"),
     registration:
       process.env.NEXT_PUBLIC_REGISTRATION_URL || "https://forms.gle/A482mAVn6yXdbnBt6",
     rulebook: process.env.NEXT_PUBLIC_RULEBOOK_URL?.trim() || null,
