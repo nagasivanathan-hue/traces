@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Building2, Download, FileSpreadsheet, History, Merge, Users } from "lucide-react";
+import { AdminPrivacyQueueCard } from "@/components/admin/AdminPrivacyQueueCard";
 import { Badge, Card, Input, useToast } from "@/components/ui";
 
 export interface AdminCollegeRow {
@@ -207,9 +208,16 @@ export function AdminP3OperationsPanel({
 
           <div className="space-y-2 border-t border-[var(--border-strong)]/10 pt-4">
             <p className="text-xs font-bold text-[var(--text-muted)] uppercase">
-              Admin-Only Reports (CSV / PDF / PNG — Audit Logged)
+              Admin-Only Reports &amp; ID Delivery Export (CSV / PDF / PNG — Audit Logged)
             </p>
             <div className="flex flex-wrap gap-2">
+              <a
+                href="/api/admin/id-delivery"
+                className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--blue)] px-3 py-1 text-xs font-bold text-white"
+              >
+                <Download className="h-3 w-3" aria-hidden="true" />
+                <span>ID Delivery List (CSV)</span>
+              </a>
               {(["participants", "colleges", "events", "payments"] as const).map((scope) =>
                 (["csv", "pdf", "png"] as const).map((fmt) => (
                   <a
@@ -353,14 +361,40 @@ export function AdminP3OperationsPanel({
           placeholder="slug,categorySlug,title,description..."
           className="w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] p-3 font-mono text-xs text-[var(--text)]"
         />
-        <button
-          type="button"
-          disabled={busyDraft}
-          onClick={stageDraftEvents}
-          className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
-        >
-          {busyDraft ? "Staging..." : "Stage Events into DRAFT Queue"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={busyDraft}
+            onClick={stageDraftEvents}
+            className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
+          >
+            {busyDraft ? "Staging..." : "Stage Events into DRAFT Queue"}
+          </button>
+          <button
+            type="button"
+            disabled={busyDraft}
+            onClick={async () => {
+              setBusyDraft(true);
+              try {
+                const res = await fetch("/api/admin/events/import", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ mode: "rulebook_draft" }),
+                });
+                const json = (await res.json().catch(() => ({}))) as { error?: string };
+                pushToast(
+                  json.error ?? "Checked /data/rulebook.pdf draft pipeline.",
+                  res.ok ? "success" : "info"
+                );
+              } finally {
+                setBusyDraft(false);
+              }
+            }}
+            className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] border border-[var(--border-strong)]/25 bg-[var(--bg)] px-4 py-2 text-xs font-bold text-[var(--text)] disabled:opacity-50"
+          >
+            Check /data/rulebook.pdf Draft Queue
+          </button>
+        </div>
       </Card>
 
       {/* Staff Coordinator Import (Google Form 5 — Strictly Whitelisted) */}
@@ -411,6 +445,9 @@ export function AdminP3OperationsPanel({
           </ul>
         ) : null}
       </Card>
+
+      {/* DPDP Privacy Queue */}
+      <AdminPrivacyQueueCard />
 
       {/* Audit Log Viewer */}
       <Card className="space-y-4 p-6">

@@ -59,12 +59,16 @@ export default async function AdminPage() {
   let participantsSummary: AdminParticipantSummary[] = [];
   let eventsSummary: AdminEventSummary[] = eventsData.map((ev) => ({
     slug: ev.slug,
+    categorySlug: ev.categorySlug,
     title: ev.title,
     day: ev.day,
     timeDisplay: ev.timeDisplay ?? "TBA",
     venueName: ev.venue ?? "TCE Campus",
     registrationStatus: getEventStatus(ev),
     eventStatus: getEventStatus(ev),
+    registrationOpen: true,
+    isPublished: true,
+    maxParticipants: null,
   }));
   let resultsSummary: AdminResultRow[] = [];
   let collegeRows: AdminCollegeRow[] = [];
@@ -121,19 +125,36 @@ export default async function AdminPage() {
     if (dbEvRows.length > 0) {
       eventsSummary = dbEvRows.map((ev) => ({
         slug: ev.slug,
+        categorySlug: ev.categorySlug,
         title: ev.title,
         day: ev.day,
         timeDisplay: ev.timeDisplay ?? "TBA",
         venueName: ev.venueName ?? "TCE Campus",
         registrationStatus: ev.registrationStatus,
         eventStatus: ev.eventStatus,
+        registrationOpen: ev.registrationOpen,
+        isPublished: ev.isPublished,
+        maxParticipants: ev.maxParticipants ?? null,
       }));
+    }
+
+    const dbEventTitleMap = new Map(dbEvRows.map((ev) => [ev.slug, ev.title]));
+    const evRegByParticipant = new Map<number, Record<string, string>>();
+    for (const row of evRegRows) {
+      const existingMap = evRegByParticipant.get(row.participantId) ?? {};
+      existingMap[row.eventSlug] = row.status;
+      evRegByParticipant.set(row.participantId, existingMap);
     }
 
     const regByLeader = new Map(rRows.map((r) => [r.leaderParticipantId, r]));
     participantsSummary = pRows.map((p) => {
       const reg = regByLeader.get(p.id);
-      const slugs = reg?.selectedEventSlugs ?? [];
+      const slugs = Array.from(
+        new Set<string>([
+          ...(reg?.selectedEventSlugs ?? []),
+          ...Object.keys(evRegByParticipant.get(p.id) ?? {}),
+        ])
+      );
       return {
         id: p.id,
         participantCode: p.publicId || p.participantCode,
@@ -145,7 +166,10 @@ export default async function AdminPage() {
         entitlement: p.entitlement,
         status: reg?.status ?? "pending",
         eventSlugs: slugs,
-        events: slugs.map((s) => eventsData.find((e) => e.slug === s)?.title ?? s),
+        events: slugs.map(
+          (s) => dbEventTitleMap.get(s) ?? eventsData.find((e) => e.slug === s)?.title ?? s
+        ),
+        participationBySlug: evRegByParticipant.get(p.id) ?? {},
       };
     });
 

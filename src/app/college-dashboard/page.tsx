@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { eq, ilike } from "drizzle-orm";
 import { ShieldAlert, Users } from "lucide-react";
 import {
@@ -9,10 +10,11 @@ import {
 import { Badge, Card } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 import { eventsData } from "@/data/events";
-import { getDb, isDatabaseConfigured } from "@/db";
+import { isDatabaseConfigured } from "@/db";
+import { withRlsContext } from "@/db/rls";
 import * as schema from "@/db/schema";
 import { getSessionUser, isAuthConfigured } from "@/lib/auth";
-import { hasAnyRole, resolveCoordinatorCollege } from "@/lib/rbac";
+import { hasAnyRole, resolveAdminRlsContext, resolveCoordinatorCollege } from "@/lib/rbac";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -29,50 +31,65 @@ export const dynamic = "force-dynamic";
 export default async function CollegeDashboardPage() {
   const authReady = isAuthConfigured() && isDatabaseConfigured();
   const user = authReady ? await getSessionUser() : null;
-  const collegeScope = user ? resolveCoordinatorCollege(user.adminRoles) : null;
+  if (!user) {
+    redirect("/login?next=/college-dashboard");
+  }
+  const collegeScope = resolveCoordinatorCollege(user.adminRoles);
   const isAuthorized = Boolean(
-    user &&
-      (collegeScope || hasAnyRole(user.adminRoles, ["super_admin", "festival_admin"]))
+    collegeScope || hasAnyRole(user.adminRoles, ["super_admin", "festival_admin"])
   );
 
-  const rows: CollegeParticipantRow[] = [];
-  let totalEventEntries = 0;
-  let totalAttendance = 0;
   const displayCollege = collegeScope || siteConfig.college;
 
-  if (authReady && isAuthorized && collegeScope) {
-    const db = getDb();
-    const participants = await db
-      .select()
-      .from(schema.participants)
-      .where(ilike(schema.participants.collegeName, collegeScope));
+  const summary =
+    authReady && isAuthorized && collegeScope
+      ? await withRlsContext(resolveAdminRlsContext(user), async (tx) => {
+          const [participants, dbEvents] = await Promise.all([
+            tx
+              .select()
+              .from(schema.participants)
+              .where(ilike(schema.participants.collegeName, collegeScope)),
+            tx.select().from(schema.events),
+          ]);
+          const titleBySlug = new Map(dbEvents.map((ev) => [ev.slug, ev.title]));
+          const collectedRows: CollegeParticipantRow[] = [];
+          let eventEntries = 0;
+          let attendanceCount = 0;
 
-    for (const p of participants) {
-      const [reg] = await db
-        .select()
-        .from(schema.registrations)
-        .where(eq(schema.registrations.leaderParticipantId, p.id));
-      const att = await db
-        .select()
-        .from(schema.attendance)
-        .where(eq(schema.attendance.participantId, p.id));
+          for (const p of participants) {
+            const [reg] = await tx
+              .select()
+              .from(schema.registrations)
+              .where(eq(schema.registrations.leaderParticipantId, p.id));
+            const att = await tx
+              .select()
+              .from(schema.attendance)
+              .where(eq(schema.attendance.participantId, p.id));
 
-      const slugs = reg?.selectedEventSlugs ?? [];
-      totalEventEntries += slugs.length;
-      totalAttendance += att.length;
-      rows.push({
-        participantCode: p.participantCode,
-        fullName: p.fullName,
-        department: p.department,
-        yearOfStudy: p.yearOfStudy,
-        registrationStatus: reg?.status ?? "pending",
-        registeredEvents: slugs.map(
-          (s) => eventsData.find((e) => e.slug === s)?.title ?? s
-        ),
-        attendanceCount: att.length,
-      });
-    }
-  }
+            const slugs = reg?.selectedEventSlugs ?? [];
+            eventEntries += slugs.length;
+            attendanceCount += att.length;
+            collectedRows.push({
+              participantCode: p.publicId || p.participantCode,
+              fullName: p.fullName,
+              department: p.department,
+              yearOfStudy: p.yearOfStudy,
+              registrationStatus: reg?.status ?? "pending",
+              registeredEvents: slugs.map(
+                (s) => titleBySlug.get(s) ?? eventsData.find((e) => e.slug === s)?.title ?? s
+              ),
+              attendanceCount: att.length,
+            });
+          }
+          return {
+            rows: collectedRows,
+            totalEventEntries: eventEntries,
+            totalAttendance: attendanceCount,
+          };
+        })
+      : { rows: [] as CollegeParticipantRow[], totalEventEntries: 0, totalAttendance: 0 };
+
+  const { rows, totalEventEntries, totalAttendance } = summary;
 
   return (
     <main className="min-h-[75vh] bg-[var(--bg)] py-12 sm:py-16">

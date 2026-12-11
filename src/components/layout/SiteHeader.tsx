@@ -18,7 +18,6 @@ const DESKTOP_NAV = [
   { href: "/team", label: "Team" },
   { href: "/hospitality", label: "Hospitality" },
   { href: "/lookup", label: "Lookup" },
-  { href: "/login", label: "Login" },
 ] as const;
 
 const DRAWER_PUBLIC_LINKS = [
@@ -38,11 +37,7 @@ const DRAWER_PUBLIC_LINKS = [
 ] as const;
 
 const DRAWER_PORTAL_LINKS = [
-  { href: "/lookup", label: "Participant Lookup" },
-  { href: "/login", label: "Participant Login" },
-  { href: "/dashboard", label: "My Dashboard" },
-  { href: "/college-dashboard", label: "College Delegation" },
-  { href: "/admin", label: "Admin Console" },
+  { href: "/lookup", label: "Participant Portal (Lookup)" },
 ] as const;
 
 export interface SiteHeaderProps {
@@ -198,7 +193,7 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
 
           <div className="mt-4 border-t border-[var(--border-soft)] pt-4">
             <p className="px-3.5 pb-1.5 font-[family-name:var(--font-mono)] text-[11px] font-bold tracking-wider text-[var(--dim)] uppercase">
-              Participant &amp; Organizer Portals
+              Participant Portal
             </p>
             <nav aria-label="Portal links" className="flex flex-col gap-1">
               {DRAWER_PORTAL_LINKS.map((item) => {

@@ -52,15 +52,21 @@ export async function GET(request: Request) {
         .where(eq(schema.registrations.leaderParticipantId, participant.id))
         .limit(1);
 
-      const evRows = await tx
-        .select({ eventSlug: schema.eventRegistrations.eventSlug })
-        .from(schema.eventRegistrations)
-        .where(eq(schema.eventRegistrations.participantId, participant.id));
+      const [evRows, dbEvents] = await Promise.all([
+        tx
+          .select({ eventSlug: schema.eventRegistrations.eventSlug })
+          .from(schema.eventRegistrations)
+          .where(eq(schema.eventRegistrations.participantId, participant.id)),
+        tx.select({ slug: schema.events.slug, title: schema.events.title }).from(schema.events),
+      ]);
 
+      const titleBySlug = new Map(dbEvents.map((e) => [e.slug, e.title]));
       const slugs = Array.from(
         new Set([...(reg?.selectedEventSlugs ?? []), ...evRows.map((r) => r.eventSlug)])
       );
-      const eventTitles = slugs.map((s) => eventsData.find((e) => e.slug === s)?.title ?? s);
+      const eventTitles = slugs.map(
+        (s) => titleBySlug.get(s) ?? eventsData.find((e) => e.slug === s)?.title ?? s
+      );
       const displayId = participant.publicId || participant.participantCode;
 
       const qrValue = signPassPayload({

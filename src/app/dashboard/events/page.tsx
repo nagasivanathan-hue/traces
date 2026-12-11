@@ -4,7 +4,7 @@ import { ArrowRight, Users } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Badge, Card, EmptyState } from "@/components/ui";
 import { eventsData } from "@/data/events";
-import { getAuthenticatedParticipantBundle } from "@/lib/participant-session";
+import { requireParticipantBundleOrRedirect } from "@/lib/participant-session";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function DashboardEventsPage() {
-  const bundle = await getAuthenticatedParticipantBundle();
+  const bundle = await requireParticipantBundleOrRedirect("/dashboard/events");
   const registered = eventsData.filter((e) => bundle.registeredSlugs.includes(e.slug));
 
   return (

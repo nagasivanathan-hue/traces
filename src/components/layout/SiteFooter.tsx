@@ -152,32 +152,12 @@ export function SiteFooter({
 
             <div>
               <h2 className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--gold)] uppercase">
-                Portals &amp; Legal
+                Portal &amp; Legal
               </h2>
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
                   <Link href="/lookup" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Participant Lookup
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/login" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
-                    Participant Login
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/dashboard" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
-                    My Dashboard
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/college-dashboard" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
-                    College Delegation
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/admin" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
-                    Admin Console
                   </Link>
                 </li>
                 <li>

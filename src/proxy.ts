@@ -4,19 +4,31 @@ const SESSION_COOKIE_NAMES = [
   "better-auth.session_token",
   "__Secure-better-auth.session_token",
 ];
+const LOOKUP_SESSION_COOKIE = "traces27_lookup_session";
 
 function hasAuthSessionCookie(request: NextRequest): boolean {
   return SESSION_COOKIE_NAMES.some((name) => Boolean(request.cookies.get(name)?.value));
+}
+
+function hasLookupSessionCookie(request: NextRequest): boolean {
+  return Boolean(request.cookies.get(LOOKUP_SESSION_COOKIE)?.value);
 }
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isAdminApi = pathname.startsWith("/api/admin");
   const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
-  const hasSession = hasAuthSessionCookie(request);
+  const isCollegeDashboard =
+    pathname === "/college-dashboard" || pathname.startsWith("/college-dashboard/");
+  const isDashboardPage = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+  const isPrivatePortalPage = isAdminPage || isCollegeDashboard || isDashboardPage;
+  const isLookupPage = pathname === "/lookup" || pathname.startsWith("/lookup/");
+
+  const hasStaffSession = hasAuthSessionCookie(request);
+  const hasParticipantSession = hasStaffSession || hasLookupSessionCookie(request);
 
   if (isAdminApi) {
-    if (!hasSession) {
+    if (!hasStaffSession) {
       return NextResponse.json(
         { error: "Admin authentication required.", code: "UNAUTHENTICATED" },
         {
@@ -34,7 +46,16 @@ export function proxy(request: NextRequest) {
     return res;
   }
 
-  if (isAdminPage && !hasSession) {
+  if ((isAdminPage || isCollegeDashboard) && !hasStaffSession) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("next", pathname);
+    const redirectRes = NextResponse.redirect(loginUrl);
+    redirectRes.headers.set("Cache-Control", "private, no-store");
+    redirectRes.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    return redirectRes;
+  }
+
+  if (isDashboardPage && !hasParticipantSession) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     const redirectRes = NextResponse.redirect(loginUrl);
@@ -63,7 +84,7 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
   if (isAdminPage) {
-    requestHeaders.set("x-admin-session", hasSession ? "present" : "missing");
+    requestHeaders.set("x-admin-session", hasStaffSession ? "present" : "missing");
   }
 
   const response = NextResponse.next({
@@ -73,7 +94,7 @@ export function proxy(request: NextRequest) {
   });
 
   response.headers.set("Content-Security-Policy", csp);
-  if (isAdminPage) {
+  if (isPrivatePortalPage || isLookupPage) {
     response.headers.set("Cache-Control", "private, no-store");
     response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   }

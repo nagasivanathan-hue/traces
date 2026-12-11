@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Award, CheckCircle2, Trophy } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Badge, Card, EmptyState } from "@/components/ui";
-import { getAuthenticatedParticipantBundle } from "@/lib/participant-session";
+import { requireParticipantBundleOrRedirect } from "@/lib/participant-session";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function DashboardAchievementsPage() {
-  const bundle = await getAuthenticatedParticipantBundle();
+  const bundle = await requireParticipantBundleOrRedirect("/dashboard/achievements");
 
   return (
     <DashboardShell bundle={bundle}>
@@ -54,7 +54,7 @@ export default async function DashboardAchievementsPage() {
           <EmptyState
             icon={<Trophy className="h-6 w-6" aria-hidden="true" />}
             title="No published awards yet"
-            description="Official awards and participation certificates will unlock here once published by Shristhi Cultural Association administrators."
+            description="Official awards and recognition status will appear here once published by Shristhi Cultural Association administrators."
           />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">

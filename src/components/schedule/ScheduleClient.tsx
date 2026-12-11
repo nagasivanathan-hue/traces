@@ -2,10 +2,9 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, FileDown, Printer } from "lucide-react";
-import { Badge, Chip, Input, Tabs, Timeline, type TimelineEntry, useToast } from "@/components/ui";
+import { AlertTriangle, CheckCircle2, Printer } from "lucide-react";
+import { Badge, Chip, Input, Tabs, Timeline, type TimelineEntry } from "@/components/ui";
 import { siteConfig } from "@/config/site";
-import { DESIGN_PALETTE, parseHex } from "@/lib/contrast";
 import { eventsData } from "@/data/events";
 import { computeSlotStatus, type ScheduleSlot, type SlotStatus } from "@/data/schedule";
 import { analyzeScheduleConflicts } from "@/lib/shortlist";
@@ -15,7 +14,6 @@ export interface ScheduleClientProps {
   slots: ScheduleSlot[];
   registeredEventSlugs?: string[];
   defaultPersonalOnly?: boolean;
-  participantCode?: string;
 }
 
 function statusBadge(status: SlotStatus) {
@@ -38,15 +36,12 @@ export function ScheduleClient({
   slots,
   registeredEventSlugs = [],
   defaultPersonalOnly = false,
-  participantCode,
 }: ScheduleClientProps) {
-  const { pushToast } = useToast();
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [venueFilter, setVenueFilter] = useState<string>("all");
   const [onlyShortlist, setOnlyShortlist] = useState(false);
   const [onlyRegistered, setOnlyRegistered] = useState(defaultPersonalOnly);
-  const [exportingPdf, setExportingPdf] = useState(false);
   const { savedSlugs } = useShortlist();
 
   const venues = useMemo(
@@ -102,112 +97,6 @@ export function ScheduleClient({
     onlyShortlist,
     savedSlugs,
   ]);
-
-  const handleDownloadPdf = async () => {
-    setExportingPdf(true);
-    try {
-      const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
-      const toPdfRgb = (hex: string) => {
-        const c = parseHex(hex);
-        return rgb(c.r / 255, c.g / 255, c.b / 255);
-      };
-      const pdfInk = toPdfRgb(DESIGN_PALETTE.ink);
-      const pdfMuted = toPdfRgb(DESIGN_PALETTE.muted);
-      const pdfBlue = toPdfRgb(DESIGN_PALETTE.blue);
-
-      const pdfDoc = await PDFDocument.create();
-      const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
-      const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
-
-      let page = pdfDoc.addPage([595, 842]);
-      let y = 795;
-
-      page.drawText(`${siteConfig.name} 2027 — Personal Festival Schedule`, {
-        x: 42,
-        y,
-        size: 16,
-        font: fontBold,
-        color: pdfInk,
-      });
-      y -= 20;
-      const sub = `${siteConfig.dates.display} · ${siteConfig.venue}${
-        participantCode ? ` · Participant: ${participantCode}` : ""
-      }`;
-      page.drawText(sub, {
-        x: 42,
-        y,
-        size: 10,
-        font: fontRegular,
-        color: pdfMuted,
-      });
-      y -= 28;
-
-      for (const day of [1, 2] as const) {
-        const daySlots = filteredSlots
-          .filter((s) => s.day === day)
-          .sort((a, b) => new Date(a.startIso).getTime() - new Date(b.startIso).getTime());
-
-        if (y < 90) {
-          page = pdfDoc.addPage([595, 842]);
-          y = 795;
-        }
-        page.drawText(
-          day === 1 ? "Day 1 — Saturday, 23 January 2027" : "Day 2 — Sunday, 24 January 2027",
-          {
-            x: 42,
-            y,
-            size: 12,
-            font: fontBold,
-            color: pdfBlue,
-          }
-        );
-        y -= 18;
-
-        if (daySlots.length === 0) {
-          page.drawText("No events matched for this day.", {
-            x: 48,
-            y,
-            size: 10,
-            font: fontRegular,
-            color: pdfMuted,
-          });
-          y -= 20;
-        } else {
-          for (const slot of daySlots) {
-            if (y < 60) {
-              page = pdfDoc.addPage([595, 842]);
-              y = 795;
-            }
-            const cleanLine = `${slot.timeDisplay} — ${slot.title} (${slot.venue ?? "TCE Campus"})`
-              .replace(/[^\x20-\x7E]/g, "");
-            page.drawText(cleanLine.slice(0, 88), {
-              x: 48,
-              y,
-              size: 10,
-              font: fontRegular,
-              color: pdfInk,
-            });
-            y -= 16;
-          }
-          y -= 10;
-        }
-      }
-
-      const pdfBytes = await pdfDoc.save();
-      const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${participantCode ? `${participantCode}-` : "traces-2027-"}schedule.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
-      pushToast("Schedule PDF downloaded.", "success");
-    } catch {
-      pushToast("Unable to generate PDF schedule.", "error");
-    } finally {
-      setExportingPdf(false);
-    }
-  };
 
   const toTimelineItems = (day: 1 | 2): TimelineEntry[] => {
     return filteredSlots
@@ -322,20 +211,11 @@ export function ScheduleClient({
           <div className="flex flex-wrap gap-2 md:col-span-4 md:justify-end">
             <button
               type="button"
-              disabled={exportingPdf}
-              onClick={handleDownloadPdf}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
-            >
-              <FileDown className="h-4 w-4" aria-hidden="true" />
-              <span>{exportingPdf ? "Generating…" : "Download PDF"}</span>
-            </button>
-            <button
-              type="button"
               onClick={() => window.print()}
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] bg-[var(--bg)] px-4 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
-              <span>Print</span>
+              <span>Print View</span>
             </button>
           </div>
         </div>

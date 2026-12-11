@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import Script from "next/script";
 import { Calendar, Lock, LogOut, MapPin, Search } from "lucide-react";
 import { DigitalPassCard, type DigitalPassData } from "@/components/pass/DigitalPassCard";
@@ -208,14 +209,22 @@ export function LookupClient({
                   Payment: <strong className="uppercase">{participant.paymentStatus}</strong>
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 px-4 py-1.5 text-xs font-bold text-[var(--text)]"
-              >
-                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Exit Session</span>
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href="/dashboard"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-white"
+                >
+                  <span>Open Portal Dashboard</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 px-4 py-1.5 text-xs font-bold text-[var(--text)]"
+                >
+                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Exit Session</span>
+                </button>
+              </div>
             </div>
 
             <dl className="mt-5 grid gap-4 sm:grid-cols-3">

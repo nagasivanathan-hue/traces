@@ -49,7 +49,6 @@ export default async function SchedulePage() {
             <ScheduleClient
               slots={scheduleSlots}
               registeredEventSlugs={bundle.registeredSlugs}
-              participantCode={bundle.participant?.participantCode}
             />
           </div>
         </div>

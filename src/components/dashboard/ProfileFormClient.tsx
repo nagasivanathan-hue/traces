@@ -10,7 +10,6 @@ export function ProfileFormClient({
   participant: NonNullable<AuthenticatedParticipantBundle["participant"]>;
 }) {
   const { pushToast } = useToast();
-  const [phone, setPhone] = useState(participant.phone);
   const [department, setDepartment] = useState(participant.department ?? "");
   const [yearOfStudy, setYearOfStudy] = useState(participant.yearOfStudy ?? "");
   const [city, setCity] = useState(participant.city ?? "");
@@ -25,7 +24,6 @@ export function ProfileFormClient({
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          phone,
           department,
           yearOfStudy,
           city,
@@ -57,8 +55,8 @@ export function ProfileFormClient({
           </dd>
         </div>
         <div>
-          <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">Email</dt>
-          <dd className="font-semibold text-[var(--text)]">{participant.email}</dd>
+          <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">Masked Mobile</dt>
+          <dd className="font-semibold text-[var(--text)]">{participant.maskedMobile}</dd>
         </div>
         <div>
           <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">College</dt>
@@ -68,11 +66,6 @@ export function ProfileFormClient({
 
       <form onSubmit={handleSave} className="mt-6 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input
-            label="Mobile Number"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
           <Input
             label="Department"
             value={department}

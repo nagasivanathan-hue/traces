@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Calendar, CheckCircle2, QrCode, Trophy } from "lucide-react";
+import { ArrowRight, Calendar, CheckCircle2, MapPin, QrCode, Trophy } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Badge, Card } from "@/components/ui";
 import { eventsData } from "@/data/events";
-import { getAuthenticatedParticipantBundle } from "@/lib/participant-session";
+import { requireParticipantBundleOrRedirect } from "@/lib/participant-session";
 import { buildPageMetadata } from "@/lib/seo";
 import { analyzeScheduleConflicts } from "@/lib/shortlist";
 
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "Participant Dashboard",
-    description: "Manage your TRACES 2027 registration, QR pass, schedule, and achievements.",
+    description:
+      "View your TRACES 2027 registration status, competitions, timetable, and view-only verification pass.",
     path: "/dashboard",
   }),
   robots: { index: false, follow: false },
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function DashboardOverviewPage() {
-  const bundle = await getAuthenticatedParticipantBundle();
+  const bundle = await requireParticipantBundleOrRedirect("/dashboard");
   const registeredEvents = eventsData.filter((e) =>
     bundle.registeredSlugs.includes(e.slug)
   );
@@ -28,10 +29,10 @@ export default async function DashboardOverviewPage() {
 
   return (
     <DashboardShell bundle={bundle}>
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
         <Card accentVar="var(--magenta)" className="p-5">
           <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)] uppercase">
-            Registration Status
+            Payment Status
           </p>
           <p className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)] uppercase">
             {bundle.registrationStatus}
@@ -44,18 +45,26 @@ export default async function DashboardOverviewPage() {
         </Card>
         <Card accentVar="var(--blue)" className="p-5">
           <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)] uppercase">
-            Registered Events
+            Total Events
           </p>
           <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--text)]">
-            {bundle.registeredSlugs.length}
+            {bundle.counters.totalEvents}
           </p>
         </Card>
         <Card accentVar="var(--teal)" className="p-5">
           <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)] uppercase">
-            Venue Check-Ins
+            Completed
+          </p>
+          <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--aqua)]">
+            {bundle.counters.completedEvents}
+          </p>
+        </Card>
+        <Card accentVar="var(--purple)" className="p-5">
+          <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)] uppercase">
+            Remaining
           </p>
           <p className="mt-2 font-[family-name:var(--font-display)] text-3xl font-extrabold text-[var(--text)]">
-            {bundle.attendance.length}
+            {bundle.counters.remainingEvents}
           </p>
         </Card>
         <Card accentVar="var(--gold)" className="p-5">
@@ -81,16 +90,58 @@ export default async function DashboardOverviewPage() {
         </Card>
       ) : null}
 
+      <Card className="space-y-4 p-6">
+        <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
+          Registered Competitions &amp; Live Completion Status
+        </h2>
+        {bundle.eventStatuses.length === 0 ? (
+          <p className="text-sm text-[var(--text-muted)]">
+            No registered competitions found for this account yet.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {bundle.eventStatuses.map((ev) => (
+              <div
+                key={ev.slug}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)] p-4"
+              >
+                <div>
+                  <p className="font-bold text-[var(--text)]">{ev.title}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                      {ev.dateDisplay} · {ev.timeDisplay}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      {ev.venueName}
+                    </span>
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <Badge tone="paper">Reg: {ev.registrationStatus}</Badge>
+                  <Badge tone="blue">Stage: {ev.participationStatus.replace(/_/g, " ")}</Badge>
+                  <Badge tone={ev.completionStatus === "Completed" ? "teal" : "gold"}>
+                    {ev.completionStatus}
+                  </Badge>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+
       <div className="grid gap-5 md:grid-cols-3">
         <Card className="p-6">
           <div className="flex items-center gap-2 text-[var(--blue-text)]">
             <QrCode className="h-5 w-5" aria-hidden="true" />
             <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--text)]">
-              My Digital Pass
+              View-Only Verification Pass
             </h2>
           </div>
           <p className="mt-2 text-sm text-[var(--text-muted)]">
-            View your tamper-proof QR identity card and download PNG or PDF copies.
+            Display your tamper-proof QR verification pass for venue check-in. File downloads are
+            restricted to festival administrators.
           </p>
           <Link
             href="/dashboard/pass"
@@ -109,7 +160,7 @@ export default async function DashboardOverviewPage() {
             </h2>
           </div>
           <p className="mt-2 text-sm text-[var(--text-muted)]">
-            Day 1 &amp; Day 2 timeline filtered to your competitions with PDF export.
+            Day 1 &amp; Day 2 timeline filtered to your competitions with live clash checking.
           </p>
           <Link
             href="/dashboard/schedule"
