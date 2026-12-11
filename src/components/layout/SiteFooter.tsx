@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
 import { FolkBorder, InstagramIcon, TracesWordmark } from "@/components/graphics";
 import { ReplayIntroButton } from "@/components/home/ReplayIntroButton";
-import { EmailAddress, Marquee } from "@/components/ui";
+import { CopyButton, EmailAddress, Marquee } from "@/components/ui";
 import { getVerifiedAccreditations, siteConfig } from "@/config/site";
 import { teamData } from "@/data/team";
 
@@ -201,18 +201,27 @@ export function SiteFooter({
                 Contact
               </h2>
               <ul className="mt-3 space-y-2.5 text-sm">
-                <li className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 shrink-0 text-[var(--gold)]" aria-hidden="true" />
-                  <a
-                    href={siteConfig.contact.enquiryPhone.tel}
-                    className="font-medium text-[var(--ivory)] hover:text-[var(--gold)] hover:underline"
-                  >
-                    {siteConfig.contact.enquiryPhone.display}
-                  </a>
+                <li className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2">
+                    <Phone className="h-4 w-4 shrink-0 text-[var(--gold)]" aria-hidden="true" />
+                    <a
+                      href={siteConfig.contact.enquiryPhone.tel}
+                      className="font-medium text-[var(--ivory)] hover:text-[var(--gold)] hover:underline"
+                    >
+                      {siteConfig.contact.enquiryPhone.display}
+                    </a>
+                  </span>
+                  <CopyButton
+                    value={siteConfig.contact.enquiryPhone.display}
+                    label="helpline phone number"
+                  />
                 </li>
-                <li className="flex items-start gap-2">
-                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold)]" aria-hidden="true" />
-                  <EmailAddress className="break-words text-[var(--ivory)] hover:text-[var(--gold)]" />
+                <li className="flex items-center justify-between gap-2">
+                  <span className="flex items-start gap-2">
+                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold)]" aria-hidden="true" />
+                    <EmailAddress className="break-words text-[var(--ivory)] hover:text-[var(--gold)]" />
+                  </span>
+                  <CopyButton value={siteConfig.contact.email} label="official email" />
                 </li>
                 <li className="flex items-center gap-2">
                   <InstagramIcon className="h-4 w-4 shrink-0 text-[var(--gold)]" />

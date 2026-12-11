@@ -21,26 +21,48 @@ const SCREEN_ROUTES = [
 ];
 
 test.describe("P4 — Public Pages, Defects Fixed & Responsive Screenshots", () => {
-  test("verifies P0 defect fixes on Home & Events (rulebook link, FAQ answers, countdown, QR fallback)", async ({
+  test("verifies P4 defect fixes on Home & Events (F3, F4, F8, F10–F13, L7)", async ({
     page,
   }) => {
     await page.goto("/");
 
-    // No broken localhost:3000 links anywhere on Home
-    const brokenRulebooks = page.locator('a[href*="localhost:3000"]');
-    await expect(brokenRulebooks).toHaveCount(0);
+    // F3: No broken localhost:3000 or /events "Download Rulebook" links
+    await expect(page.locator('a[href*="localhost:3000"]')).toHaveCount(0);
+    await expect(
+      page.locator('a[href="/events"]', { hasText: /Download Rulebook/i })
+    ).toHaveCount(0);
+
+    // F8 & L6: Single canonical tagline only
+    await expect(page.getByText(/Celebrate Culture, Create Memories/i).first()).toBeVisible();
+    await expect(page.getByText(/Where Creativity Takes Flight/i)).toHaveCount(0);
+
+    // F13: About copy-edit removes repeated "intercollegiate"
+    const aboutSection = page.locator("#about-fest");
+    await expect(aboutSection).not.toContainText(/uniting intercollegiate talent/i);
+    await expect(aboutSection).toContainText(/uniting student talent/i);
+
+    // F12: Highlights carousel has no stray standalone "T" watermark
+    const highlightsCard = page.locator("#highlights");
+    await expect(highlightsCard).toBeVisible();
+    await expect(highlightsCard.locator("span", { hasText: /^T$/ })).toHaveCount(0);
 
     // Hero has Register, Explore Events & View Schedule CTAs
     await expect(page.getByRole("link", { name: /Explore Events/i }).first()).toBeVisible();
     await expect(page.getByRole("link", { name: /View Schedule/i }).first()).toBeVisible();
 
-    // Countdown renders numeric tiles without "--" placeholder flashes
+    // F10: Countdown renders numeric tiles without "--" placeholder flashes
     const countdown = page.getByLabel("Countdown to TRACES 2027");
     await expect(countdown).toBeVisible();
     await expect(countdown).not.toContainText("--");
 
-    // FAQ answers are actually populated (non-empty)
+    // F4: FAQ answers (fee, when-where, how-to-register) visibly render on Home and /faq
     await expect(page.getByText(/₹531/).first()).toBeVisible();
+    await expect(page.getByText(/Day 1 registration check-in opens at 08:30 AM/i).first()).toBeVisible();
+    await expect(page.getByText(/Use the official Register link/i).first()).toBeVisible();
+
+    // L7: Copy-to-clipboard button for helpline/email is present
+    await expect(page.getByRole("button", { name: /Copy helpline phone number/i }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /Copy official email/i }).first()).toBeVisible();
 
     // QR card has no stuck "Generating QR…" text
     await expect(page.getByText(/Generating QR/i)).toHaveCount(0);
@@ -49,6 +71,12 @@ test.describe("P4 — Public Pages, Defects Fixed & Responsive Screenshots", () 
     await page.goto("/events");
     await expect(page.locator('a[href*="localhost:3000"]')).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Events & Competitions");
+
+    // F4 on /faq page
+    await page.goto("/faq");
+    await expect(page.getByTestId("faq-fee-table")).toBeVisible();
+    await expect(page.getByText(/Day 1 registration check-in opens at 08:30 AM/i)).toBeVisible();
+    await expect(page.getByText(/Use the official Register link/i)).toBeVisible();
   });
 
   test("Schedule Day 1/Day 2 tabs, category/venue filters, and search work", async ({ page }) => {

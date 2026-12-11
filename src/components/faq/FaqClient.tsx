@@ -81,7 +81,7 @@ export function FaqClient({ items }: { items: FaqEntry[] }) {
           )}
           allowMultiple
           headingAs="h2"
-          defaultOpenIds={[filtered[0]?.id ?? ""]}
+          defaultOpenIds={["eligibility", "fee", "when-where", "how-to-register"]}
         />
       )}
     </div>

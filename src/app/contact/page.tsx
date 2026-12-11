@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, Mail, MapPin, MessageCircle, Phone, Users } f
 import { ContactFormClient } from "@/components/contact/ContactFormClient";
 import { InstagramIcon } from "@/components/graphics";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { Badge, Card, EmailAddress } from "@/components/ui";
+import { Badge, Card, CopyButton, EmailAddress } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 import { teamData } from "@/data/team";
 import { visitData } from "@/data/visit";
@@ -55,13 +55,19 @@ export default function ContactPage() {
               <p className="mt-2 text-sm text-[var(--text-muted)]">
                 Call directly for competition enquiries and registration assistance.
               </p>
-              <a
-                href={siteConfig.contact.enquiryPhone.tel}
-                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white hover:opacity-95"
-              >
-                <Phone className="h-4 w-4" aria-hidden="true" />
-                <span>{siteConfig.contact.enquiryPhone.display}</span>
-              </a>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <a
+                  href={siteConfig.contact.enquiryPhone.tel}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white hover:opacity-95"
+                >
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  <span>{siteConfig.contact.enquiryPhone.display}</span>
+                </a>
+                <CopyButton
+                  value={siteConfig.contact.enquiryPhone.display}
+                  label="helpline phone number"
+                />
+              </div>
             </Card>
 
             <Card accentVar="var(--magenta)" className="p-6">
@@ -74,8 +80,9 @@ export default function ContactPage() {
               <p className="mt-2 text-sm text-[var(--text-muted)]">
                 For college contingents, sponsorship proposals, and rulebook clarifications.
               </p>
-              <div className="mt-4 text-sm font-bold text-[var(--text)]">
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--text)]">
                 <EmailAddress subject={`${siteConfig.name} 2027 Enquiry`} />
+                <CopyButton value={siteConfig.contact.email} label="official email" />
               </div>
             </Card>
 

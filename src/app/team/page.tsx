@@ -6,7 +6,7 @@ import { TeamCarouselClient } from "@/components/team/TeamCarouselClient";
 import { Badge } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 import { teamData } from "@/data/team";
-import { loadPublicTeamProfiles } from "@/lib/public-data";
+import { loadPublicEvents, loadPublicTeamProfiles } from "@/lib/public-data";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,10 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function TeamPage() {
-  const staffProfiles = await loadPublicTeamProfiles();
+  const [staffProfiles, publicEvents] = await Promise.all([
+    loadPublicTeamProfiles(),
+    loadPublicEvents(),
+  ]);
 
   return (
     <>
@@ -50,7 +53,11 @@ export default async function TeamPage() {
             </Link>
           </div>
 
-          <TeamCarouselClient members={teamData} staffProfiles={staffProfiles} />
+          <TeamCarouselClient
+            members={teamData}
+            staffProfiles={staffProfiles}
+            events={publicEvents}
+          />
         </div>
       </main>
     </>

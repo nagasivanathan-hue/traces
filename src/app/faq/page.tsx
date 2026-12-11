@@ -5,9 +5,11 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge, Card, EmailAddress } from "@/components/ui";
 import { buildFeeShortLine } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
-import { faqData } from "@/data/faq";
 import { getFeatureFlags } from "@/lib/flags";
+import { loadPublicFaqs } from "@/lib/public-data";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Frequently Asked Questions",
@@ -15,8 +17,9 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/faq",
 });
 
-export default function FaqPage() {
+export default async function FaqPage() {
   const flags = getFeatureFlags();
+  const faqs = await loadPublicFaqs(flags.gstInclusive);
   return (
     <>
       <JsonLd
@@ -37,7 +40,7 @@ export default function FaqPage() {
           </p>
 
           <div className="mt-10">
-            <FaqClient items={faqData} />
+            <FaqClient items={faqs} />
           </div>
 
           <Card className="mt-10 bg-[var(--bg-alt)] p-6">

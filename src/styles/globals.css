@@ -439,7 +439,9 @@ body {
 }
 
 .group:hover .animate-marquee,
-.animate-marquee:hover {
+.group:focus-within .animate-marquee,
+.animate-marquee:hover,
+.animate-marquee:focus-within {
   animation-play-state: paused;
 }
 

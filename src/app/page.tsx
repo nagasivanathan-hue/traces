@@ -25,6 +25,7 @@ import {
   TornEdge,
   TracesWordmark,
 } from "@/components/graphics";
+import { FeeScheduleTable } from "@/components/faq/FeeScheduleTable";
 import { AddFestivalCalendarButton } from "@/components/home/AddFestivalCalendarButton";
 import { CinematicIntroGate } from "@/components/home/CinematicIntroGate";
 import { HeroIntro } from "@/components/home/HeroIntro";
@@ -35,19 +36,21 @@ import {
   Accordion,
   Badge,
   Card,
+  CopyButton,
   Countdown,
   EmailAddress,
   QRCard,
   Ribbon,
   Ticket,
 } from "@/components/ui";
+import { buildFeeShortLine } from "@/config/pricing";
 import { getVerifiedAccreditations, isRegistrationClosed, siteConfig } from "@/config/site";
-import { faqData } from "@/data/faq";
 import { getFeatureFlags } from "@/lib/flags";
 import { computeLiveScheduleWindows } from "@/lib/live-mode";
 import {
   loadParticipatingColleges,
   loadPublicEvents,
+  loadPublicFaqs,
   loadPublicSchedules,
   loadPublishedAnnouncements,
 } from "@/lib/public-data";
@@ -95,12 +98,14 @@ export default async function HomePage() {
   );
   const verifiedAccreditations = getVerifiedAccreditations();
 
-  const [publicEvents, publicSchedules, activeAnnouncements, participatingColleges] = await Promise.all([
-    loadPublicEvents(),
-    flags.liveMode ? loadPublicSchedules() : Promise.resolve([]),
-    loadPublishedAnnouncements(),
-    loadParticipatingColleges(),
-  ]);
+  const [publicEvents, publicSchedules, activeAnnouncements, participatingColleges, publicFaqs] =
+    await Promise.all([
+      loadPublicEvents(),
+      flags.liveMode ? loadPublicSchedules() : Promise.resolve([]),
+      loadPublishedAnnouncements(),
+      loadParticipatingColleges(),
+      loadPublicFaqs(flags.gstInclusive),
+    ]);
   const liveWindow = flags.liveMode
     ? computeLiveScheduleWindows(publicSchedules, now)
     : null;
@@ -119,14 +124,16 @@ export default async function HomePage() {
     width: 180,
     color: { dark: DESIGN_PALETTE.ink, light: DESIGN_PALETTE.white },
   };
+  const registerHref = flags.newRegistration ? "/register" : siteConfig.urls.registration;
+  const registerQrTarget = flags.newRegistration
+    ? `${siteConfig.urls.site}/register`
+    : siteConfig.urls.registration;
   const [regQrDataUrl, rulebookQrDataUrl] = await Promise.all([
-    QRCode.toDataURL(siteConfig.urls.registration, qrOpts),
+    QRCode.toDataURL(registerQrTarget, qrOpts),
     siteConfig.urls.rulebook
       ? QRCode.toDataURL(siteConfig.urls.rulebook, qrOpts)
       : Promise.resolve(null),
   ]);
-
-  const registerHref = flags.newRegistration ? "/register" : siteConfig.urls.registration;
 
   return (
     <>
@@ -233,9 +240,6 @@ export default async function HomePage() {
                 {siteConfig.tagline}
               </p>
             </BrushStroke>
-            <p className="mt-2 text-xs font-bold tracking-[0.24em] text-[var(--magenta-text)] uppercase sm:text-sm">
-              {siteConfig.secondaryTagline}
-            </p>
 
             <h1 className="text-display-lg text-display-gradient mt-5 max-w-full">
               {siteConfig.descriptor}
@@ -375,9 +379,10 @@ export default async function HomePage() {
             </h2>
             <p className="prose-longform mx-auto mt-5 text-base leading-relaxed text-[var(--soft)] sm:text-lg">
               Hosted at {siteConfig.college} (Since {siteConfig.since}), {siteConfig.name} is a{" "}
-              {siteConfig.subtitle.toLowerCase()} uniting intercollegiate talent across music,
-              dance, theatre, fine arts, literary competitions, and strategy events—celebrating
-              student creativity, ethics, and vibrant campus culture across two unforgettable days.
+              {siteConfig.subtitle.toLowerCase()} uniting student talent from across the nation in
+              music, dance, theatre, fine arts, literary competitions, and strategy
+              events—celebrating creativity, ethics, and vibrant campus culture across 23 &amp; 24
+              January 2027.
             </p>
 
             <div className="mt-8 grid gap-3 sm:grid-cols-4">
@@ -448,7 +453,10 @@ export default async function HomePage() {
               </h2>
             </div>
 
-            <HighlightsCarousel enableRegistration={flags.newRegistration} />
+            <HighlightsCarousel
+              enableRegistration={flags.newRegistration}
+              categoryCounts={categoryCounts}
+            />
           </div>
         </section>
 
@@ -582,14 +590,14 @@ export default async function HomePage() {
                 Register &amp; read the official rulebook
               </h2>
               <p className="mx-auto mt-2 max-w-2xl text-sm text-[var(--soft)] sm:text-base">
-                {siteConfig.registrationFee.note} Register or scan before{" "}
+                {buildFeeShortLine(flags.gstInclusive)} Register or scan before{" "}
                 {siteConfig.registrationDeadline.display}.
               </p>
             </div>
 
             <div className="mt-10 grid justify-items-center gap-6 sm:grid-cols-2">
               <QRCard
-                value={siteConfig.urls.registration}
+                value={registerQrTarget}
                 caption="SCAN TO REGISTER"
                 ctaLabel={closed ? "Registration Portal" : "Open Registration"}
                 initialDataUrl={regQrDataUrl}
@@ -747,7 +755,23 @@ export default async function HomePage() {
                 Frequently asked questions
               </h2>
               <div className="mt-6">
-                <Accordion items={faqData.slice(0, 4)} defaultOpenIds={["eligibility"]} />
+                <Accordion
+                  items={publicFaqs.slice(0, 4).map((item) =>
+                    item.id === "fee"
+                      ? {
+                          ...item,
+                          answer: (
+                            <div className="space-y-3">
+                              <p>{item.answer}</p>
+                              <FeeScheduleTable />
+                            </div>
+                          ),
+                        }
+                      : item
+                  )}
+                  allowMultiple
+                  defaultOpenIds={publicFaqs.slice(0, 4).map((item) => item.id)}
+                />
               </div>
               <div className="mt-4 flex flex-wrap gap-5">
                 <Link
@@ -811,21 +835,30 @@ export default async function HomePage() {
                   Reach the {siteConfig.name} desk
                 </h3>
                 <ul className="mt-4 space-y-2.5 text-sm">
-                  <li className="flex items-center gap-2.5">
-                    <Phone className="h-4 w-4 shrink-0 text-[var(--aqua)]" aria-hidden="true" />
-                    <a
-                      href={siteConfig.contact.enquiryPhone.tel}
-                      className="font-semibold text-[var(--aqua)] hover:text-[var(--gold)] hover:underline"
-                    >
-                      {siteConfig.contact.enquiryPhone.display}
-                    </a>
-                  </li>
-                  <li className="flex items-center gap-2.5">
-                    <Mail
-                      className="h-4 w-4 shrink-0 text-[var(--magenta-text)]"
-                      aria-hidden="true"
+                  <li className="flex items-center justify-between gap-2.5">
+                    <span className="flex items-center gap-2.5">
+                      <Phone className="h-4 w-4 shrink-0 text-[var(--aqua)]" aria-hidden="true" />
+                      <a
+                        href={siteConfig.contact.enquiryPhone.tel}
+                        className="font-semibold text-[var(--aqua)] hover:text-[var(--gold)] hover:underline"
+                      >
+                        {siteConfig.contact.enquiryPhone.display}
+                      </a>
+                    </span>
+                    <CopyButton
+                      value={siteConfig.contact.enquiryPhone.display}
+                      label="helpline phone number"
                     />
-                    <EmailAddress className="font-semibold text-[var(--ivory)] hover:text-[var(--gold)]" />
+                  </li>
+                  <li className="flex items-center justify-between gap-2.5">
+                    <span className="flex items-center gap-2.5">
+                      <Mail
+                        className="h-4 w-4 shrink-0 text-[var(--magenta-text)]"
+                        aria-hidden="true"
+                      />
+                      <EmailAddress className="font-semibold text-[var(--ivory)] hover:text-[var(--gold)]" />
+                    </span>
+                    <CopyButton value={siteConfig.contact.email} label="official email" />
                   </li>
                   <li className="flex items-center gap-2.5">
                     <InstagramIcon className="h-4 w-4 shrink-0 text-[var(--violet-text)]" />

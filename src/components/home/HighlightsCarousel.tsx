@@ -19,10 +19,12 @@ interface HighlightSlide {
 
 export function HighlightsCarousel({
   enableRegistration = false,
+  categoryCounts,
 }: {
   enableRegistration?: boolean;
+  categoryCounts?: Record<string, number>;
 }) {
-  const counts = getEventsCountByCategory();
+  const counts = categoryCounts ?? getEventsCountByCategory();
   const registerHref = enableRegistration ? "/register" : siteConfig.urls.registration;
   const slides: HighlightSlide[] = [
     {
@@ -119,12 +121,6 @@ export function HighlightsCarousel({
           accentVar={current.accentVar}
           className="relative flex-1 overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 text-left text-[var(--text)] shadow-[var(--shadow-2)] sm:p-10"
         >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-6 bottom-2 font-[family-name:var(--font-display)] text-7xl font-black text-[var(--text)]/[0.04] select-none sm:text-8xl"
-          >
-            T
-          </span>
           <div className="relative z-10 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge tone="gold">{current.eyebrow}</Badge>

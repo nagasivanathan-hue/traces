@@ -18,6 +18,7 @@ import { EventsExplorerClient } from "@/components/events/EventsExplorerClient";
 import { PaintBlob } from "@/components/graphics";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge, Card } from "@/components/ui";
+import { buildFeeShortLine } from "@/config/pricing";
 import { isRegistrationClosed, siteConfig } from "@/config/site";
 import { EVENT_STATUS_LABELS, eventsData, getEventStatus } from "@/data/events";
 import { getFeatureFlags } from "@/lib/flags";
@@ -52,7 +53,8 @@ export async function generateMetadata({ params }: EventSlugPageProps): Promise<
     });
   }
 
-  const event = eventsData.find((e) => e.slug === slug);
+  const allEvents = await loadPublicEvents();
+  const event = allEvents.find((e) => e.slug === slug);
   if (event) {
     return buildPageMetadata({
       title: event.title,
@@ -284,6 +286,28 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
                   <p className="mt-1 text-sm text-[var(--text-muted)]">{event.eligibility}</p>
                 </div>
               ) : null}
+
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-[var(--radius-md)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)] p-4">
+                  <h3 className="font-[family-name:var(--font-display)] text-sm font-extrabold text-[var(--text)] uppercase">
+                    Reporting Time &amp; Venue Check-In
+                  </h3>
+                  <p className="mt-1 text-sm text-[var(--text-muted)]">
+                    Report at {event.venue ?? "the designated venue"} at least 30 minutes prior to{" "}
+                    {event.timeDisplay ?? "the scheduled stage slot"} with your valid College ID
+                    card and TRACESTONE_27 verification ID.
+                  </p>
+                </div>
+                <div className="rounded-[var(--radius-md)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)] p-4">
+                  <h3 className="font-[family-name:var(--font-display)] text-sm font-extrabold text-[var(--text)] uppercase">
+                    Registration Instructions
+                  </h3>
+                  <p className="mt-1 text-sm text-[var(--text-muted)]">
+                    {buildFeeShortLine(flags.gstInclusive)} Complete registration before{" "}
+                    {siteConfig.registrationDeadline.display}.
+                  </p>
+                </div>
+              </div>
 
               {event.objectives ? (
                 <div className="mt-5">

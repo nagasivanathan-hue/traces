@@ -5,9 +5,11 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge, Card, EmptyState } from "@/components/ui";
 import { isRegistrationClosed, siteConfig } from "@/config/site";
 import { proshowsData } from "@/data/proshows";
-import { scheduleData } from "@/data/schedule";
 import { getFeatureFlags } from "@/lib/flags";
+import { loadPublicSchedules } from "@/lib/public-data";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Proshows & Evening Stage",
@@ -15,11 +17,12 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/proshows",
 });
 
-export default function ProshowsPage() {
+export default async function ProshowsPage() {
   const closed = isRegistrationClosed();
   const flags = getFeatureFlags();
   const registerHref = flags.newRegistration ? "/register" : siteConfig.urls.registration;
-  const stageHighlights = scheduleData.filter(
+  const scheduleSlots = await loadPublicSchedules();
+  const stageHighlights = scheduleSlots.filter(
     (slot) => slot.highlight && slot.venue === "Main Stage"
   );
 

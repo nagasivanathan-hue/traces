@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Phone, Users } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
-import { eventsData } from "@/data/events";
 import type { OrganiserMember } from "@/data/team";
-import type { PublicStaffProfile } from "@/lib/public-data";
+import type { PublicEventItem, PublicStaffProfile } from "@/lib/public-data";
 
 interface TeamGroupMember {
   id: string;
@@ -27,9 +26,11 @@ interface TeamGroup {
 export function TeamCarouselClient({
   members,
   staffProfiles = [],
+  events = [],
 }: {
   members: OrganiserMember[];
   staffProfiles?: PublicStaffProfile[];
+  events?: PublicEventItem[];
 }) {
   const students = members.filter((m) => m.group === "Students in Charge");
   const staticFaculty = members.filter((m) => m.group === "Faculty Coordinators");
@@ -50,14 +51,27 @@ export function TeamCarouselClient({
           photoUrl: f.photoUrl,
         }));
 
-  const eventCoordinators = eventsData.flatMap((ev) =>
-    ev.coordinators.map((c, idx) => ({
-      id: `${ev.slug}-${idx}`,
-      name: c.name,
-      role: `${ev.title}${ev.club ? ` · ${ev.club} Club` : ""}`,
-      phone: c.phone,
-    }))
-  );
+  const eventCoordinators = events.flatMap((ev) => {
+    if (ev.coordinators.length > 0) {
+      return ev.coordinators.map((c, idx) => ({
+        id: `${ev.slug}-${idx}`,
+        name: c.name,
+        role: `${ev.title}${ev.club ? ` · ${ev.club} Club` : ""}`,
+        phone: c.phone,
+      }));
+    }
+    if (ev.coordinatorName) {
+      return [
+        {
+          id: `${ev.slug}-db`,
+          name: ev.coordinatorName,
+          role: `${ev.title}${ev.club ? ` · ${ev.club} Club` : ""}`,
+          phone: ev.coordinatorContact ?? undefined,
+        },
+      ];
+    }
+    return [];
+  });
 
   const groups: TeamGroup[] = [
     {

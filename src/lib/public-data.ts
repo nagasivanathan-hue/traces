@@ -1,6 +1,9 @@
 import { asc, desc, eq } from "drizzle-orm";
+import { buildFeeFaqAnswer } from "@/config/pricing";
+import { siteConfig } from "@/config/site";
 import { announcementsData, type AnnouncementItem } from "@/data/announcements";
 import { eventsData, type EventItem, type EventLifecycleStatus } from "@/data/events";
+import { faqData, type FaqCategory, type FaqEntry } from "@/data/faq";
 import { scheduleData, type ScheduleSlot } from "@/data/schedule";
 import { isDatabaseConfigured } from "@/db";
 import { withRlsContext } from "@/db/rls";
@@ -247,5 +250,48 @@ export async function loadPublicTeamProfiles(): Promise<PublicStaffProfile[]> {
     );
   } catch {
     return [];
+  }
+}
+
+export async function loadPublicFaqs(gstInclusive = false): Promise<FaqEntry[]> {
+  const canonicalById: Record<string, string> = {
+    fee: buildFeeFaqAnswer(gstInclusive),
+    "when-where": `${siteConfig.name} takes place on ${siteConfig.dates.display} at ${siteConfig.venueFull}. Day 1 registration check-in opens at 08:30 AM at the College Entrance.`,
+    "how-to-register": `Use the official Register link or scan the registration QR code on this site before ${siteConfig.registrationDeadline.display}.`,
+    deadline: `Registrations close on ${siteConfig.registrationDeadline.display} (end of day IST).`,
+    enquiries: `For enquiries, call ${siteConfig.contact.enquiryPhone.display}, email ${siteConfig.contact.email}, or message ${siteConfig.contact.instagram.handle} on Instagram.`,
+  };
+
+  if (!isDatabaseConfigured()) {
+    return faqData.map((item) => ({
+      ...item,
+      answer: canonicalById[item.id] ?? item.answer,
+    }));
+  }
+
+  try {
+    const dbRows = await withRlsContext({ role: "anon" }, (tx) =>
+      tx
+        .select()
+        .from(schema.faqs)
+        .orderBy(asc(schema.faqs.sortOrder), asc(schema.faqs.id))
+    );
+    if (dbRows.length === 0) {
+      return faqData.map((item) => ({
+        ...item,
+        answer: canonicalById[item.id] ?? item.answer,
+      }));
+    }
+    return dbRows.map((row) => ({
+      id: row.id,
+      category: row.category as FaqCategory,
+      question: row.question,
+      answer: canonicalById[row.id] ?? row.answer,
+    }));
+  } catch {
+    return faqData.map((item) => ({
+      ...item,
+      answer: canonicalById[item.id] ?? item.answer,
+    }));
   }
 }
