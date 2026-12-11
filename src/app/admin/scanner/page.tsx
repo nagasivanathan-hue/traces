@@ -5,9 +5,9 @@ import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { AdminMfaSetupCard } from "@/components/admin/AdminMfaSetupCard";
 import { QrScannerClient } from "@/components/admin/QrScannerClient";
 import { Badge, Card } from "@/components/ui";
-import { eventsData } from "@/data/events";
 import { evaluateAdminAccess } from "@/lib/admin-guard";
 import { getSessionUser, isAuthConfigured } from "@/lib/auth";
+import { loadPublicEvents } from "@/lib/public-data";
 import { canScanEvent } from "@/lib/rbac";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -33,6 +33,8 @@ export default async function AdminScannerPage() {
     allowPendingMfaSetup: true,
   });
   const mfaRequiredPending = adminEval.ok && !adminEval.user.mfaSatisfied;
+  const publicEvents =
+    adminEval.ok && !mfaRequiredPending ? await loadPublicEvents() : [];
 
   return (
     <main className="min-h-[75vh] bg-[var(--bg)] py-12 sm:py-16">
@@ -94,7 +96,7 @@ export default async function AdminScannerPage() {
         ) : mfaRequiredPending ? (
           <AdminMfaSetupCard email={adminEval.user.email} />
         ) : (
-          <QrScannerClient events={eventsData} />
+          <QrScannerClient events={publicEvents} />
         )}
       </div>
     </main>

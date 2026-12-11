@@ -160,11 +160,18 @@ export function LiveFestModeStrip({
             <span>Help Desk</span>
           </Link>
           <Link
+            href="/results"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ivory)]/25 bg-[var(--surface)] px-3.5 py-1.5 text-[var(--ivory)] hover:border-[var(--gold)]"
+          >
+            <Trophy className="h-3.5 w-3.5 text-[var(--gold)]" aria-hidden="true" />
+            <span>Results</span>
+          </Link>
+          <Link
             href="/leaderboard"
             className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ivory)]/25 bg-[var(--surface)] px-3.5 py-1.5 text-[var(--ivory)] hover:border-[var(--gold)]"
           >
             <Trophy className="h-3.5 w-3.5 text-[var(--gold)]" aria-hidden="true" />
-            <span>Live Leaderboard &amp; Results</span>
+            <span>Live Leaderboard</span>
             <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         </div>

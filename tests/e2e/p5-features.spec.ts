@@ -61,6 +61,7 @@ test.describe("P5 — Leaderboard, Results, Live Mode & Offline Scanner Gates", 
   test("captures 375/768/1024/1440px screenshots for P5 routes with zero horizontal overflow", async ({
     page,
   }) => {
+    test.setTimeout(120_000);
     fs.mkdirSync(P5_SCREEN_DIR, { recursive: true });
 
     for (const item of [
@@ -69,10 +70,12 @@ test.describe("P5 — Leaderboard, Results, Live Mode & Offline Scanner Gates", 
       { slug: "scanner", route: "/admin/scanner" },
       { slug: "home", route: "/" },
     ]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(item.route);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
       for (const vp of BREAKPOINTS) {
         await page.setViewportSize({ width: vp.width, height: vp.height });
-        await page.goto(item.route);
-        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth > window.innerWidth

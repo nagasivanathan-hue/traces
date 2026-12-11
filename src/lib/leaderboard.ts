@@ -243,7 +243,12 @@ export function computeLeaderboardStandings(
         reversesLedgerId: le.reversesLedgerId,
       });
     }
-    bucket.history.sort((a, b) => b.id.localeCompare(a.id));
+    bucket.history.sort((a, b) => {
+      const aNum = Number(a.id.replace(/^\D+/, "")) || 0;
+      const bNum = Number(b.id.replace(/^\D+/, "")) || 0;
+      if (aNum !== bNum) return bNum - aNum;
+      return b.id.localeCompare(a.id);
+    });
   }
 
   const sorted = Array.from(buckets.values()).sort(
