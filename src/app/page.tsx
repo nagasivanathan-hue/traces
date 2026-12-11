@@ -32,7 +32,7 @@ import { CinematicIntroGate } from "@/components/home/CinematicIntroGate";
 import { HeroIntro } from "@/components/home/HeroIntro";
 import { HighlightsCarousel } from "@/components/home/HighlightsCarousel";
 import { LiveFestModeStrip } from "@/components/home/LiveFestModeStrip";
-import { PawTraceField } from "@/components/home/PawTraceField";
+import { PawTraceGate } from "@/components/home/PawTraceGate";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   Accordion,
@@ -143,7 +143,7 @@ export default async function HomePage() {
       <JsonLd data={buildFestivalEventJsonLd()} />
 
       <CinematicIntroGate enabled={flags.intro} />
-      <PawTraceField />
+      <PawTraceGate />
 
       <main className="relative overflow-hidden bg-[var(--bg)] text-[var(--text-body)]">
         {/* Decorative folk side borders on larger viewports */}
@@ -182,11 +182,11 @@ export default async function HomePage() {
           data-hero-trace-zone="true"
           className="relative z-10 flex min-h-[calc(100svh-5.5rem)] flex-col items-center justify-center overflow-hidden bg-[var(--night)] px-4 pt-10 pb-14 text-center text-[var(--ivory)] sm:px-10 sm:pt-14 sm:pb-20 md:px-16"
         >
-          {/* Drifting Pre-Rendered Temple Radial Wash (transform/opacity only, disabled under reduced-motion) */}
+          {/* Temple Radial Temple Wash */}
           <div
             aria-hidden="true"
             style={{ backgroundImage: "var(--wash-hero)" }}
-            className="pointer-events-none absolute -inset-12 animate-aurora"
+            className="pointer-events-none absolute inset-0"
           />
 
           {/* Faint Temple-Stone / Kolam Geometric Line Pattern at 6% */}
@@ -195,16 +195,15 @@ export default async function HomePage() {
             className="temple-pattern pointer-events-none absolute inset-0"
           />
 
-          {/* 5% Grain Noise Layer */}
-          <svg
+          {/* Subtle 5% Warm Grain Dot Texture (zero SVG filter CPU cost) */}
+          <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.05] mix-blend-screen"
-          >
-            <filter id="night-grain">
-              <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
-            </filter>
-            <rect width="100%" height="100%" filter="url(#night-grain)" />
-          </svg>
+            style={{
+              backgroundImage: "radial-gradient(rgba(var(--rgb-cream), 0.25) 0.75px, transparent 0.75px)",
+              backgroundSize: "12px 12px",
+            }}
+            className="pointer-events-none absolute inset-0 opacity-[0.05]"
+          />
 
           {/* 16 Sparse Atmospheric Ember Dots */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">

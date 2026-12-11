@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { siteConfig } from "@/config/site";
+import { BASE_FEE_PAISE } from "@/config/pricing";
+import { isRegistrationClosed, siteConfig } from "@/config/site";
 import type { EventItem } from "@/data/events";
 
 export function buildPageMetadata({
@@ -57,7 +58,9 @@ export function buildOrganizationJsonLd() {
   };
 }
 
-export function buildFestivalEventJsonLd() {
+export function buildFestivalEventJsonLd(now: Date = new Date()) {
+  const closed = isRegistrationClosed(now);
+  const lowPriceInr = Math.round(BASE_FEE_PAISE / 100);
   return {
     "@context": "https://schema.org",
     "@type": "Festival",
@@ -82,10 +85,21 @@ export function buildFestivalEventJsonLd() {
       name: siteConfig.presentedBy,
       url: siteConfig.urls.site,
     },
+    offers: {
+      "@type": "Offer",
+      price: lowPriceInr,
+      lowPrice: lowPriceInr,
+      priceCurrency: "INR",
+      availability: closed ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+      validThrough: siteConfig.registrationDeadline.iso,
+      url: siteConfig.urls.registration,
+    },
   };
 }
 
-export function buildSingleEventJsonLd(event: EventItem) {
+export function buildSingleEventJsonLd(event: EventItem, now: Date = new Date()) {
+  const closed = isRegistrationClosed(now);
+  const lowPriceInr = Math.round(BASE_FEE_PAISE / 100);
   const start =
     event.startIso ??
     (event.day === 1 ? "2027-01-23T09:00:00+05:30" : "2027-01-24T09:00:00+05:30");
@@ -113,15 +127,15 @@ export function buildSingleEventJsonLd(event: EventItem) {
     },
   };
 
-  if (typeof event.feeInr === "number" && event.feeInr > 0) {
-    base.offers = {
-      "@type": "Offer",
-      price: event.feeInr,
-      priceCurrency: "INR",
-      availability: "https://schema.org/InStock",
-      url: siteConfig.urls.registration,
-    };
-  }
+  base.offers = {
+    "@type": "Offer",
+    price: lowPriceInr,
+    lowPrice: lowPriceInr,
+    priceCurrency: "INR",
+    availability: closed ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+    validThrough: siteConfig.registrationDeadline.iso,
+    url: siteConfig.urls.registration,
+  };
 
   return base;
 }

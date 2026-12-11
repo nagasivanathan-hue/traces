@@ -17,7 +17,7 @@ export function FloatingFestUtilities({
       {/* Mobile Sticky Action Bar (Register + Rulebook + Call) */}
       <nav
         aria-label="Mobile quick fest bar"
-        className="no-print dark-surface fixed inset-x-0 bottom-0 z-[var(--z-sticky)] grid grid-cols-3 gap-2 border-t border-[var(--gold)]/35 bg-[var(--night-deep)]/95 px-3 py-2 text-[var(--ivory)] backdrop-blur-md sm:hidden"
+        className="no-print dark-surface fixed inset-x-0 bottom-0 z-[var(--z-sticky)] grid grid-cols-3 gap-2 border-t border-[var(--gold)]/35 bg-[var(--night-deep)] px-3 py-2 text-[var(--ivory)] sm:hidden"
       >
         {enableRegistration ? (
           <Link

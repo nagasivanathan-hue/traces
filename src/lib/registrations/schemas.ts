@@ -66,6 +66,7 @@ export const createOrderPayloadSchema = z
       error: "Consent to Terms, Privacy, and Refund Policy is required",
     }),
     consentVersion: z.literal(CONSENT_VERSION),
+    turnstileToken: z.string().trim().optional(),
   })
   .refine(
     (v) => Boolean(v.collegeId || (v.collegeOther && v.collegeOther.trim().length >= 2)),

@@ -15,7 +15,7 @@ export default function NotFound() {
       <div className="relative z-10 mx-auto max-w-xl rounded-[var(--radius-lg)] border border-[var(--border-strong)]/40 bg-[var(--surface-card)] p-8 text-center shadow-[var(--shadow-3)] sm:p-12">
         <div className="mx-auto mb-6 inline-block rounded-[var(--radius-md)] bg-[var(--ivory)] px-5 py-2.5">
           <div className="w-40">
-            <TracesWordmark />
+            <TracesWordmark sizes="160px" />
           </div>
         </div>
         <div className="mx-auto mb-4 flex justify-center">

@@ -17,7 +17,10 @@
     "test:e2e": "playwright test",
     "check:brand": "node scripts/check-hygiene.mjs",
     "db:migrate": "node scripts/db-migrate.mjs",
-    "db:seed": "node scripts/db-seed.mjs"
+    "db:seed": "node scripts/db-seed.mjs",
+    "db:backup": "node scripts/db-backup.mjs",
+    "dpdp:purge": "node scripts/dpdp-purge.mjs",
+    "test:load": "node scripts/load-test.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.2",

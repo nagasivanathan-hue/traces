@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { asc, desc, eq } from "drizzle-orm";
 import { buildFeeFaqAnswer } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
@@ -51,7 +52,22 @@ function toVenueSlug(name: string): string {
     .replace(/(^-|-$)/g, "");
 }
 
+function runCachedCatalog<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  if (process.env.VITEST || process.env.NODE_ENV === "test") {
+    return fn();
+  }
+  const cachedFn = unstable_cache(fn, [`traces-public-catalog-${key}`], {
+    revalidate: 30,
+    tags: ["public-catalog"],
+  });
+  return cachedFn();
+}
+
 export async function loadPublicEvents(): Promise<PublicEventItem[]> {
+  return runCachedCatalog("events", _loadPublicEvents);
+}
+
+async function _loadPublicEvents(): Promise<PublicEventItem[]> {
   if (!isDatabaseConfigured()) {
     return eventsData;
   }
@@ -115,6 +131,10 @@ export async function loadPublicEvents(): Promise<PublicEventItem[]> {
 }
 
 export async function loadPublicSchedules(): Promise<ScheduleSlot[]> {
+  return runCachedCatalog("schedules", _loadPublicSchedules);
+}
+
+async function _loadPublicSchedules(): Promise<ScheduleSlot[]> {
   if (!isDatabaseConfigured()) {
     return scheduleData;
   }
@@ -145,6 +165,10 @@ export async function loadPublicSchedules(): Promise<ScheduleSlot[]> {
 }
 
 export async function loadPublicVenues(): Promise<PublicVenueItem[]> {
+  return runCachedCatalog("venues", _loadPublicVenues);
+}
+
+async function _loadPublicVenues(): Promise<PublicVenueItem[]> {
   const [events, slots] = await Promise.all([loadPublicEvents(), loadPublicSchedules()]);
 
   let dbVenues: Array<typeof schema.venues.$inferSelect> = [];
@@ -189,6 +213,10 @@ export async function loadPublicVenues(): Promise<PublicVenueItem[]> {
 }
 
 export async function loadParticipatingColleges(): Promise<ParticipatingCollegeItem[]> {
+  return runCachedCatalog("colleges", _loadParticipatingColleges);
+}
+
+async function _loadParticipatingColleges(): Promise<ParticipatingCollegeItem[]> {
   if (!isDatabaseConfigured()) return [];
   try {
     return await withRlsContext({ role: "anon" }, (tx) =>
@@ -208,6 +236,10 @@ export async function loadParticipatingColleges(): Promise<ParticipatingCollegeI
 }
 
 export async function loadPublishedAnnouncements(): Promise<AnnouncementItem[]> {
+  return runCachedCatalog("announcements", _loadPublishedAnnouncements);
+}
+
+async function _loadPublishedAnnouncements(): Promise<AnnouncementItem[]> {
   if (!isDatabaseConfigured()) return announcementsData;
   try {
     const rows = await withRlsContext({ role: "anon" }, (tx) =>
@@ -232,6 +264,10 @@ export async function loadPublishedAnnouncements(): Promise<AnnouncementItem[]> 
 }
 
 export async function loadPublicTeamProfiles(): Promise<PublicStaffProfile[]> {
+  return runCachedCatalog("team", _loadPublicTeamProfiles);
+}
+
+async function _loadPublicTeamProfiles(): Promise<PublicStaffProfile[]> {
   if (!isDatabaseConfigured()) return [];
   try {
     return await withRlsContext({ role: "anon" }, (tx) =>
@@ -254,6 +290,12 @@ export async function loadPublicTeamProfiles(): Promise<PublicStaffProfile[]> {
 }
 
 export async function loadPublicFaqs(gstInclusive = false): Promise<FaqEntry[]> {
+  return runCachedCatalog(`faqs-${gstInclusive ? "gst" : "base"}`, () =>
+    _loadPublicFaqs(gstInclusive)
+  );
+}
+
+async function _loadPublicFaqs(gstInclusive = false): Promise<FaqEntry[]> {
   const canonicalById: Record<string, string> = {
     fee: buildFeeFaqAnswer(gstInclusive),
     "when-where": `${siteConfig.name} takes place on ${siteConfig.dates.display} at ${siteConfig.venueFull}. Day 1 registration check-in opens at 08:30 AM at the College Entrance.`,

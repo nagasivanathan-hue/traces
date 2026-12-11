@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
 import { siteConfig } from "@/config/site";
-import { getEventsCountByCategory } from "@/data/events";
 
 interface HighlightSlide {
   id: string;
@@ -24,7 +23,7 @@ export function HighlightsCarousel({
   enableRegistration?: boolean;
   categoryCounts?: Record<string, number>;
 }) {
-  const counts = categoryCounts ?? getEventsCountByCategory();
+  const counts = categoryCounts ?? {};
   const registerHref = enableRegistration ? "/register" : siteConfig.urls.registration;
   const slides: HighlightSlide[] = [
     {
@@ -156,8 +155,8 @@ export function HighlightsCarousel({
         </button>
       </div>
 
-      {/* Dot indicators */}
-      <div className="mt-5 flex justify-center gap-2" role="tablist" aria-label="Highlights slides">
+      {/* Dot indicators (44px accessible hit target around visual pill) */}
+      <div className="mt-4 flex flex-wrap justify-center gap-1" role="tablist" aria-label="Highlights slides">
         {slides.map((s, idx) => (
           <button
             key={s.id}
@@ -166,10 +165,17 @@ export function HighlightsCarousel({
             aria-selected={idx === index}
             aria-label={`Highlight ${idx + 1}: ${s.title}`}
             onClick={() => setIndex(idx)}
-            className={`h-2.5 rounded-full transition-all ${
-              idx === index ? "w-8 bg-[var(--magenta-deep)]" : "w-2.5 bg-[var(--ink)]/25 hover:bg-[var(--raised)]/45"
-            }`}
-          />
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:outline-offset-2"
+          >
+            <span
+              aria-hidden="true"
+              className={`block h-2.5 rounded-full transition-all ${
+                idx === index
+                  ? "w-8 bg-[var(--amber)]"
+                  : "w-2.5 bg-[var(--stone)]/45 hover:bg-[var(--gold)]/70"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>
