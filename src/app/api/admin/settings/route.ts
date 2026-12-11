@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { getDb, isDatabaseConfigured } from "@/db";
+import { isDatabaseConfigured } from "@/db";
+import { withRlsContext } from "@/db/rls";
 import * as schema from "@/db/schema";
 import { requireAdminApiUser } from "@/lib/admin-guard";
 import { recordAuditLog } from "@/lib/audit";
-import { canManageEventsAndSchedule } from "@/lib/rbac";
+import { canPublishResults, resolveAdminRlsContext } from "@/lib/rbac";
 
 const settingsSchema = z.object({
   transitionBufferMinutes: z.number().int().min(0).max(120),
@@ -16,7 +17,7 @@ const settingsSchema = z.object({
 });
 
 export async function PATCH(request: Request) {
-  const gate = await requireAdminApiUser({ permissionCheck: canManageEventsAndSchedule });
+  const gate = await requireAdminApiUser({ permissionCheck: canPublishResults });
   if ("response" in gate) return gate.response;
   const user = gate.user;
   if (!isDatabaseConfigured()) {
@@ -29,35 +30,35 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Invalid settings." }, { status: 400 });
   }
 
-  const db = getDb();
-  const [before] = await db
-    .select()
-    .from(schema.festivalSettings)
-    .where(eq(schema.festivalSettings.key, "default"));
+  const { before, updated } = await withRlsContext(
+    resolveAdminRlsContext(user),
+    async (tx) => {
+      const [prev] = await tx
+        .select()
+        .from(schema.festivalSettings)
+        .where(eq(schema.festivalSettings.key, "default"));
 
-  const [updated] = await db
-    .insert(schema.festivalSettings)
-    .values({
-      key: "default",
-      ...parsed.data,
-      updatedByUserId: user.id,
-      updatedAt: new Date(),
-    })
-    .onConflictDoUpdate({
-      target: schema.festivalSettings.key,
-      set: {
-        ...parsed.data,
-        updatedByUserId: user.id,
-        updatedAt: new Date(),
-      },
-    })
-    .returning();
+      const [row] = await tx
+        .insert(schema.festivalSettings)
+        .values({
+          key: "default",
+          ...parsed.data,
+          updatedByUserId: user.id,
+          updatedAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: schema.festivalSettings.key,
+          set: {
+            ...parsed.data,
+            updatedByUserId: user.id,
+            updatedAt: new Date(),
+          },
+        })
+        .returning();
 
-  // Also ensure existing rows match cleanly if key existed
-  await db
-    .update(schema.festivalSettings)
-    .set({ ...parsed.data, updatedByUserId: user.id, updatedAt: new Date() })
-    .where(eq(schema.festivalSettings.key, "default"));
+      return { before: prev, updated: row };
+    }
+  );
 
   await recordAuditLog({
     actorUserId: user.id,

@@ -1,101 +1,98 @@
-# TRACES '27 — P0 Master Platform Inspection & Upgrade Plan
+# TRACES '27 — Upgrade & Hardening Plan (`v3.1`)
 
-> **Audit Date**: 2026-12-09 (Asia/Kolkata)  
-> **Live Production Inspected**: https://traces-2027.vercel.app (branch `master`, commit `a2aba90`)  
-> **Planning Branch**: `docs/p0-inspect-plan`  
-> **Status**: P0 Inspection & Plan Complete — **zero application code modified in P0**
-
----
-
-## 1. Current Architecture & Stack Inventory
-
-| Layer | Current Implementation | Exact Evidence |
-|---|---|---|
-| **Framework & Runtime** | Next.js `16.5.1` (Webpack build mode `next build --webpack`), React `19.3.1`, TypeScript `5.9.3` (`strict`) | [package.json](file:///c:/Users/ELCOT/Downloads/traces%20web/package.json), [next.config.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/next.config.ts) |
-| **Router & Middleware** | App Router (`src/app/**`, 63 routes), Next.js 16 Proxy middleware generating per-request CSP nonces | [src/proxy.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/proxy.ts), [src/app/layout.tsx](file:///c:/Users/ELCOT/Downloads/traces%20web/src/app/layout.tsx) |
-| **Styling System** | Tailwind CSS `4.3.5` (`@tailwindcss/postcss`, `@theme inline`) with **Light Ivory Editorial** CSS variables (`theme/traces-palette`) in `globals.css` + WCAG 2.1 AA tests (`37/37` passing) | [src/styles/globals.css](file:///c:/Users/ELCOT/Downloads/traces%20web/src/styles/globals.css), [src/lib/contrast.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/lib/contrast.ts) |
-| **Data Storage** | Hybrid: Public pages (`/events`, `/events/[slug]`, `/schedule`, `/explore`, `/team`, `/faq`, `/sponsors`, `/gallery`, `/visit`) currently read static TS files in `src/data/*.ts`; `/leaderboard`, `/lookup`, `/register`, `/dashboard/*`, `/college-dashboard`, `/admin/*` query PostgreSQL via Drizzle ORM `0.45.4` | [src/data/](file:///c:/Users/ELCOT/Downloads/traces%20web/src/data/events.ts), [src/db/schema.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/db/schema.ts) |
-| **Database & Storage** | **Neon Postgres** (`@neondatabase/serverless` `1.2.2`, 18+ Drizzle tables, no Row Level Security policies active yet) + **Vercel Blob** (`@vercel/blob` `2.9.0`). Supabase env keys exist in `src/lib/env.ts` & `.env.example` as empty strings, unused at runtime | [src/db/index.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/db/index.ts), `vercel env ls` |
-| **Authentication & RBAC** | `better-auth` `1.7.30` (email+password, Drizzle adapter, cookie sessions) + custom `admin_roles` table; MFA & email allowlist not yet enforced; `/lookup` uses `TRACES27-XXXXX` + email verification | [src/lib/auth.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/lib/auth.ts), [src/lib/rbac.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/lib/rbac.ts) |
-| **Registration & Payments** | External Google Form (`https://forms.gle/A482mAVn6yXdbnBt6`) in code fallback (`ENABLE_REGISTRATION=false`), **HOWEVER `ENABLE_REGISTRATION` is currently enabled in Vercel Production** routing Hero/Header CTAs to `/register` where `/api/registrations` writes directly without Razorpay payment verification or Turnstile | [src/app/api/registrations/route.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/app/api/registrations/route.ts), [src/config/site.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/config/site.ts) |
-| **Env & Deployment** | Zod schema in `src/lib/env.ts`; Vercel project `traces-2027` (`https://traces-2027.vercel.app`) has `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `PASS_SIGNING_SECRET`, `NEXT_PUBLIC_SITE_URL`, and `ENABLE_REGISTRATION` configured | [src/lib/env.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/lib/env.ts), [.env.example](file:///c:/Users/ELCOT/Downloads/traces%20web/.env.example) |
-| **Security Package Check** | `npm audit` currently reports **8 vulnerabilities (4 moderate, 4 high, 0 critical)** | `npm audit --json` |
+> **Plan Date:** 2026-12-11 (Asia/Kolkata)  
+> **Reference Audit:** [docs/AUDIT.md](file:///c:/Users/ELCOT/Downloads/traces%20web/docs/AUDIT.md)  
+> **Branching Strategy:** Reconcile/commit clean baseline on feature branch; execute **strictly one named phase at a time** (`P1` -> `P2` -> `P3` -> `P4` -> `P5` -> `P6` -> `P7` -> optional `P8`) on feature branches with small conventional commits and Vercel Previews; never push to `main`/`master` without owner merge approval.
 
 ---
 
-## 2. Live & Codebase Defect Reproduction (P0 Findings)
+## 1. What Exists vs What Will Change
 
-1. **(a) Rulebook URL fallback (`http://localhost:3000/events`) & missing env in Vercel**:
-   - **Verified**: `NEXT_PUBLIC_RULEBOOK_URL` is absent in `vercel env ls` on Production. In [src/config/site.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/config/site.ts#L74-L80) and [src/lib/env.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/lib/env.ts#L15-L18), when `NEXT_PUBLIC_SITE_URL` is unset (local dev or unconfigured previews), `"Download Rulebook"` falls back to `http://localhost:3000/events`. On live production (`NEXT_PUBLIC_SITE_URL=https://traces-2027.vercel.app`), the QR card currently resolves `https://traces-2027.vercel.app/events` and renders `"Download Rulebook"` even when `NEXT_PUBLIC_RULEBOOK_URL` is unset instead of hiding with an empty state.
-2. **(b) FAQ answers contradiction & collapsed initial state**:
-   - **Verified**: On `https://traces-2027.vercel.app/faq` and [src/data/faq.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/data/faq.ts#L31-L67), answers exist in DOM (`#eligibility` open by default; `#fee`, `#when-where`, `#how-to-register` hidden inside accordion panels until clicked), **contradicting L1** (`"The registration fee is ₹531 (Inclusive of GST · one fee for all events)"`), and the `Accommodation` & `Transportation` filter categories have zero FAQ entries.
-3. **(c) QR placeholder fallback (`"Generating QR…"`)**:
-   - **Verified**: Homepage SSR pre-computes QR data URLs (`initialDataUrl`), so live `https://traces-2027.vercel.app` had `0` instances of `"Generating QR…"` at SSR. However, `<QRCard>` without `initialDataUrl` (e.g., style guide) and `<DigitalPassCard>` render `"Generating QR…"` cleanly until dynamic import resolves, with no `<noscript>` static fallback link inside `<QRCard>`.
-4. **(d) Contradictory `"one fee for all events"` copy & missing L1 Pricing Engine (HIGH)**:
-   - **Reproduced Live**: Live `https://traces-2027.vercel.app` HTML contains `"one fee for all events"` **6 times on `/`** and **4 times on `/faq`**, plus matching strings in [site.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/config/site.ts#L64-L66), [SiteHeader.tsx](file:///c:/Users/ELCOT/Downloads/traces%20web/src/components/layout/SiteHeader.tsx), [page.tsx](file:///c:/Users/ELCOT/Downloads/traces%20web/src/app/page.tsx#L427), [HospitalityTabsClient.tsx](file:///c:/Users/ELCOT/Downloads/traces%20web/src/components/hospitality/HospitalityTabsClient.tsx#L114), [RegisterWizardClient.tsx](file:///c:/Users/ELCOT/Downloads/traces%20web/src/components/register/RegisterWizardClient.tsx#L353), [events.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/data/events.ts), and [schema.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/db/schema.ts). `src/config/pricing.ts` (`53100 + max(0, n - 4) * 7900`) and `<FeeCalculator />` do not exist yet.
-5. **(e) Countdown SSR placeholder flash (`--`)**:
-   - **Reproduced Live**: Live `https://traces-2027.vercel.app` HTML renders **`4` `>--<` cells** (`DAYS`, `HRS`, `MIN`, `SEC`) in [Countdown.tsx](file:///c:/Users/ELCOT/Downloads/traces%20web/src/components/ui/Countdown.tsx#L77-L122) because `parts` initializes to `null` until `useEffect` mounts.
-6. **Additional Architectural Deltas vs Locked Decisions (L1–L9)**:
-   - **Production Registration Flag Safety (CRITICAL)**: `ENABLE_REGISTRATION` is enabled in Vercel Production before Razorpay/Turnstile/pricing/L3 IDs exist! **Immediate P1 action**: set `ENABLE_REGISTRATION=false` in Vercel Production so registration traffic safely routes to the Google Form (`https://forms.gle/A482mAVn6yXdbnBt6`) until P2–P3 pass testing.
-   - **ID Format (L3)**: Current DB & code generate sequential `TRACES27-00001` via Postgres sequence ([participant-id.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/lib/participant-id.ts)); L3 locks `TRACESTONE_27_<8 random digits>` via `crypto.randomInt(10_000_000, 100_000_000)` with `UNIQUE` retry.
-   - **Lookup & No-Downloads Rule (L4)**: Current `/lookup` validates `Participant ID + Email` and exposes `<DigitalPassCard>` PNG/PDF downloads to participants. L4 requires **Participant ID + DOB only (no email)**, generic `"Details don't match"`, 5-attempt 15-min lockout, Turnstile, salted IP hash logs, signed 15-min `httpOnly` cookie, masked phone/no DOB returned, and **zero participant downloads of any kind** (downloads restricted strictly to Admin).
-   - **Missing Legal Route**: `/legal/refund` does not exist yet (required by Razorpay before gateway onboarding).
-   - **P4 Public Pages Not DB-Backed**: Events, Schedule, Explore, Team currently bypass Postgres (`src/data/*.ts`), preventing Admin mutations from reflecting publicly.
-   - **P6 Dark Theme ("TRACES NIGHT") & Intro**: `master` currently runs the Light Ivory palette (`theme/traces-palette`); P6 requires transitioning all tokens/components to the TRACES NIGHT dark theme + 5s `ENABLE_INTRO` overlay (built last in P6).
+### Already Built & Preserved
+- **Core Stack & DB:** Next.js `16.5.1` App Router, Tailwind v4, TypeScript strict, Neon Postgres + Drizzle ORM (`39` tables, `FORCE ROW LEVEL SECURITY` under `traces_app`), existing seeded records (`22` events, `25` schedule slots, `10` venues, `5` categories, `6` FAQs, `4` points config tiers, `1` participant/college/registration/payment/QR pass), and `22` PDF rulebooks in `public/rulebooks/`.
+- **Security & Infra Primitives:** Per-request nonce CSP (`src/proxy.ts`), `check:brand` secret-boundary hygiene, `pricing.ts` integer-paise arithmetic (`53100 + max(0, n-4)*7900`), `TRACESTONE_27_<8 random digits>` CSPRNG generator (`participant-id.ts`), Razorpay adapter (`src/lib/payments/razorpay.ts`), transactional 15-min hold (`fulfill.ts`), legacy CSV importer (`legacy-import.ts`), ID+DOB constant-time `/lookup` with 5-fail lockout, admin RBAC/TOTP MFA guard, admin-only PDF/PNG/CSV exports, append-only `points_ledger`, offline IndexedDB scanner, DPDP 90-day retention & deletion queue, `/legal/refund` + `/legal/privacy` + `/legal/terms`.
 
----
+### Phase-by-Phase Delta to Reach v3.1 Compliance
 
-## 3. Target Feature Inventory (Existing vs Planned P1–P7)
+- **P1 — Foundation Reconciliation & Hardening:**
+  - Commit/clean the existing P7 working tree or isolate cleanly on feature branch before starting P1 checks.
+  - Audit all `39` tables & migrations (`0001`–`0004`) against P1 schema requirements (verify `admin_users`, `lookup_attempts`, `consent_log`, `college_aliases`, `team_profiles`, `points_ledger` immutability, `participants.public_id` & `entitlement`).
+  - Ensure `zod` env validation (`src/lib/env.ts`) enforces strict production secrets (`ADMIN_ALLOWLIST_EMAILS`, `LOOKUP_COOKIE_SECRET`, `IP_HASH_SALT`), `ENABLE_NEW_REGISTRATION=false`, `ENABLE_PAYMENTS`, `PAYMENT_MODE`, `MAINTENANCE_MODE`, `ENABLE_LIVE_MODE=auto`, `ENABLE_INTRO`, `GST_INCLUSIVE`, and add `BRAND_WORDMARK` (`'poster' | 'lion'`, default `'poster'`).
+  - Verify `withRlsContext` is used everywhere (eliminate remaining raw `getDb()` reads in `/admin` and `/college-dashboard`).
+  - Ensure `/admin` middleware/proxy and server pages enforce allowlist + MFA + audit logging.
 
-- **Preserved**: All public routes (`/`, `/events`, `/events/[slug]`, `/schedule`, `/explore`, `/leaderboard`, `/team`, `/hospitality`, `/proshows`, `/campus`, `/visit`, `/about`, `/faq`, `/sponsors`, `/gallery`, `/legal/*`, `/contact`), UN SDGs 4/5/8, Contact details (`+91 90032 14100`, `tracescultural@gmail.com`, `@tracescultural`), 22 seeded rulebooks/competitions, 25 schedule slots, nonce CSP, SEO/OG cards, and brand hygiene checks (`scripts/check-hygiene.mjs`).
-- **Added / Upgraded**:
-  - **P1**: Unified Supabase or Neon+RLS backend & SQL migrations (with RLS test suite), central Zod config + `src/config/pricing.ts`, Supabase/MFA allowlisted `/admin` auth middleware, full audit-logged normalized tables (`orders`, `payments`, `points_config`, `points_ledger`, `team_profiles`, `audit_log`, `consent_log`, `lookup_attempts`, `college_aliases`, `entitlement` / `source` / `dob` on `participants`).
-  - **P2**: L1 integer-paise pricing + `<FeeCalculator/>`, Google Form copy cleanup (`"one fee"` removal), Razorpay TEST-mode order/verify/webhook idempotent checkout with 15-min capacity hold transactions, L3 `TRACESTONE_27_<8 random digits>` CSPRNG IDs, L2 legacy CSV importer (`entitlement = 'all_events'`), `/legal/refund`, Turnstile verification, auto 10 Jan deadline enforcement.
-  - **P3**: ID+DOB `/lookup` with constant-time verify, 5-try 15-min lockout, `Cache-Control: no-store`, `noindex`, participant dashboard without downloads, Admin downloads (PDF/PNG ID cards, rosters, reconciliation mismatch reports) logged to `audit_log`, CSV/rulebook draft import queue, college alias merging.
-  - **P4**: Fix defects (a)–(e) (countdown initial server calculation, FAQ sync, static QR fallback, env rulebook gating), unified DAL wiring Events / Schedule / Explore / Team / Home Participating Colleges to Postgres, Staff Coordinator Form-5 import pipeline, sticky mobile bar.
-  - **P5**: Official points config + append-only `points_ledger` with reversals, tie-break (`T-3`) leaderboard, `ENABLE_LIVE_MODE` (auto from `2027-01-23 06:00 IST`) Happening Now / Up Next / ticker strips, offline-resilient IndexedDB staff check-in scanner.
-  - **P6**: `COLOR_AUDIT` & TRACES NIGHT dark theme (`--night`, `--night-deep`, `--surface`, `--raised`, `--magenta #FF2D9B`, `--blue #4D63FF`, hero aurora + sparse embers, logo ivory shelf, print ivory override, night `next/og` + manifest + `theme-color`), plus 5-second `ENABLE_INTRO` cinematic overlay (built last, skippable, reduced-motion aware).
-  - **P7 & P8**: DPDP 90-day retention & deletion queue, full SEO/JSON-LD `Offer` pricing update, load tests (deadline 48h surge simulation), Lighthouse mobile >= 90 across all 4 categories, Home first-load JS <= 200 KB gz, backups/runbooks (`/docs/SECURITY.md`, `/docs/RUNBOOK.md`, `/docs/CONTENT_GUIDE.md`), then optional stretch (P8) only after P0–P7 are green.
+- **P2 — Registration, Pricing Cleanup, Payments, IDs, Legacy Import:**
+  - **Delete `src/components/pricing/FeeCalculator.tsx`** and its test/imports from `/`, `/faq`, `/register` (v3.1 L1: NO fee calculator widget anywhere on the site).
+  - Grep and eliminate every remaining `"one fee"`, `"one-pass"`, `"One single pass"`, `"all events"`, `"all competitions"` (where describing pricing), and `"TRACES27-XXXXX"` string across `HighlightsCarousel.tsx`, `HospitalityTabsClient.tsx`, `proshows/page.tsx`, `dashboard/*`, `portal/page.tsx`, and `legal/*`.
+  - Keep plain-text fee line (`buildFeeShortLine`) on Home, FAQ, and `/register`, and add the static price table (`<=4: ₹531`, `5: ₹610`, `6: ₹689`, `7: ₹768`, `8: ₹847`) inside the FAQ fee answer (`F1`, `F4`).
+  - Fix `HighlightsCarousel` slide 7 CTA when `ENABLE_NEW_REGISTRATION=false` so only ONE canonical registration path is active (`F2`).
+  - Point `register/order/route.ts` capacity & event metadata validation to DB `events` table (with static fallback only if DB unconfigured).
+  - Wire optional-email receipt dispatch if owner supplies transactional email credentials.
 
----
+- **P3 — Lookup, Unified Participant Portal, Admin Core (`F5`, `F7`, `L4`):**
+  - **F5:** Remove `"Admin Console"` and `"College Delegation"` from `SiteHeader.tsx` drawer and `SiteFooter.tsx`. Update `src/proxy.ts` / server page guards so unauthenticated visits to `/admin`, `/admin/scanner`, `/dashboard/*`, and `/college-dashboard` redirect cleanly to `/login` (or `/lookup` for participant routes) without rendering page shells or leaking data.
+  - **F7:** Merge `/lookup`, `/login`, `/dashboard`, and `/portal` into one coherent participant experience (Participant Portal powered by ID + DOB `/lookup` session cookie, while `/login` + `/admin` handle staff Better Auth + TOTP MFA; remove public participant self-signup from `/login`).
+  - **L4:** Remove client-side `"Download PDF"` from `ScheduleClient.tsx` (keep `Print` / view-only schedule) and remove all remaining copy referencing participant PNG/PDF pass downloads. Keep PDF/PNG/CSV exports strictly behind MFA-verified `/api/admin/exports/*`.
+  - Add `/data/rulebook.pdf` draft extraction pipeline note/parser stub if PDF supplied, keeping imported events in `is_published = false` draft queue.
 
-## 4. Schema Migration & Backend Strategy
+- **P4 — Public Pages & Content Fixes (`F3`, `F4`, `F8`, `F10`–`F13`):**
+  - Update desktop nav in `SiteHeader.tsx` to `Home, Events, Schedule, Explore, Leaderboard, Team, Hospitality, Lookup, Register` (matching v3.1 P4).
+  - **F8:** Remove `secondaryTagline` (`"Where Creativity Takes Flight"`) from `src/app/page.tsx` and `src/config/site.ts` (keep one tagline `"Celebrate Culture, Create Memories"` per L6).
+  - **F12:** Remove stray `"T"` watermark `<span>` from `HighlightsCarousel.tsx`.
+  - **F13:** Copy-edit Home About paragraph (`"intercollegiate"` repetition).
+  - **F11:** Add `:focus-within` pause rule to `.animate-marquee` in `globals.css`.
+  - **F4:** Ensure FAQ answers (`fee` with static table, `when-where`, `how-to-register`) are DB-synced or config-generated and accessible (expand key items or render searchable/readable answers).
+  - Wire `proshows/page.tsx` and `faq/page.tsx` to `public-data.ts` DB loaders (`faqs`, `schedules`).
 
-Wait for **Owner Architecture Decision** cleanly documented in [DECISIONS.md](file:///c:/Users/ELCOT/Downloads/traces%20web/docs/DECISIONS.md):
-- **Option A (Supabase Platform)**: Provision Supabase Postgres + Supabase Auth (with built-in MFA TOTP + native PostgREST/Postgres RLS policies + Supabase Storage), migrating the existing Drizzle schema cleanly into SQL migrations under `supabase/migrations/` and wiring typed server/user DAL helpers behind `src/lib/dal/`. Matches P1 ("Supabase Auth, allowlisted emails only, MFA enabled") natively.
-- **Option B (Existing Neon Postgres + Neon RLS + Better Auth)**: Keep existing `traces-2027-db` Neon Postgres & Vercel Blob already provisioned in Vercel, enable PostgreSQL RLS (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`) with `SET LOCAL app.user_id` session claims inside Drizzle transactions, add 2FA/TOTP plugin + email allowlist to Better Auth.
+- **P5 — Leaderboard, Results, Event-Day Mode:**
+  - Verify points ledger, team deduplication, `"T-3"` tie-break, reversing entries, `ENABLE_LIVE_MODE=auto` strip, and IndexedDB offline QR check-in scanner end-to-end against updated P2–P4 DB queries; ensure `Leaderboard` hides/empty-states cleanly when `results: 0`.
 
-In **either** option, the P1 schema migration plan preserves every existing table/record while adding:
-1. `participants`: add `dob DATE`, `email TEXT NULLABLE`, `entitlement TEXT NOT NULL DEFAULT 'tiered' CHECK (entitlement IN ('tiered','all_events'))`, `source TEXT NOT NULL DEFAULT 'web' CHECK (source IN ('web','legacy_import'))`, `consent_version TEXT`, `consent_at TIMESTAMPTZ`; migrate `public_id` constraint for `TRACESTONE_27_\d{8}` alongside legacy transition support.
-2. `colleges` & `college_aliases`: `canonical_name UNIQUE`, `status ('approved'|'pending')`, alias mapping (`alias_name UNIQUE -> college_id`).
-3. `registrations` normalization (`UNIQUE(participant_id, event_id)`, `status IN ('registered','checked_in','participated','completed','absent','disqualified')`, `expires_at` hold).
-4. New core financial/governance tables: `orders` (`amount_paise`, `currency`, `gateway_order_id UNIQUE`, `status`, `expires_at`, `draft_payload`), `payments` (`gateway_payment_id UNIQUE`, `gateway_event_id UNIQUE`, `order_id`, `status`), `points_config`, `points_ledger` (append-only, reversal entries), `team_profiles`, `admin_users` (`super_admin | coordinator | registration_staff | judge`), `audit_log`, `consent_log`, `lookup_attempts` (`public_id`, `ip_hash`, `success`, `at`).
-5. Postgres RLS enabled on **every** table with automated Vitest RLS integration checks proving: anon cannot read PII/payments/orders; participants read only own rows; coordinators scoped to category; `service_role` never imported in `"use client"` modules.
+- **P6 — `"TRACES LION"` Theme, Mascot System, Cinematic Intro:**
+  - First produce updated `/docs/COLOR_AUDIT.md` mapping every token from `"TRACES NIGHT"` (`#0A0B1E`, `#FF2D9B`, `#4D63FF`) to **"TRACES LION"** (`--night #0F0808`, `--surface #1E0D10`, `--raised #2E1216`, `--maroon #7A1020`, `--maroon-bright #B3202F`, `--amber #E39A2D`, `--gold #F5B642`, `--cream #F6E7C8`, `--sand #CDB79A`, `--stone #9A8670`, `--border-strong #8C7358`, `--border-soft rgba(246,231,200,.10)`, `--olive #8A9A3B`, category accents `--rose #E85A6B`, `--amber`, `--leaf #A7B85A`, `--teal #4FB6B0`, `--orchid #B58CE6`, ember & temple gradients).
+  - Update `contrast.ts`, `globals.css`, `layout.tsx`, `manifest.webmanifest`, `ogImage.tsx`, error boundaries, `@media print` (`cream`/`ink`), and all components; preserve L9 exemptions (logos on cream shelf, SDG tiles `#C5192D`/`#FF3A21`/`#A21942`, dark-on-white QR codes).
+  - Build `src/config/mascot.ts` + `<Mascot variant="full|head|expr-N" />` supporting owner-supplied `/public/mascot/*.webp` & `/public/brand/traces-wordmark-lion.png` with graceful placeholders when absent (`OWNER_TODO.md`). Respect `BRAND_WORDMARK` (`'poster' | 'lion'`).
+  - Upgrade "Leave your trace" interaction from handprints to **amber PAW PRINTS** (`<= 40` trail particles, `<= 12` stamps, fine pointers only, off under reduced motion) and replace `HandprintLoader` / 404 glyph with lion mascot variants.
+  - Upgrade `CinematicIntroOverlay.tsx` (built LAST in P6) to ruined-temple throne scene (`/public/intro/scene.webp` + `/public/intro/lion-throne.webp`, fallback `/public/mascot/full.webp` over temple-hall silhouette), `<= 20` floating embers, `05 -> 01` glowing `--gold` 5s countdown, 0.6s transition, `sessionStorage` once-per-session on `/` only, Skip/`Esc`/`Enter`, footer `"Replay intro"`, off under reduced-motion/Save-Data/slow connections.
 
----
-
-## 5. Google Form Cutover Plan (Zero Downtime / Zero Re-Payment)
-
-1. **Before P2 Launch (`ENABLE_REGISTRATION=false`)**: Ensure Vercel Production sets `ENABLE_REGISTRATION=false` immediately so public CTA buttons route strictly to Google Form `https://forms.gle/A482mAVn6yXdbnBt6` until P2–P3 TEST mode passes QA.
-2. **Pre-Cutover Verification (Target ~20 Dec 2026)**: Deploy P1–P3 to Vercel Preview + Razorpay **TEST MODE**; complete end-to-end E2E checks (1–10 events pricing, capacity race lock, duplicate prevention, webhook idempotency, lookup lockout, admin CSV/PDF exports).
-3. **Form Freeze & Cutoff (`PRICING_CUTOVER_AT`)**: Owner closes/freezes the Google Form, sets `PRICING_CUTOVER_AT` to the exact IST cutover timestamp, and exports the final Google Form CSV.
-4. **Legacy Import & Verification (`entitlement='all_events'`)**: Run `/admin` CSV importer dry-run preview -> dedupe on `(mobile, dob, name)` -> commit with `source='legacy_import'`, `entitlement='all_events'`, payment status supplied by organiser, auto-assign permanent `TRACESTONE_27_XXXXXXXX` IDs -> export `"ID delivery list"` (`name, mobile, ID`) for organiser broadcast.
-5. **Production Cutover (`ENABLE_REGISTRATION=true`, `ENABLE_PAYMENTS=true`)**: Flip `ENABLE_REGISTRATION=true` in Vercel Production + point Google Form description/auto-reply to `https://traces-2027.vercel.app/register`. Legacy registrants retain full all-events access with zero additional fee (L2).
+- **P7 — Hardening & Launch (`F9`, Performance, Final QA):**
+  - **F9 & Performance:** Fix `TracesWordmark.tsx` `sizes` props per placement (`96px` header, `160px` footer, hero responsive) or SVG wordmark; convert `/` from `force-dynamic` to short-TTL `unstable_cache` / ISR (`revalidate = 60`) for public catalog so TTFB drops from `1,259ms` to `< 150ms`; fix `HighlightsCarousel` dot touch targets (`>= 44px` hit area); reduce `/` First-Load JS `<= 200 KB gz`; reach Lighthouse mobile `>= 90` in all 4 categories (`LCP < 2.5s`, `CLS < 0.05`, `INP < 200ms`).
+  - Run full Playwright E2E suite (pricing 1–10, capacity race, duplicate prevention, webhook idempotency, lookup lockout, legacy import, admin exports, mocked IST/non-IST timezones), `axe` across all routes, load test, and update all `/docs/*.md` + before/after screenshots.
 
 ---
 
-## 6. Key Risks & Mitigations
+## 2. Schema Migration Plan
+
+1. **Preserve Existing Data:** Existing Neon database (`participants: 1`, `events: 22`, `schedules: 25`, `venues: 10`, `categories: 5`, `faqs: 6`, `points_config: 4`, `registrations: 1`, `payments: 1`, `qr_passes: 1`) MUST NOT be dropped or truncated.
+2. **Existing Migrations (`drizzle/0001`–`0004`):** Already applied on Neon with `FORCE ROW LEVEL SECURITY` across all `39` tables.
+3. **Incremental v3.1 Migrations (if needed in P1–P6):**
+   - `0005_*`: Add `events.eligibility` / `reporting_time` / `registration_instructions` if missing or backfill existing `public_id` / `entitlement` constraints; ensure `faqs` table stays synced with `pricing.ts` via seed/upsert.
+   - Zero destructive column drops during fest; all migrations idempotent (`IF NOT EXISTS`) and verified by `rls.test.ts` + `scripts/db-backup.mjs`.
+
+---
+
+## 3. Google Form Cutover Plan (`F2` & `L2`)
+
+1. **Before P2 Approval (`ENABLE_NEW_REGISTRATION=false`, `ENABLE_PAYMENTS=false`):** All public CTAs (`SiteHeader`, Hero, `SiteFooter`, `FloatingFestUtilities`, `HighlightsCarousel`, `/events/[slug]`) point exclusively to `NEXT_PUBLIC_REGISTRATION_URL` (`https://forms.gle/A482mAVn6yXdbnBt6`). `/register` displays a closed-wizard info card linking to the Google Form (zero `<FeeCalculator />`).
+2. **TEST-Mode Deployment (~20 Dec 2026):** Enable `ENABLE_NEW_REGISTRATION=true` and `ENABLE_PAYMENTS=true` with `PAYMENT_MODE=test` on **Vercel Preview** only; verify 1–10 event pricing, Razorpay test signature + webhook idempotency, 15-min hold, capacity race, duplicate check, and `TRACESTONE_27_XXXXXXXX` IDs.
+3. **Cutover & Legacy Import (~26 Dec 2026, after owner approval):**
+   - Owner freezes Google Form, sets `PRICING_CUTOVER_AT` (IST), and exports final Google Form CSV.
+   - Admin runs `/admin` Legacy Import (`dry_run` preview -> `commit`) assigning `source='legacy_import'`, `entitlement='all_events'`, organiser-supplied payment status, and permanent `TRACESTONE_27_XXXXXXXX` IDs (`"Legacy pass (all events)"`, zero re-payment).
+   - Admin exports `"ID delivery list"` (`name, mobile, ID`) for participant broadcast.
+4. **Live Cutover:** Flip `ENABLE_NEW_REGISTRATION=true`, `ENABLE_PAYMENTS=true`, `PAYMENT_MODE=live` in Vercel Production and update Google Form description/auto-reply to `https://traces-2027.vercel.app/register`.
+
+---
+
+## 4. Key Risks & Mitigations
 
 | Risk | Mitigation |
 |---|---|
-| Double charges / webhook retries / browser close mid-checkout | 15-min atomic capacity hold (`orders.expires_at`), server-computed paise only, verified signature + webhook `gateway_event_id` idempotency, reconciliation report in `/admin` |
-| Overbooking under last-48h surge | Conditional `UPDATE events` / transactional count lock inside DB transaction (`max_participants`), DB-backed or Upstash rate limiters, k6/autocannon load test in P7 |
-| Participant PII leak via `/lookup` or public pages | Lookup returns no DOB/full phone, constant-time verify, salted IP hash logs, 5-try 15-min lockout, Turnstile, `Cache-Control: no-store`, zero participant file download endpoints |
-| Accidental fake data or broken public pages during DB migration | Strict fallback-free empty states for unprovided media/results (`sponsors`, `gallery`, `leaderboard`), `check:brand` CI guard, seeded 22 competitions & 25 slots verified against `public/rulebooks/` |
-| `npm audit` vulnerabilities (`8` moderate/high currently) | Resolve or upgrade affected dev/runtime packages safely in P1 before opening public checkout |
+| Uncommitted P7 workspace edits colliding with P1–P6 phase branches | Snapshot/commit or branch cleanly before starting P1; verify every test after each phase. |
+| Missing owner assets (mascot cutouts, lion wordmark, throne art, Razorpay keys, allowlist, rulebook PDF) | Strict non-fabrication rule: build clean placeholders/empty states, fail closed (`503`/`403`), and track every item in `/OWNER_TODO.md`. |
+| Lighthouse mobile `Performance` (`74`) / `TBT` (`1060ms`) / `target-size` (`97`) regressions | Cache public catalog reads with short ISR/revalidation, fix `TracesWordmark` `sizes`, dynamic-import heavy client modules, and enlarge carousel dot hitboxes to `44px`. |
+| Unauthenticated access or PII leak via `/dashboard`, `/college-dashboard`, `/admin`, `/lookup` | Proxy + server-side redirects for protected HTML routes, remove nav/footer admin links (`F5`), unify participant portal around ID+DOB zero-download lookup (`F7`, `L4`). |
 
 ---
 
-## 7. Owner Inputs Missing (`OWNER_TODO.md`)
+## 5. Missing Owner Inputs
 
-All missing credentials, legal policies, cutover dates, media assets, and organiser confirmations are tracked in [OWNER_TODO.md](file:///c:/Users/ELCOT/Downloads/traces%20web/OWNER_TODO.md).
+Tracked in full in [OWNER_TODO.md](file:///c:/Users/ELCOT/Downloads/traces%20web/OWNER_TODO.md).

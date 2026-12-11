@@ -2,12 +2,18 @@ import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { getDb, isDatabaseConfigured } from "@/db";
+import { isDatabaseConfigured } from "@/db";
 import { withRlsContext } from "@/db/rls";
 import * as schema from "@/db/schema";
 import { requireAdminApiUser } from "@/lib/admin-guard";
 import { recordAuditLog } from "@/lib/audit";
-import { canAccessAdminDashboard, canManageEventsAndSchedule } from "@/lib/rbac";
+import {
+  canAccessAdminDashboard,
+  canManageEventsAndSchedule,
+  canPublishResults,
+  resolveAdminRlsContext,
+  resolveCoordinatorCategory,
+} from "@/lib/rbac";
 
 const lifecycleEnum = z.enum([
   "upcoming",
@@ -83,7 +89,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const gate = await requireAdminApiUser({ permissionCheck: canManageEventsAndSchedule });
+  const gate = await requireAdminApiUser({ permissionCheck: canPublishResults });
   if ("response" in gate) return gate.response;
   const user = gate.user;
   if (!isDatabaseConfigured()) {
@@ -97,34 +103,36 @@ export async function POST(request: Request) {
   }
 
   const d = parsed.data;
-  const db = getDb();
-  const [created] = await db
-    .insert(schema.events)
-    .values({
-      slug: d.slug,
-      categorySlug: d.categorySlug,
-      title: d.title,
-      tagline: d.tagline,
-      description: d.description,
-      mode: d.mode,
-      minTeamSize: d.minTeamSize,
-      maxTeamSize: d.maxTeamSize,
-      day: d.day,
-      venueName: d.venueName ?? null,
-      timeDisplay: d.timeDisplay ?? null,
-      startIso: d.startIso ?? null,
-      endIso: d.endIso ?? null,
-      startsAt: d.startIso ? new Date(d.startIso) : null,
-      endsAt: d.endIso ? new Date(d.endIso) : null,
-      eligibility: d.eligibility ?? null,
-      rulesJson: d.rules,
-      maxParticipants: d.maxParticipants ?? null,
-      registrationOpen: d.isPublished,
-      registrationStatus: d.isPublished ? "registration_open" : "upcoming",
-      eventStatus: "upcoming",
-      isPublished: d.isPublished,
-    })
-    .returning();
+  const rlsCtx = resolveAdminRlsContext(user);
+  const [created] = await withRlsContext(rlsCtx, (tx) =>
+    tx
+      .insert(schema.events)
+      .values({
+        slug: d.slug,
+        categorySlug: d.categorySlug,
+        title: d.title,
+        tagline: d.tagline,
+        description: d.description,
+        mode: d.mode,
+        minTeamSize: d.minTeamSize,
+        maxTeamSize: d.maxTeamSize,
+        day: d.day,
+        venueName: d.venueName ?? null,
+        timeDisplay: d.timeDisplay ?? null,
+        startIso: d.startIso ?? null,
+        endIso: d.endIso ?? null,
+        startsAt: d.startIso ? new Date(d.startIso) : null,
+        endsAt: d.endIso ? new Date(d.endIso) : null,
+        eligibility: d.eligibility ?? null,
+        rulesJson: d.rules,
+        maxParticipants: d.maxParticipants ?? null,
+        registrationOpen: d.isPublished,
+        registrationStatus: d.isPublished ? "registration_open" : "upcoming",
+        eventStatus: "upcoming",
+        isPublished: d.isPublished,
+      })
+      .returning()
+  );
 
   await recordAuditLog({
     actorUserId: user.id,
@@ -159,57 +167,81 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Validation failed." }, { status: 400 });
   }
 
-  const db = getDb();
-  const [existing] = await db
-    .select()
-    .from(schema.events)
-    .where(eq(schema.events.slug, parsed.data.slug));
+  const rlsCtx = resolveAdminRlsContext(user);
+  const coordCategory = resolveCoordinatorCategory(user.adminRoles);
 
-  if (!existing) {
+  const txResult = await withRlsContext(rlsCtx, async (tx) => {
+    const [existing] = await tx
+      .select()
+      .from(schema.events)
+      .where(eq(schema.events.slug, parsed.data.slug));
+
+    if (!existing) {
+      return { status: "not_found" as const };
+    }
+    if (coordCategory && existing.categorySlug !== coordCategory) {
+      return { status: "forbidden_category" as const };
+    }
+
+    const [updated] = await tx
+      .update(schema.events)
+      .set({
+        title: parsed.data.title ?? existing.title,
+        registrationStatus: parsed.data.registrationStatus ?? existing.registrationStatus,
+        eventStatus: parsed.data.eventStatus ?? existing.eventStatus,
+        registrationOpen:
+          parsed.data.registrationOpen !== undefined
+            ? parsed.data.registrationOpen
+            : existing.registrationOpen,
+        isPublished:
+          parsed.data.isPublished !== undefined ? parsed.data.isPublished : existing.isPublished,
+        venueName: parsed.data.venueName ?? existing.venueName,
+        timeDisplay: parsed.data.timeDisplay ?? existing.timeDisplay,
+        startIso: parsed.data.startIso ?? existing.startIso,
+        endIso: parsed.data.endIso ?? existing.endIso,
+        startsAt: parsed.data.startIso ? new Date(parsed.data.startIso) : existing.startsAt,
+        endsAt: parsed.data.endIso ? new Date(parsed.data.endIso) : existing.endsAt,
+        eligibility: parsed.data.eligibility ?? existing.eligibility,
+        rulesJson: parsed.data.rules ?? existing.rulesJson,
+        maxCapacity:
+          parsed.data.maxCapacity !== undefined ? parsed.data.maxCapacity : existing.maxCapacity,
+        maxParticipants:
+          parsed.data.maxParticipants !== undefined
+            ? parsed.data.maxParticipants
+            : existing.maxParticipants,
+        updatedAt: new Date(),
+      })
+      .where(eq(schema.events.slug, existing.slug))
+      .returning();
+
+    if (!updated) {
+      return { status: "forbidden_category" as const };
+    }
+
+    // Keep schedule row synchronized if present
+    await tx
+      .update(schema.schedules)
+      .set({
+        venueName: updated.venueName ?? existing.venueName,
+        timeDisplay: updated.timeDisplay ?? existing.timeDisplay ?? "",
+        startIso: updated.startIso ?? existing.startIso ?? "",
+        endIso: updated.endIso ?? existing.endIso ?? "",
+      })
+      .where(eq(schema.schedules.eventSlug, existing.slug));
+
+    return { status: "ok" as const, existing, updated };
+  });
+
+  if (txResult.status === "not_found") {
     return NextResponse.json({ error: "Event not found in database." }, { status: 404 });
   }
-
-  const [updated] = await db
-    .update(schema.events)
-    .set({
-      title: parsed.data.title ?? existing.title,
-      registrationStatus: parsed.data.registrationStatus ?? existing.registrationStatus,
-      eventStatus: parsed.data.eventStatus ?? existing.eventStatus,
-      registrationOpen:
-        parsed.data.registrationOpen !== undefined
-          ? parsed.data.registrationOpen
-          : existing.registrationOpen,
-      isPublished:
-        parsed.data.isPublished !== undefined ? parsed.data.isPublished : existing.isPublished,
-      venueName: parsed.data.venueName ?? existing.venueName,
-      timeDisplay: parsed.data.timeDisplay ?? existing.timeDisplay,
-      startIso: parsed.data.startIso ?? existing.startIso,
-      endIso: parsed.data.endIso ?? existing.endIso,
-      startsAt: parsed.data.startIso ? new Date(parsed.data.startIso) : existing.startsAt,
-      endsAt: parsed.data.endIso ? new Date(parsed.data.endIso) : existing.endsAt,
-      eligibility: parsed.data.eligibility ?? existing.eligibility,
-      rulesJson: parsed.data.rules ?? existing.rulesJson,
-      maxCapacity:
-        parsed.data.maxCapacity !== undefined ? parsed.data.maxCapacity : existing.maxCapacity,
-      maxParticipants:
-        parsed.data.maxParticipants !== undefined
-          ? parsed.data.maxParticipants
-          : existing.maxParticipants,
-      updatedAt: new Date(),
-    })
-    .where(eq(schema.events.slug, existing.slug))
-    .returning();
-
-  // Keep schedule row synchronized if present
-  await db
-    .update(schema.schedules)
-    .set({
-      venueName: updated?.venueName ?? existing.venueName,
-      timeDisplay: updated?.timeDisplay ?? existing.timeDisplay ?? "",
-      startIso: updated?.startIso ?? existing.startIso ?? "",
-      endIso: updated?.endIso ?? existing.endIso ?? "",
-    })
-    .where(eq(schema.schedules.eventSlug, existing.slug));
+  if (txResult.status === "forbidden_category") {
+    return NextResponse.json(
+      { error: "Coordinators may only update events in their assigned category." },
+      { status: 403 }
+    );
+  }
+  const { existing, updated } = txResult;
 
   await recordAuditLog({
     actorUserId: user.id,
@@ -234,7 +266,7 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const gate = await requireAdminApiUser({ permissionCheck: canManageEventsAndSchedule });
+  const gate = await requireAdminApiUser({ permissionCheck: canPublishResults });
   if ("response" in gate) return gate.response;
   const user = gate.user;
   if (!isDatabaseConfigured()) {
@@ -246,11 +278,12 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: "slug query parameter required." }, { status: 400 });
   }
 
-  const db = getDb();
-  const [removed] = await db
-    .delete(schema.events)
-    .where(eq(schema.events.slug, slug))
-    .returning({ slug: schema.events.slug, title: schema.events.title });
+  const [removed] = await withRlsContext(resolveAdminRlsContext(user), (tx) =>
+    tx
+      .delete(schema.events)
+      .where(eq(schema.events.slug, slug))
+      .returning({ slug: schema.events.slug, title: schema.events.title })
+  );
 
   if (!removed) {
     return NextResponse.json({ error: "Event not found." }, { status: 404 });

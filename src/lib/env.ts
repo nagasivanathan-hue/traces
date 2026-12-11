@@ -22,12 +22,23 @@ const envSchema = z.object({
   // Pricing & ID Governance (L1, L2, L3)
   ID_DIGITS: z.coerce.number().int().min(6).max(12).default(8),
   MAX_EVENTS_PER_PARTICIPANT: z.coerce.number().int().min(1).max(22).default(10),
-  PRICING_CUTOVER_AT: z.string().optional().default(""),
+  PRICING_CUTOVER_AT: z
+    .string()
+    .optional()
+    .default("")
+    .refine((v) => v === "" || !Number.isNaN(Date.parse(v)), {
+      message: "PRICING_CUTOVER_AT must be a valid ISO 8601 timestamp when provided.",
+    }),
   GST_INCLUSIVE: booleanFlag,
+  DATA_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(90),
 
   // Feature Flags
   ENABLE_NEW_REGISTRATION: booleanFlag,
   ENABLE_REGISTRATION: booleanFlag, // legacy alias preserved during P1->P2 transition
+  ENABLE_PAYMENTS_RAW: z
+    .enum(["false", "test", "live", "true"])
+    .optional()
+    .default("false"),
   ENABLE_PAYMENTS: z
     .enum(["false", "test", "live", "true"])
     .optional()
@@ -43,6 +54,7 @@ const envSchema = z.object({
   ENABLE_INTRO: booleanFlag,
   ENABLE_PWA: booleanFlag,
   MAINTENANCE_MODE: booleanFlag,
+  BRAND_WORDMARK: z.enum(["poster", "lion"]).default("poster"),
   NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM: booleanFlag,
 
   // Database & Optional Supabase Boundary (server secrets stay server-side)
@@ -88,8 +100,10 @@ export function getEnv(): AppEnv {
     MAX_EVENTS_PER_PARTICIPANT: process.env.MAX_EVENTS_PER_PARTICIPANT || undefined,
     PRICING_CUTOVER_AT: process.env.PRICING_CUTOVER_AT || undefined,
     GST_INCLUSIVE: process.env.GST_INCLUSIVE || undefined,
+    DATA_RETENTION_DAYS: process.env.DATA_RETENTION_DAYS || undefined,
     ENABLE_NEW_REGISTRATION: process.env.ENABLE_NEW_REGISTRATION || undefined,
     ENABLE_REGISTRATION: process.env.ENABLE_REGISTRATION || undefined,
+    ENABLE_PAYMENTS_RAW: process.env.ENABLE_PAYMENTS || undefined,
     ENABLE_PAYMENTS: process.env.ENABLE_PAYMENTS || undefined,
     PAYMENT_MODE: process.env.PAYMENT_MODE || undefined,
     ENABLE_LIVE_MODE: process.env.ENABLE_LIVE_MODE || undefined,
@@ -101,6 +115,7 @@ export function getEnv(): AppEnv {
     ENABLE_INTRO: process.env.ENABLE_INTRO || undefined,
     ENABLE_PWA: process.env.ENABLE_PWA || undefined,
     MAINTENANCE_MODE: process.env.MAINTENANCE_MODE || undefined,
+    BRAND_WORDMARK: process.env.BRAND_WORDMARK || undefined,
     NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM: process.env.NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM || undefined,
     DATABASE_URL: process.env.DATABASE_URL,
     BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,

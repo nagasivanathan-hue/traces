@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import {
   AdminDashboardClient,
@@ -18,11 +19,12 @@ import { Badge, Card } from "@/components/ui";
 import { formatInrFromPaise, formatIstTimestamp } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 import { eventsData, getEventStatus } from "@/data/events";
-import { getDb, isDatabaseConfigured } from "@/db";
+import { isDatabaseConfigured } from "@/db";
+import { withRlsContext } from "@/db/rls";
 import * as schema from "@/db/schema";
 import { evaluateAdminAccess } from "@/lib/admin-guard";
 import { getSessionUser, isAuthConfigured } from "@/lib/auth";
-import { canManageRoles } from "@/lib/rbac";
+import { canManageRoles, resolveAdminRlsContext } from "@/lib/rbac";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -39,6 +41,9 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   const authReady = isAuthConfigured() && isDatabaseConfigured();
   const user = authReady ? await getSessionUser() : null;
+  if (authReady && !user) {
+    redirect("/login?next=/admin");
+  }
   const adminEval = evaluateAdminAccess(user, { allowPendingMfaSetup: true });
   const hasStaffRole = adminEval.ok;
   const mfaRequiredPending = hasStaffRole && !adminEval.user.mfaSatisfied;
@@ -79,20 +84,22 @@ export default async function AdminPage() {
   };
 
   if (authReady && hasStaffRole && !mfaRequiredPending) {
-    const db = getDb();
+    const rlsCtx = resolveAdminRlsContext(adminEval.user);
     const [pRows, rRows, attRows, resRows, payRows, colRows, dbEvRows, evRegRows, auditRows, pcRows] =
-      await Promise.all([
-        db.select().from(schema.participants),
-        db.select().from(schema.registrations),
-        db.select().from(schema.attendance),
-        db.select().from(schema.results),
-        db.select().from(schema.payments),
-        db.select().from(schema.colleges).orderBy(asc(schema.colleges.name)),
-        db.select().from(schema.events).orderBy(asc(schema.events.day), asc(schema.events.title)),
-        db.select().from(schema.eventRegistrations),
-        db.select().from(schema.auditLog).orderBy(desc(schema.auditLog.createdAt)).limit(50),
-        db.select().from(schema.pointsConfig).orderBy(asc(schema.pointsConfig.position)),
-      ]);
+      await withRlsContext(rlsCtx, (tx) =>
+        Promise.all([
+          tx.select().from(schema.participants),
+          tx.select().from(schema.registrations),
+          tx.select().from(schema.attendance),
+          tx.select().from(schema.results),
+          tx.select().from(schema.payments),
+          tx.select().from(schema.colleges).orderBy(asc(schema.colleges.name)),
+          tx.select().from(schema.events).orderBy(asc(schema.events.day), asc(schema.events.title)),
+          tx.select().from(schema.eventRegistrations),
+          tx.select().from(schema.auditLog).orderBy(desc(schema.auditLog.createdAt)).limit(50),
+          tx.select().from(schema.pointsConfig).orderBy(asc(schema.pointsConfig.position)),
+        ])
+      );
     if (pcRows.length > 0) {
       pointsConfigRows = pcRows.map((t) => ({
         position: t.position,

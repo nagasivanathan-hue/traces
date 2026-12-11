@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 /**
  * Single source of truth for TRACES '27 registration pricing, entitlement
  * rules, ID geometry, and IST timestamp formatting (Locked Decisions L1, L2, L3).
@@ -10,6 +12,36 @@ export const DEFAULT_MAX_EVENTS_PER_PARTICIPANT = 10;
 
 export const PARTICIPANT_PUBLIC_ID_PREFIX = "TRACESTONE_27_";
 export const DEFAULT_ID_DIGITS = 8;
+
+export const pricingConfigSchema = z.object({
+  baseFeePaise: z.number().int().positive(),
+  includedEvents: z.number().int().positive(),
+  extraEventFeePaise: z.number().int().nonnegative(),
+  maxEventsPerParticipant: z.number().int().min(1).max(22),
+  idDigits: z.number().int().min(6).max(12),
+  pricingCutoverAt: z
+    .string()
+    .refine((v) => v === "" || !Number.isNaN(Date.parse(v)), {
+      message: "PRICING_CUTOVER_AT must be a valid ISO timestamp when set.",
+    }),
+});
+
+export type ValidatedPricingConfig = z.infer<typeof pricingConfigSchema>;
+
+export function validatePricingConfig(
+  overrides?: Partial<ValidatedPricingConfig>
+): ValidatedPricingConfig {
+  return pricingConfigSchema.parse({
+    baseFeePaise: overrides?.baseFeePaise ?? BASE_FEE_PAISE,
+    includedEvents: overrides?.includedEvents ?? INCLUDED_EVENTS,
+    extraEventFeePaise: overrides?.extraEventFeePaise ?? EXTRA_EVENT_FEE_PAISE,
+    maxEventsPerParticipant:
+      overrides?.maxEventsPerParticipant ?? getMaxEventsPerParticipant(),
+    idDigits: overrides?.idDigits ?? getConfiguredIdDigits(),
+    pricingCutoverAt:
+      overrides?.pricingCutoverAt ?? process.env.PRICING_CUTOVER_AT ?? "",
+  });
+}
 
 export type ParticipantEntitlement = "tiered" | "all_events";
 export type RegistrationSource = "web" | "legacy_import";

@@ -31,12 +31,20 @@ test.describe("P1 Foundation — Proxy Protection, Admin Security & Responsive V
     }
   });
 
-  test("gates /admin and /admin/scanner with noindex and zero leaked PII", async ({ page }) => {
+  test("redirects unauthenticated /admin and /admin/scanner visits to /login with noindex and zero PII", async ({
+    request,
+    page,
+  }) => {
     for (const route of ["/admin", "/admin/scanner"]) {
-      const response = await page.goto(route);
-      expect(response?.status()).toBe(200);
-      expect(response?.headers()["x-robots-tag"]).toContain("noindex");
-      await expect(page.getByText(/Authorisation Required/i)).toBeVisible();
+      const rawRes = await request.get(route, { maxRedirects: 0 });
+      expect(rawRes.status(), `${route} should redirect unauthenticated`).toBe(307);
+      expect(rawRes.headers()["location"]).toContain(`/login?next=${encodeURIComponent(route)}`);
+      expect(rawRes.headers()["x-robots-tag"]).toContain("noindex");
+      expect(rawRes.headers()["cache-control"]).toContain("no-store");
+
+      await page.goto(route);
+      await expect(page).toHaveURL(new RegExp(`/login\\?next=${encodeURIComponent(route).replace("/", "\\/")}`));
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(/Sign In/i);
     }
   });
 

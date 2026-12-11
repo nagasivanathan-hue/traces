@@ -208,6 +208,7 @@ export const participants = pgTable(
     consentAt: timestamp("consent_at", { withTimezone: true }),
     profileImageUrl: text("profile_image_url"),
     collegeIdCardUrl: text("college_id_card_url"),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -272,6 +273,7 @@ export const eventRegistrations = pgTable(
     participantId: integer("participant_id")
       .notNull()
       .references(() => participants.id, { onDelete: "cascade" }),
+    eventId: uuid("event_id").references(() => events.id, { onDelete: "cascade" }),
     eventSlug: text("event_slug")
       .notNull()
       .references(() => events.slug, { onDelete: "cascade" }),
@@ -282,6 +284,7 @@ export const eventRegistrations = pgTable(
   },
   (t) => [
     uniqueIndex("event_registrations_participant_event_uidx").on(t.participantId, t.eventSlug),
+    uniqueIndex("event_registrations_participant_event_id_uidx").on(t.participantId, t.eventId),
     index("event_registrations_event_idx").on(t.eventSlug),
   ]
 );
@@ -682,4 +685,28 @@ export const leaderboardSnapshots = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("leaderboard_snapshots_created_idx").on(t.createdAt)]
+);
+
+export const deletionRequests = pgTable(
+  "deletion_requests",
+  {
+    id: serial("id").primaryKey(),
+    participantId: integer("participant_id").references(() => participants.id, {
+      onDelete: "set null",
+    }),
+    publicId: text("public_id").notNull(),
+    reason: text("reason"),
+    status: text("status").notNull().default("pending"), // pending | approved | rejected | purged
+    ipHash: text("ip_hash"),
+    requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    resolvedByUserId: text("resolved_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    notes: text("notes"),
+  },
+  (t) => [
+    index("deletion_requests_status_idx").on(t.status, t.requestedAt),
+    index("deletion_requests_public_id_idx").on(t.publicId),
+  ]
 );

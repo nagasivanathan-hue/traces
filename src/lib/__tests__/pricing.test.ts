@@ -9,6 +9,7 @@ import {
   formatIstTimestamp,
   INCLUDED_EVENTS,
   isAfterPricingCutover,
+  validatePricingConfig,
 } from "@/config/pricing";
 
 describe("L1 & L2 registration pricing engine", () => {
@@ -61,5 +62,13 @@ describe("L1 & L2 registration pricing engine", () => {
     expect(isAfterPricingCutover(new Date("2026-12-19T18:30:00Z"), cutover)).toBe(true);
     expect(formatIstTimestamp("2027-01-23T03:00:00Z")).toContain("08:30");
     expect(formatIstTimestamp("2027-01-23T03:00:00Z")).toContain("IST");
+  });
+
+  it("validates pricing & ID config with Zod", () => {
+    const valid = validatePricingConfig({ pricingCutoverAt: "2026-12-26T00:00:00+05:30" });
+    expect(valid.baseFeePaise).toBe(53100);
+    expect(valid.idDigits).toBe(8);
+    expect(() => validatePricingConfig({ pricingCutoverAt: "not-a-date" })).toThrow();
+    expect(() => validatePricingConfig({ idDigits: 3 })).toThrow();
   });
 });

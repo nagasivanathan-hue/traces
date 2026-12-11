@@ -18,6 +18,7 @@ export interface FeatureFlags {
   intro: boolean;
   pwa: boolean;
   maintenanceMode: boolean;
+  brandWordmark: "poster" | "lion";
   designSystem: boolean;
   gstInclusive: boolean;
 }
@@ -35,11 +36,17 @@ export function isLiveModeActive(
 export function getFeatureFlags(now: Date = new Date()): FeatureFlags {
   const env = getEnv();
   const regEnabled = Boolean(env.ENABLE_NEW_REGISTRATION || env.ENABLE_REGISTRATION);
+  const paymentMode =
+    env.ENABLE_PAYMENTS_RAW === "live"
+      ? "live"
+      : env.ENABLE_PAYMENTS_RAW === "test"
+        ? "test"
+        : env.PAYMENT_MODE;
   return {
     registration: regEnabled,
     newRegistration: regEnabled,
     payments: env.ENABLE_PAYMENTS,
-    paymentMode: env.PAYMENT_MODE,
+    paymentMode,
     liveMode: isLiveModeActive(env.ENABLE_LIVE_MODE, now),
     results: env.ENABLE_RESULTS,
     certificates: env.ENABLE_CERTIFICATES,
@@ -49,6 +56,7 @@ export function getFeatureFlags(now: Date = new Date()): FeatureFlags {
     intro: env.ENABLE_INTRO,
     pwa: env.ENABLE_PWA,
     maintenanceMode: env.MAINTENANCE_MODE,
+    brandWordmark: env.BRAND_WORDMARK,
     designSystem: env.NODE_ENV !== "production" || env.NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM,
     gstInclusive: env.GST_INCLUSIVE,
   };

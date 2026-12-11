@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { headers } from "next/headers";
-import { getDb, isDatabaseConfigured } from "@/db";
+import { isDatabaseConfigured } from "@/db";
+import { withRlsContext } from "@/db/rls";
 import * as schema from "@/db/schema";
 
 export interface AuditLogInput {
@@ -40,30 +41,34 @@ export async function extractClientIpHash(): Promise<string | null> {
  */
 export async function recordAuditLog(input: AuditLogInput): Promise<void> {
   if (!isDatabaseConfigured()) return;
-  const db = getDb();
   const ipHash = input.requestIp ? hashIpAddress(input.requestIp) : await extractClientIpHash();
 
-  await db.insert(schema.auditLog).values({
-    actorUserId: input.actorUserId ?? null,
-    actorEmail: input.actorEmail ?? null,
-    action: input.action,
-    entity: input.entity,
-    entityId: input.entityId ?? null,
-    beforeJson: input.before ?? null,
-    afterJson: input.after ?? null,
-    ipHash,
-  });
+  await withRlsContext(
+    { role: "system_worker", userId: input.actorUserId ?? null },
+    async (tx) => {
+      await tx.insert(schema.auditLog).values({
+        actorUserId: input.actorUserId ?? null,
+        actorEmail: input.actorEmail ?? null,
+        action: input.action,
+        entity: input.entity,
+        entityId: input.entityId ?? null,
+        beforeJson: input.before ?? null,
+        afterJson: input.after ?? null,
+        ipHash,
+      });
 
-  await db.insert(schema.auditLogs).values({
-    userId: input.actorUserId ?? null,
-    action: input.action,
-    affectedEntity: input.entity,
-    affectedRecordId: input.entityId ?? input.action,
-    detailsJson: {
-      actorEmail: input.actorEmail ?? null,
-      before: input.before ?? null,
-      after: input.after ?? null,
-      ipHash,
-    },
-  });
+      await tx.insert(schema.auditLogs).values({
+        userId: input.actorUserId ?? null,
+        action: input.action,
+        affectedEntity: input.entity,
+        affectedRecordId: input.entityId ?? input.action,
+        detailsJson: {
+          actorEmail: input.actorEmail ?? null,
+          before: input.before ?? null,
+          after: input.after ?? null,
+          ipHash,
+        },
+      });
+    }
+  );
 }

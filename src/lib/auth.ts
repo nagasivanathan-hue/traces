@@ -5,6 +5,7 @@ import { twoFactor } from "better-auth/plugins";
 import { and, eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { getDb, isDatabaseConfigured } from "@/db";
+import { withRlsContext } from "@/db/rls";
 import * as schema from "@/db/schema";
 import { getAllowlistedAdminEmails, getEnv } from "./env";
 import type { RoleAssignment } from "./rbac";
@@ -83,39 +84,42 @@ export async function getSessionUser() {
     });
     if (!session?.user) return null;
 
-    const db = getDb();
-    const [adminUserRows, legacyRoleRows, userRow] = await Promise.all([
-      db
-        .select({
-          role: schema.adminUsers.role,
-          assignedCategorySlug: schema.adminUsers.assignedCategorySlug,
-          assignedEventSlug: schema.adminUsers.assignedEventSlug,
-          mfaEnforced: schema.adminUsers.mfaEnforced,
-        })
-        .from(schema.adminUsers)
-        .where(
-          and(
-            eq(schema.adminUsers.userId, session.user.id),
-            eq(schema.adminUsers.active, true)
-          )
-        ),
-      db
-        .select({
-          role: schema.adminRoles.role,
-          assignedClub: schema.adminRoles.assignedClub,
-          assignedEventSlug: schema.adminRoles.assignedEventSlug,
-          assignedCollegeName: schema.adminRoles.assignedCollegeName,
-        })
-        .from(schema.adminRoles)
-        .where(eq(schema.adminRoles.userId, session.user.id)),
-      db
-        .select({
-          twoFactorEnabled: schema.users.twoFactorEnabled,
-        })
-        .from(schema.users)
-        .where(eq(schema.users.id, session.user.id))
-        .limit(1),
-    ]);
+    const [adminUserRows, legacyRoleRows, userRow] = await withRlsContext(
+      { role: "auth_adapter", userId: session.user.id },
+      (tx) =>
+        Promise.all([
+          tx
+            .select({
+              role: schema.adminUsers.role,
+              assignedCategorySlug: schema.adminUsers.assignedCategorySlug,
+              assignedEventSlug: schema.adminUsers.assignedEventSlug,
+              mfaEnforced: schema.adminUsers.mfaEnforced,
+            })
+            .from(schema.adminUsers)
+            .where(
+              and(
+                eq(schema.adminUsers.userId, session.user.id),
+                eq(schema.adminUsers.active, true)
+              )
+            ),
+          tx
+            .select({
+              role: schema.adminRoles.role,
+              assignedClub: schema.adminRoles.assignedClub,
+              assignedEventSlug: schema.adminRoles.assignedEventSlug,
+              assignedCollegeName: schema.adminRoles.assignedCollegeName,
+            })
+            .from(schema.adminRoles)
+            .where(eq(schema.adminRoles.userId, session.user.id)),
+          tx
+            .select({
+              twoFactorEnabled: schema.users.twoFactorEnabled,
+            })
+            .from(schema.users)
+            .where(eq(schema.users.id, session.user.id))
+            .limit(1),
+        ])
+    );
 
     const adminRoles: RoleAssignment[] = [
       ...adminUserRows.map((r) => ({

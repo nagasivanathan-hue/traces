@@ -2,11 +2,12 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { getDb, isDatabaseConfigured } from "@/db";
+import { isDatabaseConfigured } from "@/db";
+import { withRlsContext } from "@/db/rls";
 import * as schema from "@/db/schema";
 import { requireAdminApiUser } from "@/lib/admin-guard";
 import { recordAuditLog } from "@/lib/audit";
-import { canManageEventsAndSchedule, canManageRoles } from "@/lib/rbac";
+import { canManageRoles, canPublishResults, resolveAdminRlsContext } from "@/lib/rbac";
 
 const announcementSchema = z.object({
   title: z.string().trim().min(3).max(160),
@@ -18,7 +19,7 @@ const announcementSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const gate = await requireAdminApiUser({ permissionCheck: canManageEventsAndSchedule });
+  const gate = await requireAdminApiUser({ permissionCheck: canPublishResults });
   if ("response" in gate) return gate.response;
   const user = gate.user;
   if (!isDatabaseConfigured()) {
@@ -31,21 +32,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid announcement fields." }, { status: 400 });
   }
 
-  const db = getDb();
   const id = `ann-${crypto.randomUUID().slice(0, 8)}`;
-  const [created] = await db
-    .insert(schema.announcements)
-    .values({
-      id,
-      title: parsed.data.title,
-      body: parsed.data.body,
-      severity: parsed.data.severity,
-      targetAudience: parsed.data.targetAudience,
-      targetFilter: parsed.data.targetFilter || null,
-      published: parsed.data.published,
-      publishedAt: parsed.data.published ? new Date() : null,
-    })
-    .returning();
+  const [created] = await withRlsContext(resolveAdminRlsContext(user), (tx) =>
+    tx
+      .insert(schema.announcements)
+      .values({
+        id,
+        title: parsed.data.title,
+        body: parsed.data.body,
+        severity: parsed.data.severity,
+        targetAudience: parsed.data.targetAudience,
+        targetFilter: parsed.data.targetFilter || null,
+        published: parsed.data.published,
+        publishedAt: parsed.data.published ? new Date() : null,
+      })
+      .returning()
+  );
 
   await recordAuditLog({
     actorUserId: user.id,
@@ -90,49 +92,57 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "Invalid role payload." }, { status: 400 });
   }
 
-  const db = getDb();
-  const [targetUser] = await db
-    .select()
-    .from(schema.users)
-    .where(eq(schema.users.email, parsed.data.email.toLowerCase()));
+  const outcome = await withRlsContext(resolveAdminRlsContext(user), async (tx) => {
+    const [targetUser] = await tx
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.email, parsed.data.email.toLowerCase()));
 
-  if (!targetUser) {
-    return NextResponse.json({ error: "User must create an account first." }, { status: 404 });
-  }
+    if (!targetUser) {
+      return null;
+    }
 
-  const [roleRow] = await db
-    .insert(schema.adminRoles)
-    .values({
-      userId: targetUser.id,
-      role: parsed.data.role,
-      assignedEventSlug: parsed.data.assignedEventSlug || null,
-      assignedCollegeName: parsed.data.assignedCollegeName || null,
-    })
-    .returning();
+    const [roleRow] = await tx
+      .insert(schema.adminRoles)
+      .values({
+        userId: targetUser.id,
+        role: parsed.data.role,
+        assignedEventSlug: parsed.data.assignedEventSlug || null,
+        assignedCollegeName: parsed.data.assignedCollegeName || null,
+      })
+      .returning();
 
-  await db
-    .insert(schema.adminUsers)
-    .values({
-      userId: targetUser.id,
-      email: targetUser.email.toLowerCase(),
-      role: parsed.data.role,
-      assignedCategorySlug: parsed.data.assignedCategorySlug || null,
-      assignedEventSlug: parsed.data.assignedEventSlug || null,
-      active: true,
-      mfaEnforced: true,
-      grantedByUserId: user.id,
-    })
-    .onConflictDoUpdate({
-      target: schema.adminUsers.userId,
-      set: {
+    await tx
+      .insert(schema.adminUsers)
+      .values({
+        userId: targetUser.id,
+        email: targetUser.email.toLowerCase(),
         role: parsed.data.role,
         assignedCategorySlug: parsed.data.assignedCategorySlug || null,
         assignedEventSlug: parsed.data.assignedEventSlug || null,
         active: true,
+        mfaEnforced: true,
         grantedByUserId: user.id,
-        updatedAt: new Date(),
-      },
-    });
+      })
+      .onConflictDoUpdate({
+        target: schema.adminUsers.userId,
+        set: {
+          role: parsed.data.role,
+          assignedCategorySlug: parsed.data.assignedCategorySlug || null,
+          assignedEventSlug: parsed.data.assignedEventSlug || null,
+          active: true,
+          grantedByUserId: user.id,
+          updatedAt: new Date(),
+        },
+      });
+
+    return { targetUser, roleRow };
+  });
+
+  if (!outcome) {
+    return NextResponse.json({ error: "User must create an account first." }, { status: 404 });
+  }
+  const { targetUser, roleRow } = outcome;
 
   await recordAuditLog({
     actorUserId: user.id,

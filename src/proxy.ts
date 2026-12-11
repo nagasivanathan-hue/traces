@@ -34,6 +34,15 @@ export function proxy(request: NextRequest) {
     return res;
   }
 
+  if (isAdminPage && !hasSession) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("next", pathname);
+    const redirectRes = NextResponse.redirect(loginUrl);
+    redirectRes.headers.set("Cache-Control", "private, no-store");
+    redirectRes.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    return redirectRes;
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV !== "production";
 

@@ -96,3 +96,36 @@ export function resolveCoordinatorCollege(assignments?: RoleAssignment[]): strin
   const match = assignments.find((a) => a.role === "college_coordinator");
   return match?.assignedCollegeName ?? null;
 }
+
+export type AdminRlsActorRole =
+  | "super_admin"
+  | "festival_admin"
+  | "coordinator"
+  | "event_coordinator"
+  | "registration_staff"
+  | "registration_desk"
+  | "judge";
+
+export function resolveAdminRlsContext(user: {
+  id: string;
+  adminRoles?: RoleAssignment[];
+}): { role: AdminRlsActorRole; userId: string; categorySlug: string | null } {
+  const roles = user.adminRoles ?? [];
+  const priority: AdminRlsActorRole[] = [
+    "super_admin",
+    "festival_admin",
+    "coordinator",
+    "event_coordinator",
+    "registration_staff",
+    "registration_desk",
+    "judge",
+  ];
+  const matchedRole =
+    priority.find((r) => roles.some((a) => a.role === r)) ?? "coordinator";
+
+  return {
+    role: matchedRole,
+    userId: user.id,
+    categorySlug: resolveCoordinatorCategory(roles),
+  };
+}

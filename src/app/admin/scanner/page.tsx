@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowLeft, ShieldAlert } from "lucide-react";
 import { AdminMfaSetupCard } from "@/components/admin/AdminMfaSetupCard";
 import { QrScannerClient } from "@/components/admin/QrScannerClient";
@@ -24,6 +25,9 @@ export const dynamic = "force-dynamic";
 export default async function AdminScannerPage() {
   const authReady = isAuthConfigured();
   const user = authReady ? await getSessionUser() : null;
+  if (authReady && !user) {
+    redirect("/login?next=/admin/scanner");
+  }
   const adminEval = evaluateAdminAccess(user, {
     permissionCheck: (roles) => canScanEvent(roles),
     allowPendingMfaSetup: true,

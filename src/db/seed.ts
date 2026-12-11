@@ -21,9 +21,10 @@ export async function seedDatabase() {
     .onConflictDoNothing();
 
   for (const row of [
-    { position: 1, label: "First Place", points: 10 },
-    { position: 2, label: "Second Place", points: 7 },
-    { position: 3, label: "Third Place", points: 5 },
+    { position: 1, label: "Winner (1st Place)", points: 10 },
+    { position: 2, label: "Runner-up (2nd Place)", points: 7 },
+    { position: 3, label: "Second Runner-up (3rd Place)", points: 5 },
+    { position: 4, label: "Other / Special Mention", points: 2 },
   ]) {
     await db
       .insert(schema.pointsConfig)
