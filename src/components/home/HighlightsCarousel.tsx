@@ -137,7 +137,7 @@ export function HighlightsCarousel({
             <div className="pt-2">
               <Link
                 href={current.href}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-5 py-2 text-sm font-bold text-[var(--night)] font-extrabold shadow-[var(--shadow-magenta)] transition-colors hover:brightness-105"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-ember px-5 py-2 text-sm font-extrabold text-[var(--night)] shadow-ember transition-colors hover:brightness-105"
               >
                 <span>{current.ctaLabel}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

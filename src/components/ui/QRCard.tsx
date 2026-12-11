@@ -97,7 +97,7 @@ export function QRCard({
             target="_blank"
             rel="noopener noreferrer"
             style={{ width: size, height: size }}
-            className="flex items-center justify-center bg-white p-3 text-center text-xs font-bold text-[#1D2DBA] underline"
+            className="flex items-center justify-center bg-white p-3 text-center text-xs font-bold text-[var(--maroon)] underline"
           >
             Open QR destination directly
           </a>

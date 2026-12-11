@@ -213,7 +213,7 @@ export function AdminP3OperationsPanel({
             <div className="flex flex-wrap gap-2">
               <a
                 href="/api/admin/id-delivery"
-                className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--blue)] px-3 py-1 text-xs font-bold text-white"
+                className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--blue)] px-3 py-1 text-xs font-bold text-[var(--cream)]"
               >
                 <Download className="h-3 w-3" aria-hidden="true" />
                 <span>ID Delivery List (CSV)</span>
@@ -333,7 +333,7 @@ export function AdminP3OperationsPanel({
             </select>
             <button
               type="submit"
-              className="inline-flex min-h-10 w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--purple)] px-4 py-2 text-xs font-bold text-white"
+              className="inline-flex min-h-10 w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--purple)] px-4 py-2 text-xs font-bold text-[var(--night)]"
             >
               Merge &amp; Record Alias
             </button>
@@ -366,7 +366,7 @@ export function AdminP3OperationsPanel({
             type="button"
             disabled={busyDraft}
             onClick={stageDraftEvents}
-            className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-xs font-bold text-white disabled:opacity-50"
+            className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-xs font-bold text-[var(--cream)] disabled:opacity-50"
           >
             {busyDraft ? "Staging..." : "Stage Events into DRAFT Queue"}
           </button>
@@ -421,7 +421,7 @@ export function AdminP3OperationsPanel({
           type="button"
           disabled={busyStaff}
           onClick={stageDraftStaff}
-          className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-5 py-2 text-xs font-bold text-[var(--night)] font-extrabold disabled:opacity-50"
+          className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] bg-ember px-5 py-2 text-xs font-extrabold text-[var(--night)] shadow-ember disabled:opacity-50"
         >
           {busyStaff ? "Importing..." : "Stage Staff Profiles (Unpublished)"}
         </button>

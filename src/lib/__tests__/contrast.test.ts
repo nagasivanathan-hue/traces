@@ -1,68 +1,67 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, DESIGN_PALETTE, NIGHT_PALETTE } from "../contrast";
+import { contrastRatio, DESIGN_PALETTE, LION_PALETTE } from "../contrast";
 
-describe("WCAG 2.1 AA contrast audit (TRACES NIGHT + Print Ivory)", () => {
-  const nightNormalTextPairs: Array<[string, string, string]> = [
-    ["ivory on night (18.5:1)", NIGHT_PALETTE.ivory, NIGHT_PALETTE.night],
-    ["ivory on surface (16.6:1)", NIGHT_PALETTE.ivory, NIGHT_PALETTE.surface],
-    ["ivory on raised (14.5:1)", NIGHT_PALETTE.ivory, NIGHT_PALETTE.raised],
-    ["ivory on nightDeep", NIGHT_PALETTE.ivory, NIGHT_PALETTE.nightDeep],
-    ["soft on night (11.7:1)", NIGHT_PALETTE.soft, NIGHT_PALETTE.night],
-    ["soft on surface (10.5:1)", NIGHT_PALETTE.soft, NIGHT_PALETTE.surface],
-    ["soft on raised (9.2:1)", NIGHT_PALETTE.soft, NIGHT_PALETTE.raised],
-    ["dim on night (6.5:1)", NIGHT_PALETTE.dim, NIGHT_PALETTE.night],
-    ["dim on surface (5.8:1)", NIGHT_PALETTE.dim, NIGHT_PALETTE.surface],
-    ["dim on raised (5.1:1)", NIGHT_PALETTE.dim, NIGHT_PALETTE.raised],
-    ["gold on night (12.4:1)", NIGHT_PALETTE.gold, NIGHT_PALETTE.night],
-    ["gold on surface (11.1:1)", NIGHT_PALETTE.gold, NIGHT_PALETTE.surface],
-    ["gold on raised (9.7:1)", NIGHT_PALETTE.gold, NIGHT_PALETTE.raised],
-    ["aqua on night (11.0:1)", NIGHT_PALETTE.aqua, NIGHT_PALETTE.night],
-    ["aqua on surface (9.8:1)", NIGHT_PALETTE.aqua, NIGHT_PALETTE.surface],
-    ["aqua on raised (8.6:1)", NIGHT_PALETTE.aqua, NIGHT_PALETTE.raised],
-    ["blueText on night (7.6:1)", NIGHT_PALETTE.blueText, NIGHT_PALETTE.night],
-    ["blueText on surface (6.8:1)", NIGHT_PALETTE.blueText, NIGHT_PALETTE.surface],
-    ["blueText on raised (6.0:1)", NIGHT_PALETTE.blueText, NIGHT_PALETTE.raised],
-    ["violetText on night (8.5:1)", NIGHT_PALETTE.violetText, NIGHT_PALETTE.night],
-    ["violetText on surface (7.6:1)", NIGHT_PALETTE.violetText, NIGHT_PALETTE.surface],
-    ["magentaText on night (7.6:1)", NIGHT_PALETTE.magentaText, NIGHT_PALETTE.night],
-    ["magentaText on raised (6.0:1)", NIGHT_PALETTE.magentaText, NIGHT_PALETTE.raised],
-    ["raw magenta on night", NIGHT_PALETTE.magenta, NIGHT_PALETTE.night],
-    ["raw magenta on surface", NIGHT_PALETTE.magenta, NIGHT_PALETTE.surface],
-    ["raw orange on night", NIGHT_PALETTE.orange, NIGHT_PALETTE.night],
-    ["raw orange on surface", NIGHT_PALETTE.orange, NIGHT_PALETTE.surface],
-    ["raw red on night", NIGHT_PALETTE.red, NIGHT_PALETTE.night],
-    ["raw red on surface", NIGHT_PALETTE.red, NIGHT_PALETTE.surface],
+describe("WCAG 2.1 AA contrast audit (TRACES LION + Print Cream)", () => {
+  const lionTextPairs: Array<[string, string, string]> = [
+    ["cream on night (~16.2:1)", LION_PALETTE.cream, LION_PALETTE.night],
+    ["cream on surface (~15.3:1)", LION_PALETTE.cream, LION_PALETTE.surface],
+    ["cream on raised (~14.2:1)", LION_PALETTE.cream, LION_PALETTE.raised],
+    ["sand on night (~10.2:1)", LION_PALETTE.sand, LION_PALETTE.night],
+    ["sand on surface (~9.7:1)", LION_PALETTE.sand, LION_PALETTE.surface],
+    ["sand on raised (~8.9:1)", LION_PALETTE.sand, LION_PALETTE.raised],
+    ["stone on night (~5.7:1)", LION_PALETTE.stone, LION_PALETTE.night],
+    ["stone on surface (~5.4:1)", LION_PALETTE.stone, LION_PALETTE.surface],
+    ["stone on raised (~5.0:1)", LION_PALETTE.stone, LION_PALETTE.raised],
+    ["gold on night (~11.0:1)", LION_PALETTE.gold, LION_PALETTE.night],
+    ["gold on surface (~10.4:1)", LION_PALETTE.gold, LION_PALETTE.surface],
+    ["gold on raised (~9.6:1)", LION_PALETTE.gold, LION_PALETTE.raised],
+    ["amber on night (~8.4:1)", LION_PALETTE.amber, LION_PALETTE.night],
+    ["amber on surface (~8.0:1)", LION_PALETTE.amber, LION_PALETTE.surface],
+    ["amber on raised (~7.4:1)", LION_PALETTE.amber, LION_PALETTE.raised],
+    ["olive on night (~6.4:1)", LION_PALETTE.olive, LION_PALETTE.night],
+    ["olive on surface (~6.0:1)", LION_PALETTE.olive, LION_PALETTE.surface],
+    ["olive on raised (~5.6:1)", LION_PALETTE.olive, LION_PALETTE.raised],
+    ["rose on night (~5.8:1)", LION_PALETTE.rose, LION_PALETTE.night],
+    ["rose on surface (~5.5:1)", LION_PALETTE.rose, LION_PALETTE.surface],
+    ["rose on raised (~5.0:1)", LION_PALETTE.rose, LION_PALETTE.raised],
+    ["leaf on night (>= 7:1)", LION_PALETTE.leaf, LION_PALETTE.night],
+    ["teal on night (>= 7:1)", LION_PALETTE.teal, LION_PALETTE.night],
+    ["orchid on night (>= 7:1)", LION_PALETTE.orchid, LION_PALETTE.night],
     // Text on fills
-    ["night on gold (12.4:1)", NIGHT_PALETTE.night, NIGHT_PALETTE.gold],
-    ["night on aqua (11.0:1)", NIGHT_PALETTE.night, NIGHT_PALETTE.aqua],
-    ["night on orange (8.3:1)", NIGHT_PALETTE.night, NIGHT_PALETTE.orange],
-    ["night on magenta (5.7:1)", NIGHT_PALETTE.night, NIGHT_PALETTE.magenta],
-    ["night on red (5.7:1)", NIGHT_PALETTE.night, NIGHT_PALETTE.red],
-    ["night on violet (4.7:1)", NIGHT_PALETTE.night, NIGHT_PALETTE.violet],
-    ["white on blue (4.6:1)", NIGHT_PALETTE.white, NIGHT_PALETTE.blue],
+    ["cream on maroon (~8.9:1)", LION_PALETTE.cream, LION_PALETTE.maroon],
+    ["cream on maroonBright (~5.4:1)", LION_PALETTE.cream, LION_PALETTE.maroonBright],
+    ["night on gold (~11.0:1)", LION_PALETTE.night, LION_PALETTE.gold],
+    ["night on amber (~8.4:1)", LION_PALETTE.night, LION_PALETTE.amber],
+    ["night on rose", LION_PALETTE.night, LION_PALETTE.rose],
+    ["night on leaf", LION_PALETTE.night, LION_PALETTE.leaf],
+    ["night on teal", LION_PALETTE.night, LION_PALETTE.teal],
+    ["night on orchid", LION_PALETTE.night, LION_PALETTE.orchid],
     // Print & QR immutable pairs
-    ["print ink on ivory", DESIGN_PALETTE.ink, DESIGN_PALETTE.ivory],
+    ["print ink on cream", DESIGN_PALETTE.ink, DESIGN_PALETTE.cream],
     ["print ink on white QR patch", DESIGN_PALETTE.ink, DESIGN_PALETTE.white],
   ];
 
-  it.each(nightNormalTextPairs)("%s meets WCAG AA (>= 4.5:1)", (_label, fg, bg) => {
+  it.each(lionTextPairs)("%s meets WCAG AA (>= 4.5:1)", (_label, fg, bg) => {
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it("enforces border-strong >= 3.0:1 UI boundary contrast on surface and night", () => {
-    expect(contrastRatio(NIGHT_PALETTE.borderStrong, NIGHT_PALETTE.night)).toBeGreaterThanOrEqual(3.0);
-    expect(contrastRatio(NIGHT_PALETTE.borderStrong, NIGHT_PALETTE.surface)).toBeGreaterThanOrEqual(3.0);
+  it("verifies category accents >= 7.0:1 on night for leaf, teal, and orchid", () => {
+    expect(contrastRatio(LION_PALETTE.leaf, LION_PALETTE.night)).toBeGreaterThanOrEqual(7.0);
+    expect(contrastRatio(LION_PALETTE.teal, LION_PALETTE.night)).toBeGreaterThanOrEqual(7.0);
+    expect(contrastRatio(LION_PALETTE.orchid, LION_PALETTE.night)).toBeGreaterThanOrEqual(7.0);
   });
 
-  it("forbids white text directly on magenta, orange, gold, or aqua fills", () => {
-    expect(contrastRatio(NIGHT_PALETTE.white, NIGHT_PALETTE.magenta)).toBeLessThan(4.5);
-    expect(contrastRatio(NIGHT_PALETTE.white, NIGHT_PALETTE.orange)).toBeLessThan(4.5);
-    expect(contrastRatio(NIGHT_PALETTE.white, NIGHT_PALETTE.gold)).toBeLessThan(4.5);
-    expect(contrastRatio(NIGHT_PALETTE.white, NIGHT_PALETTE.aqua)).toBeLessThan(4.5);
+  it("enforces border-strong >= 4.0:1 UI boundary contrast on surface and night", () => {
+    expect(contrastRatio(LION_PALETTE.borderStrong, LION_PALETTE.night)).toBeGreaterThanOrEqual(4.0);
+    expect(contrastRatio(LION_PALETTE.borderStrong, LION_PALETTE.surface)).toBeGreaterThanOrEqual(4.0);
   });
 
-  it("keeps raw blue and violet above >= 3.0:1 large-text/graphics threshold on night/surface", () => {
-    expect(contrastRatio(NIGHT_PALETTE.blue, NIGHT_PALETTE.night)).toBeGreaterThanOrEqual(3.0);
-    expect(contrastRatio(NIGHT_PALETTE.violet, NIGHT_PALETTE.night)).toBeGreaterThanOrEqual(3.0);
+  it("forbids maroon / maroon-bright as text on dark and forbids cream / white on gold or amber fills", () => {
+    expect(contrastRatio(LION_PALETTE.maroon, LION_PALETTE.night)).toBeLessThan(3.0);
+    expect(contrastRatio(LION_PALETTE.maroonBright, LION_PALETTE.surface)).toBeLessThan(3.5);
+    expect(contrastRatio(LION_PALETTE.cream, LION_PALETTE.gold)).toBeLessThan(3.0);
+    expect(contrastRatio(LION_PALETTE.white, LION_PALETTE.gold)).toBeLessThan(3.0);
+    expect(contrastRatio(LION_PALETTE.cream, LION_PALETTE.amber)).toBeLessThan(3.0);
+    expect(contrastRatio(LION_PALETTE.white, LION_PALETTE.amber)).toBeLessThan(3.0);
   });
 });

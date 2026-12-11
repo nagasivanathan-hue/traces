@@ -23,7 +23,7 @@ export function Chip({
     tone === "crimson"
       ? "border-[var(--red)] bg-[var(--crimson-tint)] text-[var(--ivory)]"
       : selected
-        ? "border-[var(--blue)] bg-[var(--blue)] text-white"
+        ? "border-[var(--blue)] bg-[var(--blue)] text-[var(--cream)] font-bold"
         : tone === "accent"
           ? "border-[var(--magenta)] bg-[var(--magenta)] text-[var(--night)] font-bold"
           : "border-[var(--border-strong)]/60 bg-[var(--raised)] text-[var(--soft)] hover:border-[var(--aqua)] hover:text-[var(--ivory)]";

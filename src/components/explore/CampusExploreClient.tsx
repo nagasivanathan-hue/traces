@@ -148,7 +148,7 @@ export function CampusExploreClient({
             href={visitData.googleMapsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-white"
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-[var(--cream)]"
           >
             <MapPin className="h-4 w-4" aria-hidden="true" />
             <span>Open TCE in Google Maps</span>
@@ -201,7 +201,7 @@ export function CampusExploreClient({
                     aria-pressed={isSelected}
                     className={`flex items-start gap-2.5 rounded-[var(--radius-md)] border p-3 text-left transition-colors ${
                       isSelected
-                        ? "border-[var(--blue)] bg-[var(--blue)] text-white shadow-[var(--shadow-blue)]"
+                        ? "border-[var(--blue)] bg-[var(--blue)] text-[var(--cream)] shadow-[var(--shadow-blue)]"
                         : "border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--text)] hover:border-[var(--blue)] hover:bg-[var(--blue-tint)]"
                     }`}
                   >
@@ -217,7 +217,7 @@ export function CampusExploreClient({
                       </p>
                       <p
                         className={`text-xs ${
-                          isSelected ? "text-white" : "text-[var(--text-muted)]"
+                          isSelected ? "text-[var(--cream)]" : "text-[var(--text-muted)]"
                         }`}
                       >
                         {loc.zone} ·{" "}
@@ -250,7 +250,7 @@ export function CampusExploreClient({
                 <div className="mt-3">
                   <Link
                     href={`/explore/${selected.slug}`}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-white"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-[var(--cream)]"
                   >
                     <span>Open Venue Detail Page</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

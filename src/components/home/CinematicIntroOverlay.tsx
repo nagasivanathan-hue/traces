@@ -1,8 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { Mascot } from "@/components/graphics";
+import { mascotConfig } from "@/config/mascot";
 import { siteConfig } from "@/config/site";
+import { LION_PALETTE } from "@/lib/contrast";
 import { INTRO_STORAGE_KEY } from "./introUtils";
 
 interface Ember {
@@ -14,6 +18,8 @@ interface Ember {
   alpha: number;
   hue: string;
 }
+
+const MAX_INTRO_EMBERS = 20;
 
 export function CinematicIntroOverlay({
   onComplete,
@@ -44,7 +50,7 @@ export function CinematicIntroOverlay({
     }, 600);
   }, [onComplete]);
 
-  // 5 -> 4 -> 3 -> 2 -> 1 exact countdown timer
+  // 05 -> 04 -> 03 -> 02 -> 01 over 5 seconds
   useEffect(() => {
     const start = performance.now();
     const interval = window.setInterval(() => {
@@ -72,14 +78,19 @@ export function CinematicIntroOverlay({
     return () => window.removeEventListener("keydown", onKey);
   }, [finish]);
 
-  // Capped ember canvas paused when tab is hidden
+  // Capped ember canvas (<= 20 embers) paused when tab is hidden
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const palette = ["#FFC62E", "#FF8A1F", "#FF2D9B", "#4D63FF"];
+    const palette = [
+      LION_PALETTE.gold,
+      LION_PALETTE.amber,
+      LION_PALETTE.maroonBright,
+      LION_PALETTE.cream,
+    ];
     const resize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -87,13 +98,13 @@ export function CinematicIntroOverlay({
     resize();
     window.addEventListener("resize", resize);
 
-    const embers: Ember[] = Array.from({ length: 28 }, (_, i) => ({
+    const embers: Ember[] = Array.from({ length: MAX_INTRO_EMBERS }, (_, i) => ({
       x: Math.random() * canvas.width,
       y: Math.random() * canvas.height,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: -(0.4 + Math.random() * 0.9),
-      radius: 1.5 + Math.random() * 2.5,
-      alpha: 0.35 + Math.random() * 0.55,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: -(0.35 + Math.random() * 0.8),
+      radius: 1.5 + Math.random() * 2.2,
+      alpha: 0.3 + Math.random() * 0.5,
       hue: palette[i % palette.length]!,
     }));
 
@@ -125,11 +136,13 @@ export function CinematicIntroOverlay({
     };
   }, []);
 
-  // Opt-in ambient synthesizer strictly after explicit user click
+  // Opt-in ambient drone strictly after explicit user click
   const toggleAudio = () => {
     if (!audioOn) {
       try {
-        const AudioCtor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const AudioCtor =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         const ctx = new AudioCtor();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -161,38 +174,92 @@ export function CinematicIntroOverlay({
       aria-modal="true"
       aria-label="TRACES 2027 Cinematic Introduction"
       data-testid="cinematic-intro-overlay"
-      className={`fixed inset-0 z-[var(--z-modal)] flex flex-col items-center justify-between overflow-hidden bg-[var(--night-deep)] px-6 py-8 text-[var(--ivory)] transition-opacity duration-[600ms] ${
+      className={`fixed inset-0 z-[var(--z-modal)] flex flex-col items-center justify-between overflow-hidden bg-[var(--night)] px-6 py-8 text-[var(--ivory)] transition-opacity duration-[600ms] ${
         exiting ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      {/* Post-apocalyptic aurora smoke wash + throne parallax silhouette */}
+      {/* Layer 1: Temple Stone Hall Backdrop (owner scene.webp when supplied, else architectural parallax silhouette) */}
+      {mascotConfig.intro.sceneAvailable ? (
+        <Image
+          src={mascotConfig.intro.sceneSrc}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="pointer-events-none object-cover opacity-50"
+        />
+      ) : null}
+
+      {/* Layer 2: Temple radial amber glow & shafts of warm light */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 50% 28%, rgba(255,45,155,0.22), transparent 52%), radial-gradient(circle at 22% 72%, rgba(77,99,255,0.25), transparent 56%), radial-gradient(circle at 78% 70%, rgba(255,138,31,0.18), transparent 55%)",
-        }}
+        style={{ backgroundImage: "var(--gradient-temple)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/4 h-[130%] w-40 -rotate-12 bg-[var(--amber)]/[0.06] blur-xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-1/4 h-[130%] w-44 rotate-12 bg-[var(--gold)]/[0.05] blur-xl"
+      />
+
+      {/* Layer 3: Drifting smoke & carved temple-pillar silhouette */}
+      <div
+        aria-hidden="true"
+        className="temple-pattern pointer-events-none absolute inset-0"
       />
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0" />
 
-      {/* TODO(owner): replace silhouette with owner-supplied layered AVIF/WebP throne artwork <= 250KB in /public/intro/ after rights & consent */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 400 280"
-        className="pointer-events-none absolute bottom-0 left-1/2 h-[54vh] max-h-[420px] w-auto -translate-x-1/2 opacity-30"
-      >
-        <path
-          d="M140,280 L145,140 L125,135 L132,70 L165,42 L200,24 L235,42 L268,70 L275,135 L255,140 L260,280 Z"
-          fill="var(--surface)"
-          stroke="var(--border-strong)"
-          strokeWidth="2"
-        />
-        <circle cx="200" cy="78" r="22" fill="var(--raised)" />
-        <path d="M168,170 C172,118 228,118 232,170 L240,260 L160,260 Z" fill="var(--raised)" />
-      </svg>
+      {mascotConfig.intro.lionThroneAvailable ? (
+        <div className="pointer-events-none absolute bottom-0 left-1/2 h-[54vh] max-h-[440px] w-72 -translate-x-1/2 opacity-80">
+          <Image
+            src={mascotConfig.intro.lionThroneSrc}
+            alt=""
+            fill
+            sizes="288px"
+            className="object-contain object-bottom"
+          />
+        </div>
+      ) : (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[56vh] max-h-[440px] items-end justify-center opacity-35"
+        >
+          {/* Ruined Temple Pillar & Throne Silhouette fallback (<=20 embers above; no flashing) */}
+          <svg viewBox="0 0 640 320" className="h-full w-auto max-w-full">
+            {/* Left & Right Carved Stone Temple Pillars */}
+            <path
+              d="M52,320 L52,55 L38,55 L38,32 L116,32 L116,55 L102,55 L102,320 Z"
+              fill="var(--surface)"
+              stroke="var(--border-strong)"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M538,320 L538,55 L524,55 L524,32 L602,32 L602,55 L588,55 L588,320 Z"
+              fill="var(--surface)"
+              stroke="var(--border-strong)"
+              strokeWidth="1.5"
+            />
+            {/* Stepped Temple Stone Throne */}
+            <path
+              d="M210,320 L225,180 L250,180 L250,96 L320,62 L390,96 L390,180 L415,180 L430,320 Z"
+              fill="var(--surface)"
+              stroke="var(--amber)"
+              strokeOpacity="0.45"
+              strokeWidth="2"
+            />
+            <rect x="242" y="255" width="156" height="65" fill="var(--raised)" />
+            <rect x="268" y="215" width="104" height="40" fill="var(--raised)" />
+          </svg>
+          <div className="absolute bottom-24">
+            <Mascot variant="full" size="hero" decorative />
+          </div>
+        </div>
+      )}
 
-      {/* Top Bar: Audio OFF default toggle + Skip Intro */}
+      {/* Top Bar: Sound OFF default + Skip Intro */}
       <div className="relative z-10 flex w-full max-w-5xl items-center justify-between gap-4">
         <button
           type="button"
@@ -223,7 +290,7 @@ export function CinematicIntroOverlay({
         </button>
       </div>
 
-      {/* Center 05 -> 01 Countdown & Glowing Display Wordmark */}
+      {/* Center 05 -> 01 Countdown & Display Wordmark */}
       <div className="relative z-10 my-auto flex flex-col items-center text-center">
         <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--gold)]/50 bg-[var(--surface)] px-3.5 py-1 font-mono text-xs font-bold text-[var(--gold)] uppercase">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -237,7 +304,7 @@ export function CinematicIntroOverlay({
         </p>
         <div
           aria-live="polite"
-          className="mt-8 font-[family-name:var(--font-mono)] text-6xl font-extrabold tabular-nums text-[var(--gold)] drop-shadow-[0_0_24px_rgba(255,198,46,0.55)] sm:text-7xl"
+          className="mt-8 font-[family-name:var(--font-mono)] text-6xl font-extrabold tabular-nums text-[var(--gold)] sm:text-7xl"
         >
           {String(secondsLeft).padStart(2, "0")}
         </div>

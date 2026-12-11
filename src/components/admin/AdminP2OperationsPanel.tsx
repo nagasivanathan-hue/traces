@@ -167,7 +167,7 @@ export function AdminP2OperationsPanel() {
           </div>
           <a
             href="/api/admin/id-delivery"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-xs font-bold text-white"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-xs font-bold text-[var(--cream)]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Export ID Delivery List CSV</span>
@@ -220,7 +220,7 @@ export function AdminP2OperationsPanel() {
             type="button"
             disabled={busyImport || !preview || preview.validNewCount === 0}
             onClick={() => runImport("commit")}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-xs font-bold text-white disabled:opacity-45"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-xs font-bold text-[var(--cream)] disabled:opacity-45"
           >
             <span>Commit Valid Rows ({preview?.validNewCount ?? 0})</span>
           </button>
@@ -267,7 +267,7 @@ export function AdminP2OperationsPanel() {
               type="button"
               disabled={busyRecon}
               onClick={() => runReconciliation(true)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-xs font-bold text-white"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-xs font-bold text-[var(--cream)]"
             >
               <span>Cross-Check Gateway</span>
             </button>

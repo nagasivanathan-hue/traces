@@ -167,7 +167,7 @@ export function EventsExplorerClient({
                   href={siteConfig.urls.rulebook}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-1)] hover:opacity-95"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-[var(--cream)] shadow-[var(--shadow-1)] hover:opacity-95"
                 >
                   <span>Official Rulebook</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -177,7 +177,7 @@ export function EventsExplorerClient({
                 href={siteConfig.urls.registration}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] px-5 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] px-5 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
               >
                 <span>Registration Portal</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -376,7 +376,7 @@ export function EventsExplorerClient({
                 setSortBy("schedule");
                 setOnlySaved(false);
               }}
-              className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-white"
+              className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-[var(--cream)]"
             >
               Reset filters
             </button>
@@ -462,7 +462,7 @@ export function EventsExplorerClient({
                       href={ev.rulebooks[0]?.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--bg-alt)] px-3.5 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--bg-alt)] px-3.5 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
                     >
                       <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Rulebook PDF</span>

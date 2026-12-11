@@ -21,6 +21,7 @@ import {
   BrushStroke,
   FolkBorder,
   InstagramIcon,
+  Mascot,
   PaintBlob,
   TornEdge,
   TracesWordmark,
@@ -31,6 +32,7 @@ import { CinematicIntroGate } from "@/components/home/CinematicIntroGate";
 import { HeroIntro } from "@/components/home/HeroIntro";
 import { HighlightsCarousel } from "@/components/home/HighlightsCarousel";
 import { LiveFestModeStrip } from "@/components/home/LiveFestModeStrip";
+import { PawTraceField } from "@/components/home/PawTraceField";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   Accordion,
@@ -61,22 +63,22 @@ import {
 } from "@/lib/seo";
 
 const HERO_EMBERS = [
-  { left: "8%", top: "18%", delay: "0s", color: "var(--magenta)" },
+  { left: "8%", top: "18%", delay: "0s", color: "var(--rose)" },
   { left: "16%", top: "68%", delay: "0.9s", color: "var(--gold)" },
-  { left: "23%", top: "36%", delay: "1.8s", color: "var(--aqua)" },
-  { left: "31%", top: "82%", delay: "2.4s", color: "var(--orange)" },
+  { left: "23%", top: "36%", delay: "1.8s", color: "var(--amber)" },
+  { left: "31%", top: "82%", delay: "2.4s", color: "var(--maroon-bright)" },
   { left: "40%", top: "14%", delay: "0.4s", color: "var(--gold)" },
-  { left: "48%", top: "74%", delay: "1.3s", color: "var(--magenta)" },
-  { left: "58%", top: "22%", delay: "2.1s", color: "var(--violet)" },
-  { left: "66%", top: "64%", delay: "0.7s", color: "var(--aqua)" },
-  { left: "74%", top: "16%", delay: "1.6s", color: "var(--orange)" },
+  { left: "48%", top: "74%", delay: "1.3s", color: "var(--amber)" },
+  { left: "58%", top: "22%", delay: "2.1s", color: "var(--rose)" },
+  { left: "66%", top: "64%", delay: "0.7s", color: "var(--cream)" },
+  { left: "74%", top: "16%", delay: "1.6s", color: "var(--maroon-bright)" },
   { left: "82%", top: "48%", delay: "2.6s", color: "var(--gold)" },
-  { left: "89%", top: "78%", delay: "1.1s", color: "var(--magenta)" },
-  { left: "92%", top: "24%", delay: "0.3s", color: "var(--blue)" },
-  { left: "12%", top: "48%", delay: "1.9s", color: "var(--violet)" },
-  { left: "28%", top: "60%", delay: "2.8s", color: "var(--aqua)" },
+  { left: "89%", top: "78%", delay: "1.1s", color: "var(--amber)" },
+  { left: "92%", top: "24%", delay: "0.3s", color: "var(--amber)" },
+  { left: "12%", top: "48%", delay: "1.9s", color: "var(--rose)" },
+  { left: "28%", top: "60%", delay: "2.8s", color: "var(--gold)" },
   { left: "70%", top: "84%", delay: "0.5s", color: "var(--gold)" },
-  { left: "86%", top: "62%", delay: "2.2s", color: "var(--orange)" },
+  { left: "86%", top: "62%", delay: "2.2s", color: "var(--amber)" },
 ];
 
 export const dynamic = "force-dynamic";
@@ -141,6 +143,7 @@ export default async function HomePage() {
       <JsonLd data={buildFestivalEventJsonLd()} />
 
       <CinematicIntroGate enabled={flags.intro} />
+      <PawTraceField />
 
       <main className="relative overflow-hidden bg-[var(--bg)] text-[var(--text-body)]">
         {/* Decorative folk side borders on larger viewports */}
@@ -173,16 +176,23 @@ export default async function HomePage() {
         ) : null}
 
         {/* ================================================================
-            SECTION 1 — TRACES NIGHT HERO (Aurora + 16 Embers + 5% Grain)
+            SECTION 1 — TRACES LION HERO (Temple Wash + 16 Embers + 6% Temple Stone)
             ================================================================ */}
         <section
+          data-hero-trace-zone="true"
           className="relative z-10 flex min-h-[calc(100svh-5.5rem)] flex-col items-center justify-center overflow-hidden bg-[var(--night)] px-4 pt-10 pb-14 text-center text-[var(--ivory)] sm:px-10 sm:pt-14 sm:pb-20 md:px-16"
         >
-          {/* Drifting Pre-Rendered Aurora Washes (transform/opacity only, disabled under reduced-motion) */}
+          {/* Drifting Pre-Rendered Temple Radial Wash (transform/opacity only, disabled under reduced-motion) */}
           <div
             aria-hidden="true"
             style={{ backgroundImage: "var(--wash-hero)" }}
             className="pointer-events-none absolute -inset-12 animate-aurora"
+          />
+
+          {/* Faint Temple-Stone / Kolam Geometric Line Pattern at 6% */}
+          <div
+            aria-hidden="true"
+            className="temple-pattern pointer-events-none absolute inset-0"
           />
 
           {/* 5% Grain Noise Layer */}
@@ -229,9 +239,20 @@ export default async function HomePage() {
               {siteConfig.presentedBy} Presents
             </p>
 
-            <div className="mt-4 w-full max-w-3xl rounded-[var(--radius-xl)] bg-[var(--ivory)]/95 px-6 py-4 shadow-[var(--glow-magenta)] sm:px-10 sm:py-5">
+            <div className="mt-4 flex w-full max-w-4xl flex-col items-center justify-center gap-5 md:flex-row">
               <HeroIntro>
-                <TracesWordmark priority />
+                <div className="flex flex-col items-center gap-5 sm:flex-row">
+                  <Mascot
+                    variant="full"
+                    size="hero"
+                    decorative
+                    priority
+                    className="shrink-0"
+                  />
+                  <div className="w-full max-w-2xl rounded-[var(--radius-xl)] bg-[var(--ivory)]/95 px-6 py-4 shadow-[var(--glow-magenta)] sm:px-9 sm:py-5">
+                    <TracesWordmark priority brandWordmark={flags.brandWordmark} />
+                  </div>
+                </div>
               </HeroIntro>
             </div>
 
@@ -357,15 +378,15 @@ export default async function HomePage() {
         </section>
 
         <div className="festival-divider" />
-        <TornEdge fill="var(--night-deep)" />
+        <TornEdge fill="var(--surface)" />
 
         {/* ================================================================
-            SECTION 2 — ABOUT US (Centered Showcase on --night-deep)
+            SECTION 2 — ABOUT US (Centered Showcase on --surface)
             ================================================================ */}
         <section
           id="about-fest"
           aria-labelledby="about-us-heading"
-          className="relative z-10 bg-[var(--night-deep)] px-4 py-20 text-center text-[var(--ivory)] sm:px-8 sm:py-24"
+          className="relative z-10 bg-[var(--surface)] px-4 py-20 text-center text-[var(--ivory)] sm:px-8 sm:py-24"
         >
           <div className="mx-auto max-w-4xl rounded-[var(--radius-xl)] border border-[var(--border-strong)]/40 bg-[var(--surface)] px-6 py-10 shadow-[var(--shadow-3)] sm:px-12 sm:py-14">
             <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-[0.22em] text-[var(--aqua)] uppercase">
@@ -432,7 +453,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <TornEdge fill="var(--night-deep)" flip />
+        <TornEdge fill="var(--surface)" flip />
         <div className="festival-divider" />
 
         {/* ================================================================
@@ -461,14 +482,14 @@ export default async function HomePage() {
         </section>
 
         <div className="festival-divider" />
-        <TornEdge fill="var(--night-deep)" />
+        <TornEdge fill="var(--surface)" />
 
         {/* ================================================================
-            SECTION 4 — 5 CLUSTERS & FEATURED COMPETITIONS (--night-deep)
+            SECTION 4 — 5 CLUSTERS & FEATURED COMPETITIONS (--surface)
             ================================================================ */}
         <section
           aria-labelledby="categories-heading"
-          className="relative z-10 bg-[var(--night-deep)] py-16 sm:py-20"
+          className="relative z-10 bg-[var(--surface)] py-16 sm:py-20"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-8 md:px-14">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -573,7 +594,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <TornEdge fill="var(--night-deep)" flip />
+        <TornEdge fill="var(--surface)" flip />
         <div className="festival-divider" />
 
         {/* Dual QR Codes & Rulebook Section (--night) */}
@@ -659,10 +680,10 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* SDG Commitment Section (--night-deep) */}
+        {/* SDG Commitment Section (--surface) */}
         <section
           aria-labelledby="sdg-heading"
-          className="relative z-10 border-y border-[var(--border-soft)] bg-[var(--night-deep)] py-16 sm:py-20"
+          className="relative z-10 border-y border-[var(--border-soft)] bg-[var(--surface)] py-16 sm:py-20"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-8 md:px-14">
             <div className="max-w-2xl">
@@ -715,7 +736,7 @@ export default async function HomePage() {
             <div className="mx-auto max-w-6xl px-4 sm:px-8 md:px-14">
               <h2
                 id="accreditations-heading"
-                className="text-center font-[family-name:var(--font-display)] text-sm font-extrabold tracking-widest text-[#5B607A] uppercase"
+                className="text-center font-[family-name:var(--font-display)] text-sm font-extrabold tracking-widest text-[var(--ink)]/80 uppercase"
               >
                 {siteConfig.college} — Institutional Accreditations
               </h2>
@@ -729,7 +750,7 @@ export default async function HomePage() {
                     <img src={acc.logo} alt={acc.title} className="h-8 w-auto" />
                     <div className="text-xs">
                       <p className="font-bold text-[var(--ink)]">{acc.title}</p>
-                      {acc.subtitle ? <p className="text-[#5B607A]">{acc.subtitle}</p> : null}
+                      {acc.subtitle ? <p className="text-[var(--ink)]/75">{acc.subtitle}</p> : null}
                     </div>
                   </div>
                 ))}
@@ -805,7 +826,8 @@ export default async function HomePage() {
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link
                     href="/explore"
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white shadow-[var(--glow-blue)] hover:brightness-110"
+                    style={{ backgroundImage: "var(--gradient-ember)" }}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] px-5 py-2 text-sm font-extrabold text-[var(--night)] shadow-[var(--glow-ember)] hover:brightness-105"
                   >
                     <Compass className="h-4 w-4" aria-hidden="true" />
                     <span>Explore Campus</span>

@@ -89,7 +89,7 @@ export function DesignSystemClient() {
           </div>
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back to Home</span>

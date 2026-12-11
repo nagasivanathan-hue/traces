@@ -74,7 +74,7 @@ export function DashboardShell({
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 px-4 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 px-4 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Sign Out</span>
@@ -97,7 +97,7 @@ export function DashboardShell({
                 className={cn(
                   "inline-flex min-h-10 items-center rounded-[var(--radius-pill)] px-4 py-1.5 text-sm font-bold transition-colors",
                   active
-                    ? "bg-[var(--blue)] text-white"
+                    ? "bg-[var(--blue)] text-[var(--cream)]"
                     : "bg-[var(--bg-alt)] text-[var(--text)] hover:bg-[var(--raised)]/10"
                 )}
               >
@@ -130,7 +130,7 @@ export function DashboardShell({
               </div>
               <Link
                 href="/lookup"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--cream)]"
               >
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 <span>Verify ID &amp; DOB</span>

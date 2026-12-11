@@ -85,7 +85,7 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
             className="flex min-w-0 shrink items-center gap-2 rounded-[var(--radius-md)] px-1 py-1 transition-colors"
           >
             <div className="w-[104px] max-w-full rounded-[var(--radius-sm)] bg-[var(--ivory)] px-2 py-1 sm:w-28">
-              <TracesWordmark priority textured={false} label={`${siteConfig.name} 2027`} />
+              <TracesWordmark priority textured={false} sizes="112px" label={`${siteConfig.name} 2027`} />
             </div>
             <span className="hidden rounded-[var(--radius-pill)] border border-[var(--border-strong)]/50 bg-[var(--raised)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--ivory)] sm:inline-block">
               2027
@@ -181,7 +181,7 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
                   className={cn(
                     "flex min-h-10 items-center rounded-[var(--radius-md)] px-3.5 py-2 text-sm font-semibold transition-colors",
                     active
-                      ? "bg-[var(--blue)] text-white"
+                      ? "bg-[var(--blue)] text-[var(--cream)]"
                       : "text-[var(--soft)] hover:bg-[var(--raised)] hover:text-[var(--ivory)]"
                   )}
                 >
@@ -207,7 +207,7 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
                     className={cn(
                       "flex min-h-10 items-center rounded-[var(--radius-md)] px-3.5 py-2 text-sm font-semibold transition-colors",
                       active
-                        ? "bg-[var(--blue)] text-white"
+                        ? "bg-[var(--blue)] text-[var(--cream)]"
                         : "text-[var(--soft)] hover:bg-[var(--raised)] hover:text-[var(--ivory)]"
                     )}
                   >

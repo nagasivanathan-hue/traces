@@ -2,110 +2,135 @@
 
 :root {
   /* =========================================================================
-     TRACES NIGHT — P6 Raw Tokens (Single Source of Truth)
+     TRACES LION — Official Dark Theme Tokens (Single Source of Truth)
      ========================================================================= */
-  --night-deep: #06071A;
-  --night: #0A0B1E;
-  --surface: #14163A;
-  --raised: #1D2050;
-  --border-soft: rgba(251, 249, 244, 0.10);
-  --border-strong: #6B71A6;
-  --ivory: #FBF9F4;
-  --soft: #C4C7E3;
-  --dim: #8E93BA;
-  --magenta: #FF2D9B;
-  --blue: #4D63FF;
-  --orange: #FF8A1F;
-  --gold: #FFC62E;
-  --violet: #9158FF;
-  --aqua: #22D9C9;
-  --red: #FF4057;
-  --magenta-text: #FF6FB8;
-  --blue-text: #8C9BFF;
-  --violet-text: #B79CFF;
+  --night-deep: #0B0505;
+  --night: #0F0808;
+  --surface: #1E0D10;
+  --raised: #2E1216;
+  --maroon: #7A1020;
+  --maroon-bright: #B3202F;
+  --amber: #E39A2D;
+  --gold: #F5B642;
+  --cream: #F6E7C8;
+  --sand: #CDB79A;
+  --stone: #9A8670;
+  --border-strong: #8C7358;
+  --border-soft: rgba(246, 231, 200, 0.10);
+  --olive: #8A9A3B;
+
+  /* Category Accents */
+  --rose: #E85A6B;
+  --leaf: #A7B85A;
+  --teal: #4FB6B0;
+  --orchid: #B58CE6;
+
+  /* Semantic Compatibility Aliases (Never hardcode hex elsewhere) */
+  --ivory: var(--cream);
+  --soft: var(--sand);
+  --dim: var(--stone);
+  --magenta: var(--rose);
+  --magenta-deep: var(--maroon-bright);
+  --magenta-hover: #9E1927;
+  --magenta-press: var(--maroon);
+  --magenta-tint: rgba(232, 90, 107, 0.14);
+  --magenta-text: var(--rose);
+  --blue: var(--maroon-bright);
+  --blue-hover: #9E1927;
+  --blue-press: var(--maroon);
+  --blue-tint: rgba(179, 32, 47, 0.18);
+  --blue-text: var(--amber);
+  --orange: var(--amber);
+  --orange-tint: rgba(227, 154, 45, 0.15);
+  --gold-light: var(--cream);
+  --gold-tint: rgba(245, 182, 66, 0.15);
+  --teal-deep: var(--teal);
+  --teal-tint: rgba(79, 182, 176, 0.14);
+  --purple: var(--orchid);
+  --purple-hover: #9E74D4;
+  --purple-tint: rgba(181, 140, 230, 0.15);
+  --violet: var(--orchid);
+  --violet-text: var(--orchid);
+  --aqua: var(--teal);
+  --mint: var(--olive);
+  --red: var(--rose);
+  --crimson: var(--rose);
+  --crimson-tint: rgba(232, 90, 107, 0.16);
+  --olive-tint: rgba(138, 154, 59, 0.16);
 
   /* Immutable Print / QR / Light Shelf Constants */
-  --ink: #141A3C;
+  --ink: #1A0D0E;
   --white: #FFFFFF;
-  --paper: #14163A;
-  --muted: #8E93BA;
+  --paper: var(--surface);
+  --muted: var(--stone);
 
-  /* Role Accents & Subtle Dark Tints */
-  --blue-hover: #3B52FA;
-  --blue-press: #2E42DB;
-  --blue-tint: rgba(77, 99, 255, 0.16);
-  --magenta-deep: #FF2D9B;
-  --magenta-hover: #E5178A;
-  --magenta-press: #C0126F;
-  --magenta-tint: rgba(255, 45, 155, 0.16);
-  --gold-light: #FFD866;
-  --gold-tint: rgba(255, 198, 46, 0.15);
-  --orange-tint: rgba(255, 138, 31, 0.16);
-  --teal: #22D9C9;
-  --teal-deep: #22D9C9;
-  --teal-tint: rgba(34, 217, 201, 0.14);
-  --purple: #9158FF;
-  --purple-hover: #7B42EE;
-  --purple-tint: rgba(145, 88, 255, 0.16);
-  --crimson: #FF4057;
-  --crimson-tint: rgba(255, 64, 87, 0.16);
-  --mint: #22D9C9;
+  /* RGB Channels (for alpha opacity modifiers in Tailwind & CSS) */
+  --rgb-night: 15 8 8;
+  --rgb-night-deep: 11 5 5;
+  --rgb-surface: 30 13 16;
+  --rgb-raised: 46 18 22;
+  --rgb-maroon: 122 16 32;
+  --rgb-maroon-bright: 179 32 47;
+  --rgb-amber: 227 154 45;
+  --rgb-gold: 245 182 66;
+  --rgb-cream: 246 231 200;
+  --rgb-sand: 205 183 154;
+  --rgb-stone: 154 134 112;
+  --rgb-olive: 138 154 59;
+  --rgb-rose: 232 90 107;
+  --rgb-leaf: 167 184 90;
+  --rgb-teal: 79 182 176;
+  --rgb-orchid: 181 140 230;
+  --rgb-border-strong: 140 115 88;
+  --rgb-ivory: var(--rgb-cream);
+  --rgb-soft: var(--rgb-sand);
+  --rgb-dim: var(--rgb-stone);
+  --rgb-ink: 26 13 14;
+  --rgb-muted: var(--rgb-stone);
+  --rgb-blue: var(--rgb-maroon-bright);
+  --rgb-magenta: var(--rgb-rose);
+  --rgb-purple: var(--rgb-orchid);
+  --rgb-crimson: var(--rgb-rose);
 
-  /* RGB Channels */
-  --rgb-night: 10 11 30;
-  --rgb-night-deep: 6 7 26;
-  --rgb-surface: 20 22 58;
-  --rgb-raised: 29 32 80;
-  --rgb-ivory: 251 249 244;
-  --rgb-soft: 196 199 227;
-  --rgb-dim: 142 147 186;
-  --rgb-ink: 20 26 60;
-  --rgb-muted: 142 147 186;
-  --rgb-blue: 77 99 255;
-  --rgb-magenta: 255 45 155;
-  --rgb-gold: 255 198 46;
-  --rgb-teal: 34 217 201;
-  --rgb-purple: 145 88 255;
-  --rgb-crimson: 255 64 87;
-
-  /* Official UN SDG Colors (Immutable) */
+  /* Official UN SDG Colors (Immutable L9) */
   --sdg-4: #C5192D;
   --sdg-5: #FF3A21;
   --sdg-8: #A21942;
 
-  /* Official P6 Gradients & Static Glows */
-  --gradient-hot: linear-gradient(135deg, #FF2D9B, #FF8A1F, #FFC62E);
-  --gradient-electric: linear-gradient(135deg, #4D63FF, #9158FF, #FF2D9B);
-  --gradient-festival: linear-gradient(90deg, #4D63FF 0%, #9158FF 25%, #FF2D9B 55%, #FF8A1F 80%, #FFC62E 100%);
-  --gradient-sunrise: var(--gradient-hot);
-  --gradient-gold: linear-gradient(135deg, #FFC62E, #FFD866 50%, #FFC62E);
-  --gradient-night: linear-gradient(160deg, #06071A, #0A0B1E 55%, #14163A);
-  --wash-hero:
-    radial-gradient(circle at 22% 18%, rgba(255, 45, 155, 0.22), transparent 55%),
-    radial-gradient(circle at 80% 28%, rgba(77, 99, 255, 0.24), transparent 52%),
-    radial-gradient(circle at 52% 85%, rgba(145, 88, 255, 0.16), transparent 60%);
-  --glow-magenta: 0 12px 40px -8px rgba(255, 45, 155, 0.55);
-  --glow-gold: 0 10px 36px -8px rgba(255, 198, 46, 0.50);
-  --glow-blue: 0 12px 36px -10px rgba(77, 99, 255, 0.50);
-  --glow-aqua: 0 12px 36px -10px rgba(34, 217, 201, 0.45);
-  --shadow-blue: var(--glow-blue);
-  --shadow-magenta: var(--glow-magenta);
+  /* Official TRACES LION Gradients & Static Warm Glows */
+  --gradient-ember: linear-gradient(135deg, #B3202F, #E39A2D 55%, #F5B642);
+  --gradient-temple: radial-gradient(circle at 50% 22%, rgba(227, 154, 45, 0.28), transparent 60%), linear-gradient(180deg, #0F0808, #1E0D10);
+  --gradient-hot: var(--gradient-ember);
+  --gradient-electric: linear-gradient(135deg, #7A1020, #B3202F, #E39A2D);
+  --gradient-festival: linear-gradient(90deg, #7A1020 0%, #B3202F 28%, #E39A2D 62%, #F5B642 100%);
+  --gradient-sunrise: var(--gradient-ember);
+  --gradient-gold: linear-gradient(135deg, #E39A2D, #F5B642 55%, #F6E7C8);
+  --gradient-night: linear-gradient(180deg, #0F0808, #1E0D10);
+  --wash-hero: var(--gradient-temple);
 
-  /* Semantic Aliases (Components bind here) */
+  --glow-ember: 0 12px 40px -8px rgba(227, 154, 45, 0.45);
+  --glow-magenta: var(--glow-ember);
+  --glow-gold: var(--glow-ember);
+  --glow-blue: 0 12px 36px -10px rgba(179, 32, 47, 0.42);
+  --glow-aqua: 0 12px 36px -10px rgba(79, 182, 176, 0.36);
+  --shadow-blue: var(--glow-blue);
+  --shadow-magenta: var(--glow-ember);
+
+  /* Semantic Aliases */
   --bg: var(--night);
-  --bg-alt: var(--night-deep);
+  --bg-alt: var(--surface);
   --surface-card: var(--surface);
   --surface-raised: var(--raised);
-  --text: var(--ivory);
-  --text-body: var(--soft);
-  --text-muted: var(--dim);
-  --link: var(--aqua);
+  --text: var(--cream);
+  --text-body: var(--sand);
+  --text-muted: var(--stone);
+  --link: var(--amber);
   --link-hover: var(--gold);
-  --link-visited: var(--aqua);
+  --link-visited: var(--amber);
   --border: var(--border-soft);
   --border-subtle: var(--border-soft);
   --border-input: var(--border-strong);
-  --accent: var(--magenta);
+  --accent: var(--amber);
   --focus-ring: var(--gold);
   --focus-offset: var(--night);
 
@@ -132,10 +157,10 @@
   --radius-blob-2: 58% 42% 45% 55% / 52% 40% 60% 48%;
 
   /* Elevation */
-  --shadow-1: 0 4px 16px rgba(6, 7, 26, 0.45);
-  --shadow-2: 0 12px 32px rgba(6, 7, 26, 0.60);
-  --shadow-3: 0 18px 44px rgba(6, 7, 26, 0.72);
-  --shadow-4: 0 26px 68px rgba(6, 7, 26, 0.85);
+  --shadow-1: 0 4px 16px rgba(15, 8, 8, 0.55);
+  --shadow-2: 0 12px 32px rgba(15, 8, 8, 0.68);
+  --shadow-3: 0 18px 44px rgba(15, 8, 8, 0.78);
+  --shadow-4: 0 26px 68px rgba(15, 8, 8, 0.88);
 
   /* Motion */
   --dur-1: 120ms;
@@ -157,20 +182,34 @@
 }
 
 @theme inline {
-  --color-night-deep: var(--night-deep);
-  --color-night: var(--night);
-  --color-surface: var(--surface);
-  --color-raised: var(--raised);
-  --color-soft: var(--soft);
-  --color-dim: var(--dim);
-  --color-aqua: var(--aqua);
-  --color-violet: var(--violet);
-  --color-red: var(--red);
-  --color-magenta-text: var(--magenta-text);
-  --color-blue-text: var(--blue-text);
-  --color-violet-text: var(--violet-text);
+  --color-night-deep: rgb(var(--rgb-night-deep) / <alpha-value>);
+  --color-night: rgb(var(--rgb-night) / <alpha-value>);
+  --color-surface: rgb(var(--rgb-surface) / <alpha-value>);
+  --color-raised: rgb(var(--rgb-raised) / <alpha-value>);
+  --color-maroon: rgb(var(--rgb-maroon) / <alpha-value>);
+  --color-maroon-bright: rgb(var(--rgb-maroon-bright) / <alpha-value>);
+  --color-amber: rgb(var(--rgb-amber) / <alpha-value>);
+  --color-gold: rgb(var(--rgb-gold) / <alpha-value>);
+  --color-cream: rgb(var(--rgb-cream) / <alpha-value>);
+  --color-sand: rgb(var(--rgb-sand) / <alpha-value>);
+  --color-stone: rgb(var(--rgb-stone) / <alpha-value>);
+  --color-olive: rgb(var(--rgb-olive) / <alpha-value>);
+  --color-rose: rgb(var(--rgb-rose) / <alpha-value>);
+  --color-leaf: rgb(var(--rgb-leaf) / <alpha-value>);
+  --color-teal: rgb(var(--rgb-teal) / <alpha-value>);
+  --color-orchid: rgb(var(--rgb-orchid) / <alpha-value>);
+  --color-border-strong: rgb(var(--rgb-border-strong) / <alpha-value>);
 
-  --color-ivory: var(--ivory);
+  /* Compatibility aliases */
+  --color-ivory: rgb(var(--rgb-cream) / <alpha-value>);
+  --color-soft: rgb(var(--rgb-sand) / <alpha-value>);
+  --color-dim: rgb(var(--rgb-stone) / <alpha-value>);
+  --color-aqua: rgb(var(--rgb-teal) / <alpha-value>);
+  --color-violet: rgb(var(--rgb-orchid) / <alpha-value>);
+  --color-red: rgb(var(--rgb-rose) / <alpha-value>);
+  --color-magenta-text: var(--rose);
+  --color-blue-text: var(--amber);
+  --color-violet-text: var(--orchid);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -178,25 +217,23 @@
   --color-blue-hover: var(--blue-hover);
   --color-blue-press: var(--blue-press);
   --color-blue-tint: var(--blue-tint);
-  --color-magenta: var(--magenta);
-  --color-magenta-deep: var(--magenta-deep);
+  --color-magenta: var(--rose);
+  --color-magenta-deep: var(--maroon-bright);
   --color-magenta-hover: var(--magenta-hover);
   --color-magenta-press: var(--magenta-press);
   --color-magenta-tint: var(--magenta-tint);
-  --color-gold: var(--gold);
-  --color-gold-light: var(--gold-light);
+  --color-gold-light: var(--cream);
   --color-gold-tint: var(--gold-tint);
-  --color-orange: var(--orange);
+  --color-orange: var(--amber);
   --color-orange-tint: var(--orange-tint);
-  --color-teal: var(--teal);
-  --color-teal-deep: var(--teal-deep);
+  --color-teal-deep: var(--teal);
   --color-teal-tint: var(--teal-tint);
-  --color-purple: var(--purple);
+  --color-purple: var(--orchid);
   --color-purple-hover: var(--purple-hover);
   --color-purple-tint: var(--purple-tint);
-  --color-crimson: var(--crimson);
+  --color-crimson: var(--rose);
   --color-crimson-tint: var(--crimson-tint);
-  --color-mint: var(--mint);
+  --color-mint: var(--olive);
 
   --color-bg: var(--bg);
   --color-bg-alt: var(--bg-alt);
@@ -220,9 +257,9 @@ html {
   scroll-behavior: smooth;
   background-color: var(--bg);
   color: var(--text);
-  accent-color: var(--magenta);
+  accent-color: var(--amber);
   caret-color: var(--gold);
-  scrollbar-color: rgb(var(--rgb-blue) / 0.65) var(--night-deep);
+  scrollbar-color: rgb(var(--rgb-amber) / 0.65) var(--night);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -249,20 +286,38 @@ body {
 .festival-divider {
   height: 2px;
   width: 100%;
-  background-image: var(--gradient-festival);
-  opacity: 0.72;
+  background-image: var(--gradient-ember);
+  opacity: 0.78;
 }
 
-/* Inverted Ivory Context (Official Logos Strip / Print Cards / Ticket / Ribbon) */
-.ivory-surface {
-  --bg: var(--ivory);
+.bg-ember {
+  background-image: var(--gradient-ember);
+}
+
+.shadow-ember {
+  box-shadow: var(--glow-ember);
+}
+
+/* Faint Temple-Stone & Kolam Texture Layer (6% opacity, non-interactive) */
+.temple-pattern {
+  background-image:
+    radial-gradient(circle at 16px 16px, rgba(246, 231, 200, 0.06) 1.5px, transparent 1.5px),
+    linear-gradient(45deg, transparent 48%, rgba(227, 154, 45, 0.05) 49%, rgba(227, 154, 45, 0.05) 51%, transparent 52%),
+    linear-gradient(-45deg, transparent 48%, rgba(227, 154, 45, 0.05) 49%, rgba(227, 154, 45, 0.05) 51%, transparent 52%);
+  background-size: 32px 32px, 48px 48px, 48px 48px;
+}
+
+/* Cream Logo Shelf / Light Card Context (L9 exemption) */
+.ivory-surface,
+.cream-surface {
+  --bg: var(--cream);
   --surface-card: var(--white);
   --text: var(--ink);
   --text-body: var(--ink);
-  --text-muted: #5B607A;
-  --link: #1D2DBA;
-  --focus-ring: #1D2DBA;
-  --focus-offset: var(--ivory);
+  --text-muted: #5E493C;
+  --link: #7A1020;
+  --focus-ring: #7A1020;
+  --focus-offset: var(--cream);
 }
 
 .dark-surface {
@@ -281,11 +336,11 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--night-deep);
+  background: var(--night);
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: rgb(var(--rgb-blue) / 0.6);
+  background-color: rgb(var(--rgb-amber) / 0.55);
   border-radius: var(--radius-pill);
 }
 
@@ -320,14 +375,14 @@ body {
   overflow-wrap: break-word;
 }
 
-/* Gradient headline treatment strictly on >= 32px display headings with ivory fallback */
+/* Warm Cream-to-Gold Display Gradient */
 .text-display-gradient {
-  color: var(--ivory);
+  color: var(--cream);
 }
 
 @supports (-webkit-background-clip: text) {
   .text-display-gradient {
-    background-image: linear-gradient(120deg, #FBF9F4 12%, #FFD866 48%, #FF6FB8 86%);
+    background-image: linear-gradient(120deg, var(--cream) 18%, var(--gold) 58%, var(--amber) 95%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -340,13 +395,13 @@ body {
     box-shadow: 0 12px 36px -10px color-mix(in srgb, var(--accent) 42%, transparent);
     background-image: radial-gradient(
       280px circle at var(--spot-x, 50%) var(--spot-y, 20%),
-      rgba(255, 198, 46, 0.08),
+      rgba(227, 154, 45, 0.10),
       transparent 70%
     );
   }
 }
 
-/* Accessible Focus Ring (3px --gold on night) */
+/* Accessible Focus Ring (3px --gold on --night) */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
@@ -390,15 +445,6 @@ body {
   50% {
     transform: translate3d(4px, -16px, 0);
     opacity: 0.85;
-  }
-}
-
-@keyframes sheen-sweep {
-  0% {
-    transform: translateX(-120%) skewX(-20deg);
-  }
-  100% {
-    transform: translateX(220%) skewX(-20deg);
   }
 }
 
@@ -456,12 +502,12 @@ body {
 
 @media (prefers-contrast: more) {
   :root {
-    --text-body: var(--ivory);
-    --text-muted: var(--ivory);
-    --border: var(--ivory);
-    --border-subtle: var(--ivory);
-    --border-strong: var(--ivory);
-    --border-input: var(--ivory);
+    --text-body: var(--cream);
+    --text-muted: var(--cream);
+    --border: var(--cream);
+    --border-subtle: var(--cream);
+    --border-strong: var(--cream);
+    --border-input: var(--cream);
   }
 }
 
@@ -476,19 +522,19 @@ body {
   }
 }
 
-/* @media print: reset to ivory/ink and drop glows & gradients */
+/* @media print: reset to cream/ink and drop glows & gradients */
 @media print {
   :root {
-    --bg: #FBF9F4;
-    --bg-alt: #F3EFE6;
+    --bg: #F6E7C8;
+    --bg-alt: #EFE0BE;
     --surface-card: #FFFFFF;
-    --surface-raised: #FBF9F4;
-    --text: #141A3C;
-    --text-body: #141A3C;
-    --text-muted: #5B607A;
-    --link: #1D2DBA;
-    --border-subtle: rgba(20, 26, 60, 0.25);
-    --border-strong: #141A3C;
+    --surface-raised: #F6E7C8;
+    --text: #1A0D0E;
+    --text-body: #1A0D0E;
+    --text-muted: #5E493C;
+    --link: #7A1020;
+    --border-subtle: rgba(26, 13, 14, 0.25);
+    --border-strong: #1A0D0E;
   }
   header,
   footer,
@@ -500,7 +546,7 @@ body {
     text-shadow: none !important;
   }
   body {
-    background: #FBF9F4 !important;
-    color: #141A3C !important;
+    background: #F6E7C8 !important;
+    color: #1A0D0E !important;
   }
 }

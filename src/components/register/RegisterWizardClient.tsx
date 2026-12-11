@@ -14,6 +14,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import { Mascot } from "@/components/graphics";
 import { Badge, Card, Chip, Input, useToast } from "@/components/ui";
 import {
   BASE_FEE_PAISE,
@@ -24,6 +25,7 @@ import {
   INCLUDED_EVENTS,
 } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
+import { LION_PALETTE } from "@/lib/contrast";
 import type { PublicEventItem } from "@/lib/public-data";
 import { CONSENT_VERSION, normalizeIndianMobile } from "@/lib/registrations/schemas";
 import { analyzeScheduleConflicts } from "@/lib/shortlist";
@@ -361,7 +363,7 @@ export function RegisterWizardClient({
           contact: normalizeIndianMobile(mobile) ?? mobile.trim(),
           email: email.trim() || undefined,
         },
-        theme: { color: "#1D2DBA" },
+        theme: { color: LION_PALETTE.maroonBright },
         modal: {
           ondismiss: () => {
             setSubmitting(false);
@@ -459,7 +461,7 @@ export function RegisterWizardClient({
             key={item.num}
             className={`rounded-[var(--radius-md)] border px-3 py-2 text-center text-xs font-extrabold ${
               step === item.num
-                ? "border-[var(--blue)] bg-[var(--blue)] text-white"
+                ? "border-[var(--blue)] bg-[var(--blue)] text-[var(--cream)]"
                 : step > item.num
                   ? "border-[var(--teal)] bg-[var(--teal-tint)] text-[var(--aqua)]"
                   : "border-[var(--border-strong)]/15 bg-[var(--bg-alt)] text-[var(--text-muted)]"
@@ -588,7 +590,7 @@ export function RegisterWizardClient({
               type="button"
               disabled={!step1Valid}
               onClick={() => setStep(2)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-white disabled:opacity-45"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-[var(--cream)] disabled:opacity-45"
             >
               <span>Continue to Event Selection</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -689,7 +691,7 @@ export function RegisterWizardClient({
                       { fullName: "", mobile: "", collegeName: resolvedCollegeDisplay },
                     ])
                   }
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-3.5 py-1.5 text-xs font-bold text-white"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-3.5 py-1.5 text-xs font-bold text-[var(--cream)]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Add Member</span>
@@ -759,7 +761,7 @@ export function RegisterWizardClient({
               type="button"
               disabled={!step2Valid}
               onClick={() => setStep(3)}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-white disabled:opacity-45"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-[var(--cream)] disabled:opacity-45"
             >
               <span>Review &amp; Consent</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -889,7 +891,7 @@ export function RegisterWizardClient({
               type="button"
               disabled={submitting || !consentAccepted}
               onClick={handlePayNow}
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-7 py-2.5 text-sm font-bold text-[var(--night)] font-extrabold shadow-[var(--shadow-magenta)] disabled:opacity-45"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-ember px-7 py-2.5 text-sm font-extrabold text-[var(--night)] shadow-ember disabled:opacity-45"
             >
               <CreditCard className="h-4 w-4" aria-hidden="true" />
               <span>
@@ -904,11 +906,14 @@ export function RegisterWizardClient({
 
       {step === 4 && confirmation ? (
         <Card accentVar="var(--teal)" className="space-y-6 p-6 sm:p-8">
-          <div className="flex items-center gap-2 text-[var(--aqua)]">
-            <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-            <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
-              Registration Confirmed!
-            </h2>
+          <div className="flex flex-wrap items-center gap-4">
+            <Mascot variant="expr-3" size="sm" decorative />
+            <div className="flex items-center gap-2 text-[var(--aqua)]">
+              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+              <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
+                Registration Confirmed!
+              </h2>
+            </div>
           </div>
 
           <div className="rounded-[var(--radius-md)] border border-[var(--blue)]/25 bg-[var(--blue-tint)] p-5">
@@ -925,7 +930,7 @@ export function RegisterWizardClient({
               <button
                 type="button"
                 onClick={handleCopyId}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-white"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-[var(--cream)]"
               >
                 {copiedId ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                 <span>{copiedId ? "Copied" : "Copy ID"}</span>
@@ -963,7 +968,7 @@ export function RegisterWizardClient({
           <div className="flex flex-wrap gap-3">
             <Link
               href="/lookup"
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--cream)]"
             >
               <span>Open Participant Lookup</span>
             </Link>

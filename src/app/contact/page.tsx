@@ -58,7 +58,7 @@ export default function ContactPage() {
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <a
                   href={siteConfig.contact.enquiryPhone.tel}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white hover:opacity-95"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--cream)] hover:opacity-95"
                 >
                   <Phone className="h-4 w-4" aria-hidden="true" />
                   <span>{siteConfig.contact.enquiryPhone.display}</span>
@@ -101,7 +101,7 @@ export default function ContactPage() {
                   href={siteConfig.contact.instagram.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] px-4 py-2 text-sm font-bold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] px-4 py-2 text-sm font-bold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
                 >
                   <span>{siteConfig.contact.instagram.handle}</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -183,7 +183,7 @@ export default function ContactPage() {
                   href={visitData.googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-white"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-[var(--cream)]"
                 >
                   <MapPin className="h-4 w-4" aria-hidden="true" />
                   <span>Google Maps</span>
@@ -191,7 +191,7 @@ export default function ContactPage() {
                 </a>
                 <Link
                   href="/campus"
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] px-5 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] px-5 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
                 >
                   <span>Campus Guide</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />

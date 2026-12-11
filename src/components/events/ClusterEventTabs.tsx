@@ -29,7 +29,7 @@ export function ClusterEventTabs({
               aria-current={active ? "page" : undefined}
               className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-1.5 text-xs font-bold transition-colors ${
                 active
-                  ? "bg-[var(--blue)] text-white ring-2 ring-[var(--accent,var(--blue))] ring-offset-1 shadow-[var(--shadow-1)]"
+                  ? "bg-[var(--blue)] text-[var(--cream)] ring-2 ring-[var(--accent,var(--blue))] ring-offset-1 shadow-[var(--shadow-1)]"
                   : "border border-[var(--border)] bg-[var(--surface-card)] text-[var(--text)] hover:border-[var(--accent,var(--blue))] hover:bg-[var(--blue-tint)]"
               }`}
             >

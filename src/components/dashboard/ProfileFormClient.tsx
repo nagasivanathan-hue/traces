@@ -90,7 +90,7 @@ export function ProfileFormClient({
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2 text-sm font-bold text-white disabled:opacity-50"
+          className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2 text-sm font-bold text-[var(--cream)] disabled:opacity-50"
         >
           <span>{saving ? "Saving…" : "Save Changes"}</span>
         </button>

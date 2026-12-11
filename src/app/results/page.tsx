@@ -58,7 +58,7 @@ export default async function ResultsPage() {
                 <div className="flex flex-wrap justify-center gap-3">
                   <Link
                     href="/events"
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-white"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-[var(--cream)]"
                   >
                     <span>Explore 22 Competitions</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />

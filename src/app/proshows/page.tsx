@@ -50,7 +50,7 @@ export default async function ProshowsPage() {
                 flags.newRegistration ? (
                   <Link
                     href={registerHref}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-6 py-2.5 text-sm font-extrabold text-[var(--night)] shadow-[var(--shadow-magenta)] transition-colors hover:brightness-105"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-ember px-6 py-2.5 text-sm font-extrabold text-[var(--night)] shadow-ember transition-colors hover:brightness-105"
                   >
                     <span>Register for TRACES &apos;27</span>
                   </Link>
@@ -59,7 +59,7 @@ export default async function ProshowsPage() {
                     href={registerHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-6 py-2.5 text-sm font-extrabold text-[var(--night)] shadow-[var(--shadow-magenta)] transition-colors hover:brightness-105"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-ember px-6 py-2.5 text-sm font-extrabold text-[var(--night)] shadow-ember transition-colors hover:brightness-105"
                   >
                     <span>Register for TRACES &apos;27</span>
                   </a>

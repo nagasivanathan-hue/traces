@@ -63,7 +63,7 @@ export function HospitalityTabsClient() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex min-h-14 items-center gap-3 rounded-[var(--radius-lg)] border-2 px-5 py-3 text-left text-sm font-extrabold transition-all ${
                 active
-                  ? "border-[var(--blue)] bg-[var(--blue)] text-white shadow-[var(--shadow-blue)]"
+                  ? "border-[var(--blue)] bg-[var(--blue)] text-[var(--cream)] shadow-[var(--shadow-blue)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-alt)] text-[var(--text)] hover:border-[var(--blue)] hover:bg-[var(--blue-tint)]"
               }`}
             >
@@ -201,7 +201,7 @@ export function HospitalityTabsClient() {
                 href={visitData.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-5 py-2 text-sm font-bold text-[var(--night)] font-extrabold shadow-[var(--shadow-magenta)] hover:brightness-105"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-ember px-5 py-2 text-sm font-extrabold text-[var(--night)] shadow-ember hover:brightness-105"
               >
                 <MapPin className="h-4 w-4" aria-hidden="true" />
                 <span>Open in Google Maps</span>

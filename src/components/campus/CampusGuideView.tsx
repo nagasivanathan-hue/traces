@@ -75,7 +75,7 @@ export function CampusGuideView({ canonicalPath }: CampusGuideViewProps) {
               href={visitData.googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-1)] hover:opacity-95"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-[var(--cream)] shadow-[var(--shadow-1)] hover:opacity-95"
             >
               <MapPin className="h-4 w-4" aria-hidden="true" />
               <span>Open in Google Maps</span>

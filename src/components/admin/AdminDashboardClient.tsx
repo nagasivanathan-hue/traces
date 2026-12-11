@@ -599,7 +599,7 @@ export function AdminDashboardClient({
                     </a>
                     <a
                       href="/api/admin/exports/report?scope=participants&format=csv"
-                      className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-white"
+                      className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-[var(--cream)]"
                     >
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Export Audit-Logged CSV</span>
@@ -832,7 +832,7 @@ export function AdminDashboardClient({
                         </label>
                         <button
                           type="submit"
-                          className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-xs font-bold text-white"
+                          className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-xs font-bold text-[var(--cream)]"
                         >
                           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Create Event</span>
@@ -975,7 +975,7 @@ export function AdminDashboardClient({
                                         : null,
                                     })
                                   }
-                                  className="min-h-11 w-full rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-xs font-bold text-white"
+                                  className="min-h-11 w-full rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-xs font-bold text-[var(--cream)]"
                                 >
                                   Save Changes
                                 </button>
@@ -1062,7 +1062,7 @@ export function AdminDashboardClient({
                     </label>
                     <button
                       type="submit"
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--cream)]"
                     >
                       {resPublishNow ? "Save & Publish Result" : "Save Result Draft"}
                     </button>
@@ -1234,7 +1234,7 @@ export function AdminDashboardClient({
                       />
                       <button
                         type="submit"
-                        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--cream)]"
                       >
                         <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                         <span>Grant Role</span>

@@ -212,7 +212,7 @@ export function ScheduleClient({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] bg-[var(--bg)] px-4 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] bg-[var(--bg)] px-4 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               <span>Print View</span>

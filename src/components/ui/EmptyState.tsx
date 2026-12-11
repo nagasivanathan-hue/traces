@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Sparkles } from "lucide-react";
+import { Mascot } from "@/components/graphics";
 import { cn } from "@/lib/cn";
 
 export interface EmptyStateProps {
@@ -28,7 +28,7 @@ export function EmptyState({
       )}
     >
       <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-[var(--border-strong)]/40 bg-[var(--raised)] text-[var(--aqua)] shadow-[var(--shadow-1)]">
-        {icon ?? <Sparkles className="h-6 w-6" aria-hidden="true" />}
+        {icon ?? <Mascot variant="head" size="sm" decorative />}
       </div>
       <Heading className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ivory)]">
         {title}

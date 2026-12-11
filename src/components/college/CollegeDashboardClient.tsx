@@ -54,7 +54,7 @@ export function CollegeDashboardClient({
         <button
           type="button"
           onClick={handleExportCsv}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-white"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-[var(--cream)]"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Export CSV</span>

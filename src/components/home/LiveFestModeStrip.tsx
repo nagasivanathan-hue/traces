@@ -23,12 +23,12 @@ export function LiveFestModeStrip({
   return (
     <section
       aria-label="Live festival command strip"
-      className="relative z-20 border-b-2 border-[var(--magenta-deep)]/35 bg-[var(--blue)] text-white"
+      className="relative z-20 border-b-2 border-[var(--amber)] bg-[var(--maroon)] text-[var(--cream)]"
     >
       {/* Announcements Ticker */}
       <div className="border-b border-[var(--ivory)]/15 bg-[var(--night)] px-3 py-1.5 text-xs font-semibold">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--crimson)] px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-white uppercase">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--maroon-bright)] px-2.5 py-0.5 font-mono text-[11px] font-extrabold text-[var(--cream)] uppercase">
             <Radio className="h-3 w-3 motion-safe:animate-pulse" aria-hidden="true" />
             <span>LIVE NOW</span>
           </span>

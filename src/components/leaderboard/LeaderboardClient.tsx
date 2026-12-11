@@ -3,6 +3,7 @@
 import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, ChevronUp, Minus, Sparkles, Trophy } from "lucide-react";
+import { Mascot } from "@/components/graphics";
 import { Badge, Card, EmptyState, Input } from "@/components/ui";
 import type { RankedCollegeStanding } from "@/lib/leaderboard";
 
@@ -58,7 +59,7 @@ export function LeaderboardClient({ standings }: { standings: RankedCollegeStand
           <div className="flex flex-wrap justify-center gap-3">
             <Link
               href="/events"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-white"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-[var(--cream)]"
             >
               <span>Browse 22 Competitions</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -75,8 +76,27 @@ export function LeaderboardClient({ standings }: { standings: RankedCollegeStand
     );
   }
 
+  const leader = standings[0];
+
   return (
     <Card className="border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 text-[var(--text)] shadow-[var(--shadow-2)] sm:p-8">
+      {leader ? (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-md)] border border-[var(--amber)]/35 bg-[var(--raised)] px-5 py-4">
+          <div className="flex items-center gap-4">
+            <Mascot variant="expr-2" size="sm" decorative />
+            <div>
+              <p className="font-mono text-[11px] font-bold tracking-wider text-[var(--gold)] uppercase">
+                Current Overall Leader
+              </p>
+              <p className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ivory)]">
+                {leader.college} · {leader.points} pts
+              </p>
+            </div>
+          </div>
+          <Badge tone="gold">Rank #{leader.rankDisplay}</Badge>
+        </div>
+      ) : null}
+
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
         <div>
           <Badge tone="gold">Approved Standings</Badge>

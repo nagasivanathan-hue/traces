@@ -369,7 +369,7 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
               type="button"
               disabled={flushingQueue || !isOnline}
               onClick={flushQueue}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-4 py-1.5 text-xs font-bold text-[var(--night)] font-extrabold disabled:opacity-50"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-ember px-4 py-1.5 text-xs font-extrabold text-[var(--night)] disabled:opacity-50"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Sync {offlineQueue.length} Queued Check-In(s)</span>
@@ -436,7 +436,7 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
               <button
                 type="button"
                 onClick={() => setCameraActive((v) => !v)}
-                className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-white"
+                className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-[var(--cream)]"
               >
                 {cameraActive ? (
                   <>
@@ -480,7 +480,7 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
               <button
                 type="submit"
                 disabled={submitting || !manualCode.trim()}
-                className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white disabled:opacity-50"
+                className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--cream)] disabled:opacity-50"
               >
                 <span>{submitting ? "Verifying…" : "Verify & Check In"}</span>
               </button>
@@ -520,7 +520,7 @@ export function QrScannerClient({ events }: { events: EventItem[] }) {
                               checkInMethod: "manual",
                             })
                           }
-                          className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--blue)] px-3 py-1 text-xs font-bold text-white"
+                          className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-pill)] bg-[var(--blue)] px-3 py-1 text-xs font-bold text-[var(--cream)]"
                         >
                           <Search className="h-3 w-3" aria-hidden="true" />
                           <span>Check In</span>

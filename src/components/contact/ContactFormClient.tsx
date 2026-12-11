@@ -142,7 +142,7 @@ export function ContactFormClient({
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-[var(--cream)] disabled:opacity-50"
           >
             <Send className="h-4 w-4" aria-hidden="true" />
             <span>{submitting ? "Sending..." : "Submit Enquiry"}</span>

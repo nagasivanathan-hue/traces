@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { KeyRound, ShieldCheck } from "lucide-react";
+import { DESIGN_PALETTE } from "@/lib/contrast";
 import { Card, Input, useToast } from "@/components/ui";
 
 export function AdminMfaSetupCard({ email }: { email: string }) {
@@ -45,7 +46,7 @@ export function AdminMfaSetupCard({ email }: { email: string }) {
       const pngUrl = await QRCode.toDataURL(json.totpURI, {
         width: 220,
         margin: 2,
-        color: { dark: "#141A3C", light: "#FFFFFF" },
+        color: { dark: DESIGN_PALETTE.ink, light: DESIGN_PALETTE.white },
       });
       setQrDataUrl(pngUrl);
       pushToast("Scan the QR code in your authenticator app and enter a 6-digit code.", "success");
@@ -116,7 +117,7 @@ export function AdminMfaSetupCard({ email }: { email: string }) {
               <button
                 type="submit"
                 disabled={busy}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white disabled:opacity-60"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--cream)] disabled:opacity-60"
               >
                 <KeyRound className="h-4 w-4" aria-hidden="true" />
                 <span>{busy ? "Generating TOTP Secret..." : "Set Up Authenticator App"}</span>

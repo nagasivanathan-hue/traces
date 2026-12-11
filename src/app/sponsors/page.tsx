@@ -58,7 +58,7 @@ export default function SponsorsPage() {
                 href={sponsorProspectusUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-1)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-[var(--cream)] shadow-[var(--shadow-1)]"
               >
                 <span>Sponsorship Prospectus</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

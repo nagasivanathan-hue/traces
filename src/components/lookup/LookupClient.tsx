@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
 import { Calendar, Lock, LogOut, MapPin, Search } from "lucide-react";
+import { Mascot } from "@/components/graphics";
 import { DigitalPassCard, type DigitalPassData } from "@/components/pass/DigitalPassCard";
 import { Badge, Card, Input, useToast } from "@/components/ui";
 
@@ -171,7 +172,7 @@ export function LookupClient({
               <button
                 type="submit"
                 disabled={loading || !participantId.trim() || !dob.trim()}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-[var(--cream)] hover:opacity-95 disabled:opacity-50"
               >
                 <Search className="h-4 w-4" aria-hidden="true" />
                 <span>{loading ? "Verifying..." : "View My Registration"}</span>
@@ -182,7 +183,8 @@ export function LookupClient({
       ) : null}
 
       {errorMsg ? (
-        <Card accentVar="var(--crimson)" className="p-5">
+        <Card accentVar="var(--crimson)" className="flex items-center gap-4 p-5">
+          <Mascot variant="expr-5" size="sm" decorative />
           <p className="text-sm font-semibold text-[var(--red)]">{errorMsg}</p>
         </Card>
       ) : null}
@@ -212,7 +214,7 @@ export function LookupClient({
               <div className="flex flex-wrap gap-2">
                 <Link
                   href="/dashboard"
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-white"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-[var(--cream)]"
                 >
                   <span>Open Portal Dashboard</span>
                 </Link>

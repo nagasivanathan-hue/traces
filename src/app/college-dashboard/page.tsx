@@ -134,7 +134,7 @@ export default async function CollegeDashboardPage() {
               </div>
               <Link
                 href="/login"
-                className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-white"
+                className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-bold text-[var(--cream)]"
               >
                 Sign In
               </Link>

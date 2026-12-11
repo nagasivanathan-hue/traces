@@ -133,7 +133,7 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
                     <Link
                       key={other.id}
                       href={`/events/${other.slug}`}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-4 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-4 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
                     >
                       {other.name}
                     </Link>
@@ -243,7 +243,7 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
               flags.newRegistration ? (
                 <Link
                   href={`/register?event=${event.slug}`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-1)] hover:opacity-95"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-[var(--cream)] shadow-[var(--shadow-1)] hover:opacity-95"
                 >
                   <span>Register for this Event</span>
                 </Link>
@@ -252,7 +252,7 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
                   href={siteConfig.urls.registration}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-white shadow-[var(--shadow-1)] hover:opacity-95"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-[var(--cream)] shadow-[var(--shadow-1)] hover:opacity-95"
                 >
                   <span>Register for this Event</span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -365,7 +365,7 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
                       href={rb.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] px-5 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] px-5 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
                     >
                       <FileText className="h-4 w-4" aria-hidden="true" />
                       <span>{rb.label} (PDF)</span>

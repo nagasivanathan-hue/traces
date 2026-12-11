@@ -49,7 +49,7 @@ export default async function ExplorePage({
             </div>
             <Link
               href="/hospitality"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] px-5 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-white"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] px-5 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
             >
               <span>Hospitality &amp; Arrival Guide</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

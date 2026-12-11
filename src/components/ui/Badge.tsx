@@ -17,7 +17,7 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 const TONE_CLASSES: Record<NonNullable<BadgeProps["tone"]>, string> = {
   ink: "border border-[var(--border-strong)]/50 bg-[var(--raised)] text-[var(--ivory)]",
   paper: "border border-[var(--border-strong)]/40 bg-[var(--raised)] text-[var(--ivory)]",
-  blue: "bg-[var(--blue)] text-white",
+  blue: "bg-[var(--blue)] text-[var(--cream)]",
   magenta: "bg-[var(--magenta)] text-[var(--night)]",
   teal: "bg-[var(--aqua)] text-[var(--night)]",
   orange: "bg-[var(--orange)] text-[var(--night)]",

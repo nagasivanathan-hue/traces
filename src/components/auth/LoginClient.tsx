@@ -100,7 +100,7 @@ export function LoginClient({
           onClick={() => setPortalTab("participant")}
           className={`inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-1.5 text-sm font-bold ${
             portalTab === "participant"
-              ? "bg-[var(--blue)] text-white"
+              ? "bg-[var(--blue)] text-[var(--cream)]"
               : "border border-[var(--border-strong)]/25 bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--raised)]"
           }`}
         >
@@ -111,7 +111,7 @@ export function LoginClient({
           onClick={() => setPortalTab("staff")}
           className={`inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-1.5 text-sm font-bold ${
             portalTab === "staff"
-              ? "bg-[var(--blue)] text-white"
+              ? "bg-[var(--blue)] text-[var(--cream)]"
               : "border border-[var(--border-strong)]/25 bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--raised)]"
           }`}
         >
@@ -180,7 +180,7 @@ export function LoginClient({
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-white hover:opacity-95 disabled:opacity-50"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-bold text-[var(--cream)] hover:opacity-95 disabled:opacity-50"
             >
               <LogIn className="h-4 w-4" aria-hidden="true" />
               <span>

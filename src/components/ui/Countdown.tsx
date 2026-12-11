@@ -107,7 +107,7 @@ export function Countdown({
         role="status"
         aria-live="polite"
         className={cn(
-          "inline-flex min-h-16 items-center gap-2 rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-6 py-3 font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)]",
+          "inline-flex min-h-16 items-center gap-2 rounded-[var(--radius-pill)] bg-ember px-6 py-3 font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--night)] shadow-ember",
           className
         )}
       >
