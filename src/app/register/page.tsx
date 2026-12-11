@@ -2,17 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { asc, eq } from "drizzle-orm";
-import { FeeCalculator } from "@/components/pricing/FeeCalculator";
 import { RegisterWizardClient, type ApprovedCollegeOption } from "@/components/register/RegisterWizardClient";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge, Card } from "@/components/ui";
+import { buildFeeShortLine } from "@/config/pricing";
 import { isRegistrationClosed, siteConfig } from "@/config/site";
-import { eventsData } from "@/data/events";
 import { isDatabaseConfigured } from "@/db";
 import { withRlsContext } from "@/db/rls";
 import * as schema from "@/db/schema";
 import { getEnv } from "@/lib/env";
 import { getFeatureFlags } from "@/lib/flags";
+import { loadPublicEvents } from "@/lib/public-data";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -55,7 +55,9 @@ export default async function RegisterPage({
   const env = getEnv();
   const closed = isRegistrationClosed();
   const params = await searchParams;
-  const approvedColleges = flags.newRegistration ? await loadApprovedColleges() : [];
+  const [approvedColleges, publicEvents] = flags.newRegistration
+    ? await Promise.all([loadApprovedColleges(), loadPublicEvents()])
+    : [[], []];
 
   return (
     <>
@@ -77,15 +79,10 @@ export default async function RegisterPage({
               Register for {siteConfig.name} 2027
             </h1>
             <p className="mt-2 text-base text-[var(--text-muted)] sm:text-lg">
-              {siteConfig.registrationFee.note} {siteConfig.dates.display} at {siteConfig.venueFull}.
+              {buildFeeShortLine(flags.gstInclusive)} {siteConfig.dates.display} at{" "}
+              {siteConfig.venueFull}.
             </p>
           </div>
-
-          <FeeCalculator
-            compact
-            gstInclusive={flags.gstInclusive}
-            maxEvents={env.MAX_EVENTS_PER_PARTICIPANT}
-          />
 
           {closed ? (
             <Card className="p-6">
@@ -99,11 +96,12 @@ export default async function RegisterPage({
             </Card>
           ) : flags.newRegistration ? (
             <RegisterWizardClient
-              events={eventsData}
+              events={publicEvents}
               colleges={approvedColleges}
               maxEvents={env.MAX_EVENTS_PER_PARTICIPANT}
               gstInclusive={flags.gstInclusive}
               initialEventSlug={params.event}
+              turnstileSiteKey={env.TURNSTILE_SITE_KEY || null}
             />
           ) : (
             <Card accentVar="var(--blue)" className="space-y-4 p-6 sm:p-8">

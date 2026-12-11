@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { FaqClient } from "@/components/faq/FaqClient";
-import { FeeCalculator } from "@/components/pricing/FeeCalculator";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge, Card, EmailAddress } from "@/components/ui";
+import { buildFeeShortLine } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 import { faqData } from "@/data/faq";
 import { getFeatureFlags } from "@/lib/flags";
@@ -33,12 +33,8 @@ export default function FaqPage() {
           </h1>
           <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
             Key details on participation, registration deadlines, and festival contacts for{" "}
-            {siteConfig.name} 2027.
+            {siteConfig.name} 2027. {buildFeeShortLine(flags.gstInclusive)}
           </p>
-
-          <div className="mt-8">
-            <FeeCalculator compact gstInclusive={flags.gstInclusive} />
-          </div>
 
           <div className="mt-10">
             <FaqClient items={faqData} />

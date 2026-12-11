@@ -3,14 +3,16 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { calculateRegistrationFeePaise, formatInrFromPaise } from "@/config/pricing";
 import { isRegistrationClosed, siteConfig } from "@/config/site";
-import { eventsData } from "@/data/events";
 import { isDatabaseConfigured } from "@/db";
 import { withRlsContext } from "@/db/rls";
 import * as schema from "@/db/schema";
-import { extractClientIpHash } from "@/lib/audit";
+import { extractClientIpHash, hashIpAddress } from "@/lib/audit";
 import { getEnv } from "@/lib/env";
+import { verifyTurnstileToken } from "@/lib/lookup";
 import { getPaymentGateway } from "@/lib/payments/razorpay";
+import { loadPublicEvents } from "@/lib/public-data";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { checkPersistentRateLimit } from "@/lib/rate-limit-db";
 import type { OrderDraftPayload } from "@/lib/registrations/draft-types";
 import {
   assertCapacityAvailable,
@@ -26,14 +28,29 @@ import {
 import { analyzeScheduleConflicts } from "@/lib/shortlist";
 
 export async function POST(request: Request) {
-  const clientIp =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const rl = checkRateLimit(`order:${clientIp}`, 10, 60_000);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      { error: "Too many payment attempts. Please wait a minute and retry." },
-      { status: 429 }
-    );
+  const rawIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const ipHash = hashIpAddress(rawIp) || "local";
+
+  if (isDatabaseConfigured()) {
+    const rl = await checkPersistentRateLimit({
+      bucketKey: `order_ip:${ipHash}`,
+      limit: 12,
+      windowSeconds: 60,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many payment attempts. Please wait a minute and retry." },
+        { status: 429, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+  } else {
+    const memRl = checkRateLimit(`order:${rawIp}`, 12, 60_000);
+    if (!memRl.allowed) {
+      return NextResponse.json(
+        { error: "Too many payment attempts. Please wait a minute and retry." },
+        { status: 429, headers: { "Cache-Control": "no-store" } }
+      );
+    }
   }
 
   if (isRegistrationClosed()) {
@@ -42,13 +59,16 @@ export async function POST(request: Request) {
         error: `Registrations closed on ${siteConfig.registrationDeadline.display} (IST).`,
         code: "REGISTRATIONS_CLOSED",
       },
-      { status: 403 }
+      { status: 403, headers: { "Cache-Control": "no-store" } }
     );
   }
 
   const body = await request.json().catch(() => null);
   if (!body) {
-    return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid JSON payload." },
+      { status: 400, headers: { "Cache-Control": "no-store" } }
+    );
   }
 
   const env = getEnv();
@@ -56,11 +76,18 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Validation failed.", details: parsed.error.flatten() },
-      { status: 400 }
+      { status: 400, headers: { "Cache-Control": "no-store" } }
     );
   }
 
   const data = parsed.data;
+  const turnstile = await verifyTurnstileToken(data.turnstileToken, rawIp);
+  if (!turnstile.ok) {
+    return NextResponse.json(
+      { error: turnstile.error || "Security verification failed." },
+      { status: 400, headers: { "Cache-Control": "no-store" } }
+    );
+  }
   const normalizedMobile = normalizeIndianMobile(data.mobile);
   const normalizedDob = normalizeDob(data.dob);
   if (!normalizedMobile || !normalizedDob) {
@@ -77,12 +104,21 @@ export async function POST(request: Request) {
     );
   }
 
+  const availableEvents = await loadPublicEvents();
   const selectedEvents = uniqueSlugs
-    .map((slug) => eventsData.find((e) => e.slug === slug))
-    .filter((e): e is (typeof eventsData)[number] => Boolean(e));
+    .map((slug) => availableEvents.find((e) => e.slug === slug))
+    .filter((e): e is (typeof availableEvents)[number] => Boolean(e));
 
   if (selectedEvents.length !== uniqueSlugs.length) {
     return NextResponse.json({ error: "One or more selected competitions are invalid." }, { status: 400 });
+  }
+
+  const closedEvent = selectedEvents.find((e) => e.registrationOpen === false);
+  if (closedEvent) {
+    return NextResponse.json(
+      { error: `Registration is currently closed for ${closedEvent.title}.` },
+      { status: 409 }
+    );
   }
 
   // Block time-clashing competitions server-side

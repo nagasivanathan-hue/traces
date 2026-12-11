@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   BASE_FEE_PAISE,
   buildFeeFaqAnswer,
+  buildFeeScheduleRows,
   buildFeeShortLine,
   calculateRegistrationFeePaise,
   EXTRA_EVENT_FEE_PAISE,
@@ -52,8 +53,18 @@ describe("L1 & L2 registration pricing engine", () => {
     expect(buildFeeShortLine(true)).toBe(
       "₹531 for up to 4 events. Each additional event is just ₹79 (inclusive of GST)."
     );
-    expect(buildFeeFaqAnswer(false)).toContain("5 events cost ₹610 and 6 events cost ₹689");
-    expect(buildFeeFaqAnswer(true)).toContain("₹531 (inclusive of GST)");
+    expect(buildFeeFaqAnswer(false)).toContain("4 events or fewer: ₹531");
+    expect(buildFeeFaqAnswer(false)).toContain("8 events: ₹847");
+    expect(buildFeeFaqAnswer(true)).toContain("(inclusive of GST)");
+
+    const rows = buildFeeScheduleRows();
+    expect(rows.map((row) => [row.label, row.totalFormatted])).toEqual([
+      ["4 events or fewer", "₹531"],
+      ["5 events", "₹610"],
+      ["6 events", "₹689"],
+      ["7 events", "₹768"],
+      ["8 events", "₹847"],
+    ]);
   });
 
   it("evaluates pricing cutover and formats IST timestamps accurately", () => {

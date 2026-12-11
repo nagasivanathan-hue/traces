@@ -1,4 +1,4 @@
-import { and, eq, gt, ne, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, lte, ne, sql } from "drizzle-orm";
 import {
   calculateRegistrationFeePaise,
   formatInrFromPaise,
@@ -8,6 +8,7 @@ import { withRlsContext, type RlsDb } from "@/db/rls";
 import * as schema from "@/db/schema";
 import { getEnv } from "@/lib/env";
 import { allocateUniquePublicId } from "@/lib/participant-id";
+import { signPassPayload } from "@/lib/pass";
 import { sendOptionalConfirmationEmail } from "@/lib/email";
 import type { OrderDraftPayload } from "./draft-types";
 
@@ -64,6 +65,13 @@ export async function assertCapacityAvailable(
   eventSlugs: string[],
   excludeOrderId?: string
 ): Promise<void> {
+  const now = new Date();
+  // Expire elapsed 15-minute reservation holds before evaluating available capacity
+  await tx
+    .update(schema.orders)
+    .set({ status: "expired", updatedAt: now })
+    .where(and(eq(schema.orders.status, "created"), lte(schema.orders.expiresAt, now)));
+
   const activeOrders = await tx
     .select({
       id: schema.orders.id,
@@ -73,7 +81,7 @@ export async function assertCapacityAvailable(
     .where(
       and(
         eq(schema.orders.status, "created"),
-        gt(schema.orders.expiresAt, new Date()),
+        gt(schema.orders.expiresAt, now),
         excludeOrderId ? ne(schema.orders.id, excludeOrderId) : sql`true`
       )
     );
@@ -390,6 +398,26 @@ export async function fulfillPaidOrder(
       ipHash: input.ipHash ?? null,
     });
 
+    if (process.env.PASS_SIGNING_SECRET || process.env.BETTER_AUTH_SECRET || process.env.NODE_ENV !== "production") {
+      const passCode = `PASS-${participant.publicId}`;
+      const signedPayload = signPassPayload({
+        passCode,
+        regCode: participant.publicId,
+        holderName: participant.fullName,
+        issuedAt: new Date().toISOString(),
+      });
+      await tx
+        .insert(schema.qrPasses)
+        .values({
+          passCode,
+          participantId: participant.id,
+          registrationId: reg.id,
+          signedPayload,
+          status: "active",
+        })
+        .onConflictDoNothing();
+    }
+
     await tx
       .update(schema.orders)
       .set({
@@ -412,8 +440,13 @@ export async function fulfillPaidOrder(
       ipHash: input.ipHash ?? null,
     });
 
+    const dbTitleRows = await tx
+      .select({ slug: schema.events.slug, title: schema.events.title })
+      .from(schema.events)
+      .where(inArray(schema.events.slug, draft.eventSlugs));
+    const dbTitleMap = new Map(dbTitleRows.map((r) => [r.slug, r.title]));
     const eventTitles = draft.eventSlugs.map(
-      (slug) => eventsData.find((e) => e.slug === slug)?.title ?? slug
+      (slug) => dbTitleMap.get(slug) ?? eventsData.find((e) => e.slug === slug)?.title ?? slug
     );
 
     return {

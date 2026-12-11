@@ -17,8 +17,13 @@ interface HighlightSlide {
   accentVar: string;
 }
 
-export function HighlightsCarousel() {
+export function HighlightsCarousel({
+  enableRegistration = false,
+}: {
+  enableRegistration?: boolean;
+}) {
   const counts = getEventsCountByCategory();
+  const registerHref = enableRegistration ? "/register" : siteConfig.urls.registration;
   const slides: HighlightSlide[] = [
     {
       id: "music-dance",
@@ -82,12 +87,12 @@ export function HighlightsCarousel() {
     },
     {
       id: "participant-pass",
-      eyebrow: `${siteConfig.registrationFee.display} One-Pass Access`,
-      title: "Digital QR Pass & Personal Schedule",
+      eyebrow: "Tiered Event Registration",
+      title: "Permanent TRACES ID & Personal Schedule",
       description:
-        "Register once, receive your TRACES27-XXXXX digital ID pass with PNG/PDF export, check schedule conflicts automatically, and scan in at venues.",
-      href: "/register",
-      ctaLabel: "Register & Get Pass",
+        "Register online, receive your permanent TRACESTONE_27_XXXXXXXX ID, avoid schedule clashes automatically, and verify your status via ID & DOB lookup.",
+      href: registerHref,
+      ctaLabel: enableRegistration ? "Register Online" : "Open Registration Form",
       accentVar: "var(--magenta)",
     },
   ];

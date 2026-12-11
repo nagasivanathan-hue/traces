@@ -54,6 +54,7 @@ const envSchema = z.object({
   ENABLE_INTRO: booleanFlag,
   ENABLE_PWA: booleanFlag,
   MAINTENANCE_MODE: booleanFlag,
+  REGISTRATION_DEADLINE_OVERRIDE: z.enum(["auto", "open", "closed"]).default("auto"),
   BRAND_WORDMARK: z.enum(["poster", "lion"]).default("poster"),
   NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM: booleanFlag,
 
@@ -115,6 +116,7 @@ export function getEnv(): AppEnv {
     ENABLE_INTRO: process.env.ENABLE_INTRO || undefined,
     ENABLE_PWA: process.env.ENABLE_PWA || undefined,
     MAINTENANCE_MODE: process.env.MAINTENANCE_MODE || undefined,
+    REGISTRATION_DEADLINE_OVERRIDE: process.env.REGISTRATION_DEADLINE_OVERRIDE || undefined,
     BRAND_WORDMARK: process.env.BRAND_WORDMARK || undefined,
     NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM: process.env.NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM || undefined,
     DATABASE_URL: process.env.DATABASE_URL,

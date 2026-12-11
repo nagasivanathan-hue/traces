@@ -246,6 +246,9 @@ export function getVerifiedAccreditations(): AccreditationConfig[] {
 }
 
 export function isRegistrationClosed(now: Date = new Date()): boolean {
+  const override = process.env.REGISTRATION_DEADLINE_OVERRIDE;
+  if (override === "closed") return true;
+  if (override === "open") return false;
   if (siteConfig.registrationDeadline.overrideClosed) return true;
   return now.getTime() > new Date(siteConfig.registrationDeadline.iso).getTime();
 }

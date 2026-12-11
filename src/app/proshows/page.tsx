@@ -6,6 +6,7 @@ import { Badge, Card, EmptyState } from "@/components/ui";
 import { isRegistrationClosed, siteConfig } from "@/config/site";
 import { proshowsData } from "@/data/proshows";
 import { scheduleData } from "@/data/schedule";
+import { getFeatureFlags } from "@/lib/flags";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -16,6 +17,8 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function ProshowsPage() {
   const closed = isRegistrationClosed();
+  const flags = getFeatureFlags();
+  const registerHref = flags.newRegistration ? "/register" : siteConfig.urls.registration;
   const stageHighlights = scheduleData.filter(
     (slot) => slot.highlight && slot.venue === "Main Stage"
   );
@@ -41,14 +44,23 @@ export default function ProshowsPage() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               {!closed ? (
-                <a
-                  href={siteConfig.urls.registration}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-6 py-2.5 text-sm font-bold text-[var(--night)] font-extrabold shadow-[var(--shadow-magenta)] transition-colors hover:brightness-105"
-                >
-                  <span>Included with {siteConfig.registrationFee.display} Pass</span>
-                </a>
+                flags.newRegistration ? (
+                  <Link
+                    href={registerHref}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-6 py-2.5 text-sm font-extrabold text-[var(--night)] shadow-[var(--shadow-magenta)] transition-colors hover:brightness-105"
+                  >
+                    <span>Register for TRACES &apos;27</span>
+                  </Link>
+                ) : (
+                  <a
+                    href={registerHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[linear-gradient(135deg,#FF2D9B,#FF8A1F,#FFC62E)] px-6 py-2.5 text-sm font-extrabold text-[var(--night)] shadow-[var(--shadow-magenta)] transition-colors hover:brightness-105"
+                  >
+                    <span>Register for TRACES &apos;27</span>
+                  </a>
+                )
               ) : null}
               <Link
                 href="/schedule"
@@ -150,8 +162,8 @@ export default function ProshowsPage() {
             </div>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-[var(--text-muted)]">
               <li>
-                Admission to evening Main Stage celebrations is covered under the{" "}
-                {siteConfig.registrationFee.display} TRACES 2027 pass.
+                Admission to evening Main Stage celebrations is covered for verified{" "}
+                {siteConfig.name} 2027 registrants.
               </li>
               <li>
                 All participants must carry their valid college ID card and festival registration

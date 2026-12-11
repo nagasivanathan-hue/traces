@@ -147,10 +147,30 @@ export function buildFeeShortLine(gstInclusive = false): string {
 export function buildFeeFaqAnswer(gstInclusive = false): string {
   const base = formatInrFromPaise(BASE_FEE_PAISE);
   const extra = formatInrFromPaise(EXTRA_EVENT_FEE_PAISE);
-  const ex5 = formatInrFromPaise(BASE_FEE_PAISE + EXTRA_EVENT_FEE_PAISE);
-  const ex6 = formatInrFromPaise(BASE_FEE_PAISE + EXTRA_EVENT_FEE_PAISE * 2);
+  const rows = buildFeeScheduleRows();
+  const tableSummary = rows.map((r) => `${r.label}: ${r.totalFormatted}`).join(" · ");
   const gstNote = gstInclusive ? " (inclusive of GST)" : "";
-  return `The registration fee is ${base}${gstNote}, which covers up to four events. Each additional event beyond four costs ${extra}. For example, 5 events cost ${ex5} and 6 events cost ${ex6}. Pay once, online, before 10 January 2027.`;
+  return `The registration fee is ${base}${gstNote}, which covers up to ${INCLUDED_EVENTS} events. Each additional event beyond four costs ${extra}. Tiered schedule — ${tableSummary}. Pay once, online, before 10 January 2027.`;
+}
+
+export interface FeeScheduleRow {
+  count: number;
+  label: string;
+  totalPaise: number;
+  totalFormatted: string;
+}
+
+export function buildFeeScheduleRows(): FeeScheduleRow[] {
+  const counts = [4, 5, 6, 7, 8] as const;
+  return counts.map((count) => {
+    const breakdown = calculateRegistrationFeePaise({ eventCount: count, maxEvents: 10 });
+    return {
+      count,
+      label: count === 4 ? "4 events or fewer" : `${count} events`,
+      totalPaise: breakdown.totalPaise,
+      totalFormatted: formatInrFromPaise(breakdown.totalPaise),
+    };
+  });
 }
 
 export function isAfterPricingCutover(now: Date = new Date(), cutoverIso?: string): boolean {

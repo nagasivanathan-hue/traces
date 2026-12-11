@@ -91,7 +91,7 @@ export function HospitalityTabsClient() {
               </li>
               <li>
                 Every visiting student must present their valid college ID card along with their
-                registration confirmation or TRACES27-XXXXX digital QR pass.
+                registration confirmation and permanent TRACESTONE_27_XXXXXXXX Participant ID.
               </li>
               <li>
                 Accommodation availability or hospitality desk stay notes will be published here once
@@ -111,8 +111,8 @@ export function HospitalityTabsClient() {
             </p>
             <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
               <li>
-                One single pass enables entry across TRACES &apos;27 competitions taking place on{" "}
-                {siteConfig.dates.display}.
+                {siteConfig.registrationFee.note} Entry covers your selected TRACES &apos;27
+                competitions taking place on {siteConfig.dates.display}.
               </li>
               <li>
                 Online registration deadline:{" "}

@@ -30,7 +30,6 @@ import { CinematicIntroGate } from "@/components/home/CinematicIntroGate";
 import { HeroIntro } from "@/components/home/HeroIntro";
 import { HighlightsCarousel } from "@/components/home/HighlightsCarousel";
 import { LiveFestModeStrip } from "@/components/home/LiveFestModeStrip";
-import { FeeCalculator } from "@/components/pricing/FeeCalculator";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   Accordion,
@@ -449,7 +448,7 @@ export default async function HomePage() {
               </h2>
             </div>
 
-            <HighlightsCarousel />
+            <HighlightsCarousel enableRegistration={flags.newRegistration} />
           </div>
         </section>
 
@@ -586,14 +585,6 @@ export default async function HomePage() {
                 {siteConfig.registrationFee.note} Register or scan before{" "}
                 {siteConfig.registrationDeadline.display}.
               </p>
-            </div>
-
-            <div className="mt-8">
-              <FeeCalculator
-                compact
-                gstInclusive={flags.gstInclusive}
-                maxEvents={flags.newRegistration ? undefined : 10}
-              />
             </div>
 
             <div className="mt-10 grid justify-items-center gap-6 sm:grid-cols-2">

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -23,7 +24,7 @@ import {
   INCLUDED_EVENTS,
 } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
-import type { EventItem } from "@/data/events";
+import type { PublicEventItem } from "@/lib/public-data";
 import { CONSENT_VERSION, normalizeIndianMobile } from "@/lib/registrations/schemas";
 import { analyzeScheduleConflicts } from "@/lib/shortlist";
 
@@ -93,12 +94,14 @@ export function RegisterWizardClient({
   maxEvents,
   gstInclusive = false,
   initialEventSlug,
+  turnstileSiteKey = null,
 }: {
-  events: EventItem[];
+  events: PublicEventItem[];
   colleges: ApprovedCollegeOption[];
   maxEvents: number;
   gstInclusive?: boolean;
   initialEventSlug?: string;
+  turnstileSiteKey?: string | null;
 }) {
   const { pushToast } = useToast();
   const resolvedInitial =
@@ -125,6 +128,7 @@ export function RegisterWizardClient({
   const [teamName, setTeamName] = useState("");
   const [teamMembers, setTeamMembers] = useState<TeamMemberDraft[]>([]);
   const [consentAccepted, setConsentAccepted] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [confirmation, setConfirmation] = useState<ConfirmationRecord | null>(null);
   const [copiedId, setCopiedId] = useState(false);
 
@@ -317,6 +321,7 @@ export function RegisterWizardClient({
           teamMembers,
           consentAccepted: true,
           consentVersion: CONSENT_VERSION,
+          turnstileToken: turnstileToken || undefined,
         }),
       });
 
@@ -639,15 +644,21 @@ export function RegisterWizardClient({
                 <div className="flex flex-wrap gap-2">
                   {items.map((ev) => {
                     const selected = selectedSlugs.includes(ev.slug);
+                    const isClosed = ev.registrationOpen === false;
                     return (
                       <Chip
                         key={ev.slug}
                         selected={selected}
-                        onClick={() => toggleEvent(ev.slug)}
+                        disabled={isClosed && !selected}
+                        onClick={() => {
+                          if (!isClosed || selected) toggleEvent(ev.slug);
+                        }}
                       >
                         <span>{ev.title}</span>
                         <span className="ml-1.5 text-[10px] opacity-75">
-                          (D{ev.day} · {ev.mode === "team" ? "Team" : "Solo"})
+                          (D{ev.day} · {ev.mode === "team" ? "Team" : "Solo"}
+                          {ev.maxParticipants ? ` · Cap ${ev.maxParticipants}` : ""}
+                          {isClosed ? " · Closed" : ""})
                         </span>
                       </Chip>
                     );
@@ -813,7 +824,9 @@ export function RegisterWizardClient({
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-bold text-[var(--blue-text)] uppercase">Total Payable</dt>
+              <dt className="text-xs font-bold text-[var(--blue-text)] uppercase">
+                Total Payable{gstInclusive ? " (inclusive of GST)" : ""}
+              </dt>
               <dd className="mt-1 font-[family-name:var(--font-mono)] text-2xl font-extrabold text-[var(--blue-text)]">
                 {formatInrFromPaise(feeBreakdown.totalPaise)}
               </dd>
@@ -843,6 +856,25 @@ export function RegisterWizardClient({
               (Consent version {CONSENT_VERSION}).
             </span>
           </label>
+
+          {turnstileSiteKey ? (
+            <div className="pt-1">
+              <Script
+                src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+                strategy="afterInteractive"
+                onLoad={() => {
+                  const target = document.getElementById("traces-register-turnstile");
+                  if (target && window.turnstile) {
+                    window.turnstile.render(target, {
+                      sitekey: turnstileSiteKey,
+                      callback: (t) => setTurnstileToken(t),
+                    });
+                  }
+                }}
+              />
+              <div id="traces-register-turnstile" />
+            </div>
+          ) : null}
 
           <div className="flex flex-wrap justify-between gap-3 pt-2">
             <button

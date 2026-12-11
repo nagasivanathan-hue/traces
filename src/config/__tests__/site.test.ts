@@ -12,6 +12,7 @@ describe("siteConfig & helpers", () => {
   afterEach(() => {
     vi.useRealTimers();
     delete process.env.MAINTENANCE_MODE;
+    delete process.env.REGISTRATION_DEADLINE_OVERRIDE;
     resetEnvCache();
   });
 
@@ -51,5 +52,19 @@ describe("siteConfig & helpers", () => {
     process.env.MAINTENANCE_MODE = "true";
     resetEnvCache();
     expect(getFeatureFlags().maintenanceMode).toBe(true);
+  });
+
+  it("respects REGISTRATION_DEADLINE_OVERRIDE open and closed overrides", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-11T10:00:00Z"));
+    process.env.REGISTRATION_DEADLINE_OVERRIDE = "closed";
+    expect(isRegistrationClosed()).toBe(true);
+
+    vi.setSystemTime(new Date("2027-01-20T10:00:00Z"));
+    process.env.REGISTRATION_DEADLINE_OVERRIDE = "open";
+    expect(isRegistrationClosed()).toBe(false);
+
+    process.env.REGISTRATION_DEADLINE_OVERRIDE = "auto";
+    expect(isRegistrationClosed()).toBe(true);
   });
 });
