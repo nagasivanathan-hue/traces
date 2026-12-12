@@ -72,7 +72,6 @@ export function proxy(request: NextRequest) {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' ${isDev ? "'unsafe-eval'" : ""} https://va.vercel-scripts.com https://checkout.razorpay.com https://challenges.cloudflare.com`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
-    "media-src 'self'",
     "font-src 'self' data:",
     "connect-src 'self' https://vitals.vercel-insights.com https://api.razorpay.com https://lumberjack.razorpay.com https://challenges.cloudflare.com",
     "frame-src https://api.razorpay.com https://checkout.razorpay.com https://challenges.cloudflare.com",

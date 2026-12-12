@@ -28,7 +28,6 @@ import {
 import { FeeScheduleTable } from "@/components/faq/FeeScheduleTable";
 import { AddFestivalCalendarButton } from "@/components/home/AddFestivalCalendarButton";
 import { CinematicIntroGate } from "@/components/home/CinematicIntroGate";
-import { HeroBackgroundVideo } from "@/components/home/HeroBackgroundVideo";
 import { HeroIntro } from "@/components/home/HeroIntro";
 import { HighlightsCarousel } from "@/components/home/HighlightsCarousel";
 import { LiveFestModeStrip } from "@/components/home/LiveFestModeStrip";
@@ -176,22 +175,18 @@ export default async function HomePage() {
         ) : null}
 
         {/* ================================================================
-            SECTION 1 — TRACES HERO VIDEO SHOWCASE + FEST DETAILS
+            SECTION 1 — TRACES LION HERO (Temple Wash + 16 Embers + 6% Temple Stone)
             ================================================================ */}
         <section
           data-hero-trace-zone="true"
-          className="relative z-10 overflow-hidden bg-[var(--night)] text-center text-[var(--ivory)]"
+          className="relative z-10 flex min-h-[calc(100svh-5.5rem)] flex-col items-center justify-center overflow-hidden bg-[var(--night)] px-4 pt-10 pb-14 text-center text-[var(--ivory)] sm:px-10 sm:pt-14 sm:pb-20 md:px-16"
         >
-          {/* Opening Hero Video Stage: plays once cleanly when page is opened or reloaded */}
-          <HeroBackgroundVideo />
-
-          <div className="relative flex min-h-[calc(100svh-5.5rem)] flex-col items-center justify-center px-4 pt-10 pb-14 sm:px-10 sm:pt-14 sm:pb-20 md:px-16">
-            {/* Temple Radial Wash behind Hero Info */}
-            <div
-              aria-hidden="true"
-              style={{ backgroundImage: "var(--wash-hero)" }}
-              className="pointer-events-none absolute inset-0"
-            />
+          {/* Temple Radial Wash */}
+          <div
+            aria-hidden="true"
+            style={{ backgroundImage: "var(--wash-hero)" }}
+            className="pointer-events-none absolute inset-0"
+          />
 
             {/* Faint Temple-Stone / Kolam Geometric Line Pattern at 6% */}
             <div
@@ -368,7 +363,6 @@ export default async function HomePage() {
               <span>About Us</span>
               <ArrowDown className="h-4 w-4 motion-safe:animate-bounce" aria-hidden="true" />
             </a>
-            </div>
           </div>
         </section>
 
