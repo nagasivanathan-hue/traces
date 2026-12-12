@@ -182,16 +182,10 @@ export default async function HomePage() {
           data-hero-trace-zone="true"
           className="relative z-10 overflow-hidden bg-[var(--night)] text-center text-[var(--ivory)]"
         >
-          {/* Full-Bleed Silent Hero Video Showcase when site opens */}
-          <div className="relative mx-auto aspect-video w-full max-h-[calc(100svh-5.5rem)] overflow-hidden bg-[#090505]">
-            <HeroBackgroundVideo />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[var(--night)] to-transparent"
-            />
-          </div>
+          {/* Opening Hero Video Stage: plays once cleanly when page is opened or reloaded */}
+          <HeroBackgroundVideo />
 
-          <div className="relative px-4 pt-6 pb-14 sm:px-10 sm:pt-8 sm:pb-20 md:px-16">
+          <div className="relative flex min-h-[calc(100svh-5.5rem)] flex-col items-center justify-center px-4 pt-10 pb-14 sm:px-10 sm:pt-14 sm:pb-20 md:px-16">
             {/* Temple Radial Wash behind Hero Info */}
             <div
               aria-hidden="true"
