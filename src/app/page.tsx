@@ -28,6 +28,7 @@ import {
 import { FeeScheduleTable } from "@/components/faq/FeeScheduleTable";
 import { AddFestivalCalendarButton } from "@/components/home/AddFestivalCalendarButton";
 import { CinematicIntroGate } from "@/components/home/CinematicIntroGate";
+import { HeroBackgroundVideo } from "@/components/home/HeroBackgroundVideo";
 import { HeroIntro } from "@/components/home/HeroIntro";
 import { HighlightsCarousel } from "@/components/home/HighlightsCarousel";
 import { LiveFestModeStrip } from "@/components/home/LiveFestModeStrip";
@@ -181,10 +182,23 @@ export default async function HomePage() {
           data-hero-trace-zone="true"
           className="relative z-10 flex min-h-[calc(100svh-5.5rem)] flex-col items-center justify-center overflow-hidden bg-[var(--night)] px-4 pt-10 pb-14 text-center text-[var(--ivory)] sm:px-10 sm:pt-14 sm:pb-20 md:px-16"
         >
-          {/* Temple Radial Temple Wash */}
+          {/* Layer 0: Base Temple Radial Temple Wash (opaque fallback) */}
           <div
             aria-hidden="true"
             style={{ backgroundImage: "var(--wash-hero)" }}
+            className="pointer-events-none absolute inset-0"
+          />
+
+          {/* Layer 1: Full-bleed Silent Hero Video */}
+          <HeroBackgroundVideo />
+
+          {/* Layer 2: Dark Vignette Contrast Scrim over Video */}
+          <div
+            aria-hidden="true"
+            style={{
+              backgroundImage:
+                "radial-gradient(ellipse at 50% 45%, rgba(15, 8, 8, 0.42) 0%, rgba(15, 8, 8, 0.58) 65%, rgba(15, 8, 8, 0.86) 100%)",
+            }}
             className="pointer-events-none absolute inset-0"
           />
 
