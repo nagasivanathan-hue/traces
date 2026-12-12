@@ -48,11 +48,11 @@ export function Dialog({
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-[var(--ink)]/55 backdrop-blur-xs"
+        className="fixed inset-0 bg-[var(--night-deep)]/75 backdrop-blur-md"
       />
       <div
         className={cn(
-          "relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--ink)]/15 bg-[var(--ivory)] p-6 shadow-[var(--shadow-4)]",
+          "relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--border-strong)]/50 bg-[var(--surface)] text-[var(--text)] p-6 shadow-[var(--shadow-4)]",
           className
         )}
       >
@@ -60,12 +60,12 @@ export function Dialog({
           <div>
             <h2
               id={titleId}
-              className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--ink)]"
+              className="font-[family-name:var(--font-display)] text-2xl font-bold text-[var(--ivory)]"
             >
               {title}
             </h2>
             {description ? (
-              <p id={descId} className="mt-1 text-sm text-[var(--muted)]">
+              <p id={descId} className="mt-1 text-sm text-[var(--dim)]">
                 {description}
               </p>
             ) : null}
@@ -75,7 +75,7 @@ export function Dialog({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--ink)]/15 text-[var(--ink)] hover:bg-[var(--paper)]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)]/50 text-[var(--ivory)] hover:bg-[var(--raised)]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

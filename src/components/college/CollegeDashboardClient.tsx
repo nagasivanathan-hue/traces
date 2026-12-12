@@ -48,13 +48,13 @@ export function CollegeDashboardClient({
   return (
     <Card className="p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+        <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
           Delegation Roster ({rows.length})
         </h2>
         <button
           type="button"
           onClick={handleExportCsv}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--ink)] px-4 py-1.5 text-xs font-bold text-[var(--ivory)]"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-1.5 text-xs font-bold text-[var(--cream)]"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Export CSV</span>
@@ -62,14 +62,14 @@ export function CollegeDashboardClient({
       </div>
 
       {rows.length === 0 ? (
-        <p className="mt-4 text-sm text-[var(--muted)]">
+        <p className="mt-4 text-sm text-[var(--text-muted)]">
           No participants from {collegeName} have registered yet.
         </p>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-[var(--ink)]/15 text-xs font-bold text-[var(--muted)] uppercase">
+              <tr className="border-b border-[var(--border-strong)]/15 text-xs font-bold text-[var(--text-muted)] uppercase">
                 <th className="py-2 pr-4">Participant ID</th>
                 <th className="py-2 pr-4">Name</th>
                 <th className="py-2 pr-4">Department</th>
@@ -78,17 +78,17 @@ export function CollegeDashboardClient({
                 <th className="py-2">Attendance</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--ink)]/10">
+            <tbody className="divide-y divide-[var(--ivory)]/10">
               {rows.map((r) => (
                 <tr key={r.participantCode}>
-                  <td className="py-3 pr-4 font-[family-name:var(--font-mono)] font-bold text-[var(--magenta-deep)]">
+                  <td className="py-3 pr-4 font-[family-name:var(--font-mono)] font-bold text-[var(--magenta-text)]">
                     {r.participantCode}
                   </td>
-                  <td className="py-3 pr-4 font-semibold text-[var(--ink)]">{r.fullName}</td>
-                  <td className="py-3 pr-4 text-[var(--muted)]">
+                  <td className="py-3 pr-4 font-semibold text-[var(--text)]">{r.fullName}</td>
+                  <td className="py-3 pr-4 text-[var(--text-muted)]">
                     {[r.department, r.yearOfStudy].filter(Boolean).join(" · ") || "—"}
                   </td>
-                  <td className="py-3 pr-4 text-xs text-[var(--ink)]">
+                  <td className="py-3 pr-4 text-xs text-[var(--text)]">
                     {r.registeredEvents.join(", ") || "—"}
                   </td>
                   <td className="py-3 pr-4">

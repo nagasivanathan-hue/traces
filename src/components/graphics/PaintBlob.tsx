@@ -10,11 +10,11 @@ export interface PaintBlobProps {
 }
 
 const TOKEN_CSS_VAR: Record<CategoryConfig["colorToken"], string> = {
-  magenta: "var(--magenta)",
-  orange: "var(--orange)",
-  blue: "var(--blue)",
+  magenta: "var(--rose)",
+  orange: "var(--amber)",
+  blue: "var(--leaf)",
   teal: "var(--teal)",
-  purple: "var(--purple)",
+  purple: "var(--orchid)",
 };
 
 function renderCategoryIcon(iconName: CategoryConfig["iconName"], iconClass: string) {
@@ -79,12 +79,7 @@ export function PaintBlob({
           fill={fill}
         />
       </svg>
-      <span
-        className={cn(
-          "relative z-10",
-          colorToken === "orange" ? "text-[var(--ink)]" : "text-[var(--ivory)]"
-        )}
-      >
+      <span className="relative z-10 text-[var(--night)]">
         {renderCategoryIcon(iconName, dims.icon)}
       </span>
     </div>

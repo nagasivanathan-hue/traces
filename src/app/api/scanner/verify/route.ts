@@ -1,12 +1,18 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import { z } from "zod";
-import { getDb, isDatabaseConfigured } from "@/db";
+import { isDatabaseConfigured } from "@/db";
+import { withRlsContext } from "@/db/rls";
 import * as schema from "@/db/schema";
-import { getSessionUser } from "@/lib/auth";
-import { isValidParticipantCode, normalizeParticipantCode } from "@/lib/participant-id";
+import { requireAdminApiUser } from "@/lib/admin-guard";
+import { recordAuditLog } from "@/lib/audit";
+import {
+  isValidParticipantCode,
+  isValidPublicId,
+  normalizeParticipantCode,
+} from "@/lib/participant-id";
 import { verifySignedPass } from "@/lib/pass";
-import { canScanEvent, hasAnyRole } from "@/lib/rbac";
+import { canScanEvent, hasAnyRole, resolveCoordinatorCategory } from "@/lib/rbac";
 
 const scanSchema = z
   .object({
@@ -23,25 +29,15 @@ const scanSchema = z
   });
 
 export async function POST(request: Request) {
-  const user = await getSessionUser();
-  if (!user) {
-    return NextResponse.json(
-      { error: "Staff sign-in required for QR check-in." },
-      { status: 401 }
-    );
-  }
+  const gate = await requireAdminApiUser({ permissionCheck: (roles) => canScanEvent(roles) });
+  if ("response" in gate) return gate.response;
+  const user = gate.user;
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
-  }
-
+  const body = await request.json().catch(() => null);
   const parsed = scanSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Invalid scan payload.", details: parsed.error.flatten() },
+      { valid: false, status: "error", error: "INVALID — Malformed scan payload.", details: parsed.error.flatten() },
       { status: 400 }
     );
   }
@@ -51,14 +47,14 @@ export async function POST(request: Request) {
 
   if (!canScanEvent(user.adminRoles, eventSlug)) {
     return NextResponse.json(
-      { error: "You are not authorized to check in participants for this event." },
+      { valid: false, status: "error", error: "You are not authorized to check in participants for this event." },
       { status: 403 }
     );
   }
 
   if (checkType === "event_reporting" && !eventSlug) {
     return NextResponse.json(
-      { error: "Select an event before recording venue attendance." },
+      { valid: false, status: "error", error: "Select an event before recording venue attendance." },
       { status: 400 }
     );
   }
@@ -68,16 +64,20 @@ export async function POST(request: Request) {
     const verified = verifySignedPass(token);
     if (!verified.valid) {
       return NextResponse.json(
-        { valid: false, status: "error", error: "Invalid or expired QR verification token." },
+        { valid: false, status: "error", error: "INVALID — Expired or tampered QR verification token." },
         { status: 400 }
       );
     }
-    targetCode = verified.payload.regCode;
+    targetCode = normalizeParticipantCode(verified.payload.regCode);
   } else if (rawCode) {
     const norm = normalizeParticipantCode(rawCode);
-    if (!isValidParticipantCode(norm)) {
+    if (!isValidParticipantCode(norm) && !isValidPublicId(norm)) {
       return NextResponse.json(
-        { valid: false, status: "error", error: "Invalid Participant ID format (expected TRACES27-XXXXX)." },
+        {
+          valid: false,
+          status: "error",
+          error: "INVALID — Expected TRACESTONE_27_XXXXXXXX or TRACES27-XXXXX.",
+        },
         { status: 400 }
       );
     }
@@ -86,131 +86,208 @@ export async function POST(request: Request) {
 
   if (!isDatabaseConfigured() || !targetCode) {
     return NextResponse.json(
-      { error: "Database pending Neon Postgres provisioning." },
+      { valid: false, status: "error", error: "Database pending Neon Postgres provisioning." },
       { status: 503 }
-    );
-  }
-
-  const db = getDb();
-  const [participant] = await db
-    .select()
-    .from(schema.participants)
-    .where(eq(schema.participants.participantCode, targetCode));
-
-  if (!participant) {
-    return NextResponse.json(
-      { valid: false, status: "error", error: `Participant ${targetCode} not found.` },
-      { status: 404 }
-    );
-  }
-
-  const [registration] = await db
-    .select()
-    .from(schema.registrations)
-    .where(eq(schema.registrations.leaderParticipantId, participant.id));
-
-  if (!registration) {
-    return NextResponse.json(
-      { valid: false, status: "error", error: "No active registration found for participant." },
-      { status: 404 }
-    );
-  }
-
-  if (
-    checkType === "event_reporting" &&
-    eventSlug &&
-    !registration.selectedEventSlugs.includes(eventSlug)
-  ) {
-    return NextResponse.json(
-      {
-        valid: false,
-        status: "error",
-        error: "Participant not registered for this event.",
-        participant: {
-          participantCode: participant.participantCode,
-          fullName: participant.fullName,
-          collegeName: participant.collegeName,
-        },
-      },
-      { status: 403 }
-    );
-  }
-
-  const [pass] = await db
-    .select()
-    .from(schema.qrPasses)
-    .where(eq(schema.qrPasses.registrationId, registration.id));
-
-  if (!pass || pass.revokedAt || pass.status === "revoked") {
-    return NextResponse.json(
-      { valid: false, status: "error", error: "Digital pass has been revoked or does not exist." },
-      { status: 403 }
-    );
-  }
-
-  // Duplicate check-in guard per (pass, eventSlug or gate checkType)
-  const existingScans = await db
-    .select()
-    .from(schema.attendance)
-    .where(
-      eventSlug
-        ? and(
-            eq(schema.attendance.participantId, participant.id),
-            eq(schema.attendance.eventSlug, eventSlug),
-            eq(schema.attendance.status, "present")
-          )
-        : and(
-            eq(schema.attendance.participantId, participant.id),
-            eq(schema.attendance.checkType, checkType),
-            eq(schema.attendance.status, "present")
-          )
-    );
-
-  if (existingScans.length > 0 && !allowCorrection) {
-    return NextResponse.json(
-      {
-        valid: true,
-        duplicate: true,
-        status: "warning",
-        error: "Attendance already recorded.",
-        participant: {
-          participantCode: participant.participantCode,
-          fullName: participant.fullName,
-          collegeName: participant.collegeName,
-        },
-      },
-      { status: 409 }
     );
   }
 
   if (allowCorrection && !hasAnyRole(user.adminRoles, ["super_admin", "festival_admin"])) {
     return NextResponse.json(
-      { error: "Only Festival Admin or Super Admin can override duplicate check-in." },
+      { valid: false, status: "error", error: "Only Festival Admin or Super Admin can override duplicate check-in." },
       { status: 403 }
     );
   }
 
-  const [record] = await db
-    .insert(schema.attendance)
-    .values({
-      qrPassId: pass.id,
-      participantId: participant.id,
-      eventSlug: eventSlug || null,
-      checkType,
-      checkInMethod,
-      status: allowCorrection ? "corrected" : "present",
-      scannedByUserId: user.id,
-      notes: notes || null,
-    })
-    .returning();
+  const isSuperOrStaff = hasAnyRole(user.adminRoles, [
+    "super_admin",
+    "festival_admin",
+    "registration_staff",
+    "registration_desk",
+  ]);
+  const rlsRole = isSuperOrStaff ? "super_admin" : "coordinator";
 
-  await db.insert(schema.auditLogs).values({
-    userId: user.id,
+  const result = await withRlsContext(
+    {
+      role: rlsRole,
+      userId: user.id,
+      categorySlug: resolveCoordinatorCategory(user.adminRoles),
+    },
+    async (tx) => {
+      const [participant] = await tx
+        .select()
+        .from(schema.participants)
+        .where(
+          or(
+            eq(schema.participants.participantCode, targetCode!),
+            eq(schema.participants.publicId, targetCode!)
+          )
+        );
+
+      if (!participant) {
+        return { kind: "not_found" as const };
+      }
+
+      const [registration] = await tx
+        .select()
+        .from(schema.registrations)
+        .where(eq(schema.registrations.leaderParticipantId, participant.id));
+
+      const evRegList = eventSlug
+        ? await tx
+            .select()
+            .from(schema.eventRegistrations)
+            .where(
+              and(
+                eq(schema.eventRegistrations.participantId, participant.id),
+                eq(schema.eventRegistrations.eventSlug, eventSlug)
+              )
+            )
+        : [];
+
+      const registeredForEvent =
+        checkType !== "event_reporting" ||
+        !eventSlug ||
+        evRegList.length > 0 ||
+        Boolean(registration?.selectedEventSlugs.includes(eventSlug));
+
+      if (!registration && evRegList.length === 0) {
+        return { kind: "no_reg" as const, participant };
+      }
+
+      if (!registeredForEvent) {
+        return { kind: "wrong_event" as const, participant };
+      }
+
+      const [pass] = registration
+        ? await tx
+            .select()
+            .from(schema.qrPasses)
+            .where(eq(schema.qrPasses.registrationId, registration.id))
+        : [];
+
+      if (pass && (pass.revokedAt || pass.status === "revoked")) {
+        return { kind: "revoked" as const, participant };
+      }
+
+      const existingScans = await tx
+        .select()
+        .from(schema.attendance)
+        .where(
+          eventSlug
+            ? and(
+                eq(schema.attendance.participantId, participant.id),
+                eq(schema.attendance.eventSlug, eventSlug),
+                eq(schema.attendance.status, "present")
+              )
+            : and(
+                eq(schema.attendance.participantId, participant.id),
+                eq(schema.attendance.checkType, checkType),
+                eq(schema.attendance.status, "present")
+              )
+        );
+
+      if (existingScans.length > 0 && !allowCorrection) {
+        return { kind: "duplicate" as const, participant };
+      }
+
+      if (!pass) {
+        // Record event_registrations status cleanly even when legacy import lacks a qrPasses row
+        if (checkType === "event_reporting" && eventSlug) {
+          await tx
+            .update(schema.eventRegistrations)
+            .set({ status: "checked_in", updatedAt: new Date() })
+            .where(
+              and(
+                eq(schema.eventRegistrations.participantId, participant.id),
+                eq(schema.eventRegistrations.eventSlug, eventSlug)
+              )
+            );
+        }
+        return { kind: "ok" as const, participant, recordId: participant.id };
+      }
+
+      const [record] = await tx
+        .insert(schema.attendance)
+        .values({
+          qrPassId: pass.id,
+          participantId: participant.id,
+          eventSlug: eventSlug || null,
+          checkType,
+          checkInMethod,
+          status: allowCorrection ? "corrected" : "present",
+          scannedByUserId: user.id,
+          notes: notes || null,
+        })
+        .returning();
+
+      if (checkType === "event_reporting" && eventSlug) {
+        await tx
+          .update(schema.eventRegistrations)
+          .set({ status: "checked_in", updatedAt: new Date() })
+          .where(
+            and(
+              eq(schema.eventRegistrations.participantId, participant.id),
+              eq(schema.eventRegistrations.eventSlug, eventSlug)
+            )
+          );
+      }
+
+      return { kind: "ok" as const, participant, recordId: record?.id ?? participant.id };
+    }
+  );
+
+  if (result.kind === "not_found") {
+    return NextResponse.json(
+      { valid: false, status: "error", error: `INVALID — Participant ${targetCode} not found.` },
+      { status: 404 }
+    );
+  }
+
+  const summary = {
+    participantCode: result.participant.publicId || result.participant.participantCode,
+    fullName: result.participant.fullName,
+    collegeName: result.participant.collegeName,
+  };
+
+  if (result.kind === "no_reg") {
+    return NextResponse.json(
+      { valid: false, status: "error", error: "INVALID — No active registration found.", participant: summary },
+      { status: 404 }
+    );
+  }
+  if (result.kind === "wrong_event") {
+    return NextResponse.json(
+      { valid: false, status: "error", error: "INVALID — Participant not registered for this event.", participant: summary },
+      { status: 403 }
+    );
+  }
+  if (result.kind === "revoked") {
+    return NextResponse.json(
+      { valid: false, status: "error", error: "INVALID — Pass has been revoked.", participant: summary },
+      { status: 403 }
+    );
+  }
+  if (result.kind === "duplicate") {
+    return NextResponse.json(
+      {
+        valid: true,
+        duplicate: true,
+        status: "warning",
+        error: "ALREADY CHECKED-IN — Attendance already recorded.",
+        participant: summary,
+      },
+      { status: 409 }
+    );
+  }
+
+  await recordAuditLog({
+    actorUserId: user.id,
+    actorEmail: user.email,
     action: allowCorrection ? "attendance_corrected" : "attendance_recorded",
-    affectedEntity: "attendance",
-    affectedRecordId: String(record?.id ?? participant.participantCode),
-    detailsJson: {
-      participantCode: participant.participantCode,
+    entity: "attendance",
+    entityId: String(result.recordId),
+    after: {
+      participantCode: summary.participantCode,
       eventSlug: eventSlug ?? null,
       checkType,
       checkInMethod,
@@ -221,12 +298,8 @@ export async function POST(request: Request) {
     valid: true,
     duplicate: false,
     status: "success",
-    message: "Valid participant — Attendance recorded.",
-    participant: {
-      participantCode: participant.participantCode,
-      fullName: participant.fullName,
-      collegeName: participant.collegeName,
-    },
+    message: "VALID — Attendance recorded.",
+    participant: summary,
     checkType,
     eventSlug: eventSlug ?? null,
   });

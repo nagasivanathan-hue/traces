@@ -18,7 +18,7 @@ import {
 import { FloatingFestUtilities } from "@/components/layout/FloatingFestUtilities";
 import { ToastProvider } from "@/components/ui";
 import { siteConfig } from "@/config/site";
-import { DESIGN_PALETTE } from "@/lib/contrast";
+import { NIGHT_PALETTE } from "@/lib/contrast";
 import { getFeatureFlags } from "@/lib/flags";
 import "@/styles/globals.css";
 
@@ -66,8 +66,8 @@ const notoTamil = Noto_Sans_Tamil({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: DESIGN_PALETTE.ivory,
-  colorScheme: "light",
+  themeColor: NIGHT_PALETTE.night,
+  colorScheme: "dark",
 };
 
 const defaultTitle = `${siteConfig.name} 2027 — ${siteConfig.descriptor}`;
@@ -122,7 +122,7 @@ export default async function RootLayout({
       className={`${bricolage.variable} ${jakarta.variable} ${kaushan.variable} ${jetbrains.variable} ${notoTamil.variable}`}
     >
       <head>
-        <style nonce={nonce}>{`html,body{background-color:${DESIGN_PALETTE.ivory};color:${DESIGN_PALETTE.ink};}`}</style>
+        <style nonce={nonce}>{`html,body{background-color:${NIGHT_PALETTE.night};color:${NIGHT_PALETTE.ivory};}`}</style>
       </head>
       <body className="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased">
         <a href="#main-content" className="skip-link">
@@ -138,12 +138,15 @@ export default async function RootLayout({
             </div>
           ) : (
             <>
-              <SiteHeader enableRegistration={flags.registration} />
+              <SiteHeader enableRegistration={flags.newRegistration} />
               <div id="main-content" tabIndex={-1} className="outline-none">
                 {children}
               </div>
-              <SiteFooter enableRegistration={flags.registration} />
-              <FloatingFestUtilities />
+              <SiteFooter
+                enableRegistration={flags.newRegistration}
+                introEnabled={flags.intro}
+              />
+              <FloatingFestUtilities enableRegistration={flags.newRegistration} />
             </>
           )}
         </ToastProvider>

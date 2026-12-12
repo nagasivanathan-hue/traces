@@ -30,7 +30,7 @@ test.describe("Audit Verification — SEO, Viewport, Nonce CSP, Contacts & Timez
     expect(html).not.toContain("user-scalable=no");
 
     // Theme-color, canonical, OG & Twitter
-    expect(html).toContain('name="theme-color" content="#FBF9F4"');
+    expect(html).toContain('name="theme-color" content="#0F0808"');
     expect(html).toContain('rel="canonical"');
     expect(html).toContain('property="og:title"');
     expect(html).toContain('property="og:image"');

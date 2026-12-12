@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { ScheduleClient } from "@/components/schedule/ScheduleClient";
 import { scheduleData } from "@/data/schedule";
-import { getAuthenticatedParticipantBundle } from "@/lib/participant-session";
+import { requireParticipantBundleOrRedirect } from "@/lib/participant-session";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function DashboardSchedulePage() {
-  const bundle = await getAuthenticatedParticipantBundle();
+  const bundle = await requireParticipantBundleOrRedirect("/dashboard/schedule");
 
   return (
     <DashboardShell bundle={bundle}>
@@ -25,7 +25,6 @@ export default async function DashboardSchedulePage() {
         slots={scheduleData}
         registeredEventSlugs={bundle.registeredSlugs}
         defaultPersonalOnly={bundle.registeredSlugs.length > 0}
-        participantCode={bundle.participant?.participantCode}
       />
     </DashboardShell>
   );

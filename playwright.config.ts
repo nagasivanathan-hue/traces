@@ -25,7 +25,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `node node_modules/next/dist/bin/next dev --webpack --hostname 127.0.0.1 --port ${PORT}`,
+    command: process.env.PW_PROD
+      ? `node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port ${PORT}`
+      : `node node_modules/next/dist/bin/next dev --webpack --hostname 127.0.0.1 --port ${PORT}`,
     url: baseURL,
     reuseExistingServer: false,
     timeout: 120000,

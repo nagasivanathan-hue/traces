@@ -15,18 +15,23 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "check:brand": "node scripts/check-hygiene.mjs"
+    "check:brand": "node scripts/check-hygiene.mjs",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:seed": "node scripts/db-seed.mjs",
+    "db:backup": "node scripts/db-backup.mjs",
+    "dpdp:purge": "node scripts/dpdp-purge.mjs",
+    "test:load": "node scripts/load-test.mjs"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.2.2",
+    "@neondatabase/serverless": "1.2.2",
     "@vercel/analytics": "2.0.1",
-    "@vercel/blob": "^2.9.0",
-    "better-auth": "^1.7.30",
-    "drizzle-orm": "^0.45.4",
-    "jsqr": "^1.4.0",
+    "@vercel/blob": "2.9.0",
+    "better-auth": "1.7.30",
+    "drizzle-orm": "0.45.4",
+    "jsqr": "1.4.0",
     "lucide-react": "1.89.0",
     "next": "16.5.1",
-    "pdf-lib": "^1.17.1",
+    "pdf-lib": "1.17.1",
     "qrcode": "1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -44,7 +49,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
-    "drizzle-kit": "^0.31.11",
+    "drizzle-kit": "0.31.11",
     "eslint": "10.16.0",
     "eslint-config-next": "16.5.1",
     "jsdom": "31.0.1",
@@ -53,5 +58,9 @@
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
+  },
+  "overrides": {
+    "zod": "4.6.7",
+    "esbuild": "0.28.2"
   }
 }

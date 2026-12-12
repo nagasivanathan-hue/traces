@@ -1,3 +1,5 @@
+import { buildFeeShortLine } from "./pricing";
+
 export interface CategoryConfig {
   id: string;
   slug: string;
@@ -63,7 +65,7 @@ export const siteConfig = {
   registrationFee: {
     amountInr: 531,
     display: "₹531",
-    note: "Inclusive of GST · one fee for all events",
+    note: buildFeeShortLine(process.env.GST_INCLUSIVE === "true"),
   },
   registrationDeadline: {
     iso: "2027-01-10T23:59:59+05:30",
@@ -71,12 +73,14 @@ export const siteConfig = {
     overrideClosed: false as boolean | undefined,
   },
   urls: {
-    site: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+    site:
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : "https://traces-2027.vercel.app"),
     registration:
       process.env.NEXT_PUBLIC_REGISTRATION_URL || "https://forms.gle/A482mAVn6yXdbnBt6",
-    rulebook:
-      process.env.NEXT_PUBLIC_RULEBOOK_URL ||
-      `${(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "")}/events`,
+    rulebook: process.env.NEXT_PUBLIC_RULEBOOK_URL?.trim() || null,
   },
   logos: {
     tce: "/brand/tce-logo.svg",
@@ -107,7 +111,7 @@ export const siteConfig = {
       name: "Music & Dance",
       shortName: "Music & Dance",
       colorToken: "magenta",
-      cssVar: "var(--magenta)",
+      cssVar: "var(--rose)",
       iconName: "music",
       tagline: "Rhythm, vocals, classical & contemporary stage energy",
     },
@@ -117,7 +121,7 @@ export const siteConfig = {
       name: "Theatre & Stage Performances",
       shortName: "Theatre & Stage",
       colorToken: "orange",
-      cssVar: "var(--orange)",
+      cssVar: "var(--amber)",
       iconName: "drama",
       tagline: "Drama, mime, street play & spotlight storytelling",
     },
@@ -127,7 +131,7 @@ export const siteConfig = {
       name: "Fine Arts",
       shortName: "Fine Arts",
       colorToken: "blue",
-      cssVar: "var(--blue)",
+      cssVar: "var(--leaf)",
       iconName: "palette",
       tagline: "Brushwork, sketching, craft & visual expression",
     },
@@ -147,7 +151,7 @@ export const siteConfig = {
       name: "Other Competitions",
       shortName: "Other Events",
       colorToken: "purple",
-      cssVar: "var(--purple)",
+      cssVar: "var(--orchid)",
       iconName: "star",
       tagline: "Quizzes, photography, film & signature surprises",
     },
@@ -242,6 +246,9 @@ export function getVerifiedAccreditations(): AccreditationConfig[] {
 }
 
 export function isRegistrationClosed(now: Date = new Date()): boolean {
+  const override = process.env.REGISTRATION_DEADLINE_OVERRIDE;
+  if (override === "closed") return true;
+  if (override === "open") return false;
   if (siteConfig.registrationDeadline.overrideClosed) return true;
   return now.getTime() > new Date(siteConfig.registrationDeadline.iso).getTime();
 }

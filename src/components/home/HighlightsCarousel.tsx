@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
 import { siteConfig } from "@/config/site";
-import { getEventsCountByCategory } from "@/data/events";
 
 interface HighlightSlide {
   id: string;
@@ -17,8 +16,15 @@ interface HighlightSlide {
   accentVar: string;
 }
 
-export function HighlightsCarousel() {
-  const counts = getEventsCountByCategory();
+export function HighlightsCarousel({
+  enableRegistration = false,
+  categoryCounts,
+}: {
+  enableRegistration?: boolean;
+  categoryCounts?: Record<string, number>;
+}) {
+  const counts = categoryCounts ?? {};
+  const registerHref = enableRegistration ? "/register" : siteConfig.urls.registration;
   const slides: HighlightSlide[] = [
     {
       id: "music-dance",
@@ -82,12 +88,12 @@ export function HighlightsCarousel() {
     },
     {
       id: "participant-pass",
-      eyebrow: `${siteConfig.registrationFee.display} One-Pass Access`,
-      title: "Digital QR Pass & Personal Schedule",
+      eyebrow: "Tiered Event Registration",
+      title: "Permanent TRACES ID & Personal Schedule",
       description:
-        "Register once, receive your TRACES27-XXXXX digital ID pass with PNG/PDF export, check schedule conflicts automatically, and scan in at venues.",
-      href: "/register",
-      ctaLabel: "Register & Get Pass",
+        "Register online, receive your permanent TRACESTONE_27_XXXXXXXX ID, avoid schedule clashes automatically, and verify your status via ID & DOB lookup.",
+      href: registerHref,
+      ctaLabel: enableRegistration ? "Register Online" : "Open Registration Form",
       accentVar: "var(--magenta)",
     },
   ];
@@ -105,38 +111,32 @@ export function HighlightsCarousel() {
           type="button"
           onClick={prev}
           aria-label="Previous highlight"
-          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue)] transition-colors hover:bg-[var(--blue-tint)]"
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue-text)] transition-colors hover:bg-[var(--blue-tint)]"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
 
         <Card
           accentVar={current.accentVar}
-          className="relative flex-1 overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 text-left text-[var(--ink)] shadow-[var(--shadow-2)] sm:p-10"
+          className="relative flex-1 overflow-hidden border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6 text-left text-[var(--text)] shadow-[var(--shadow-2)] sm:p-10"
         >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute right-6 bottom-2 font-[family-name:var(--font-display)] text-7xl font-black text-[var(--ink)]/[0.04] select-none sm:text-8xl"
-          >
-            T
-          </span>
           <div className="relative z-10 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge tone="gold">{current.eyebrow}</Badge>
-              <span className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)]">
+              <span className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)]">
                 {index + 1} / {slides.length}
               </span>
             </div>
-            <h3 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)] sm:text-3xl">
+            <h3 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)] sm:text-3xl">
               {current.title}
             </h3>
-            <p className="max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+            <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
               {current.description}
             </p>
             <div className="pt-2">
               <Link
                 href={current.href}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-5 py-2 text-sm font-bold text-white shadow-[var(--shadow-magenta)] transition-colors hover:bg-[var(--magenta-press)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-ember px-5 py-2 text-sm font-extrabold text-[var(--night)] shadow-ember transition-colors hover:brightness-105"
               >
                 <span>{current.ctaLabel}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -149,14 +149,14 @@ export function HighlightsCarousel() {
           type="button"
           onClick={next}
           aria-label="Next highlight"
-          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue)] transition-colors hover:bg-[var(--blue-tint)]"
+          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--blue)] bg-[var(--surface-card)] text-[var(--blue-text)] transition-colors hover:bg-[var(--blue-tint)]"
         >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
 
-      {/* Dot indicators */}
-      <div className="mt-5 flex justify-center gap-2" role="tablist" aria-label="Highlights slides">
+      {/* Dot indicators (44px accessible hit target around visual pill) */}
+      <div className="mt-4 flex flex-wrap justify-center gap-1" role="tablist" aria-label="Highlights slides">
         {slides.map((s, idx) => (
           <button
             key={s.id}
@@ -165,10 +165,17 @@ export function HighlightsCarousel() {
             aria-selected={idx === index}
             aria-label={`Highlight ${idx + 1}: ${s.title}`}
             onClick={() => setIndex(idx)}
-            className={`h-2.5 rounded-full transition-all ${
-              idx === index ? "w-8 bg-[var(--magenta-deep)]" : "w-2.5 bg-[var(--ink)]/25 hover:bg-[var(--ink)]/45"
-            }`}
-          />
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:outline-offset-2"
+          >
+            <span
+              aria-hidden="true"
+              className={`block h-2.5 rounded-full transition-all ${
+                idx === index
+                  ? "w-8 bg-[var(--amber)]"
+                  : "w-2.5 bg-[var(--stone)]/45 hover:bg-[var(--gold)]/70"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>

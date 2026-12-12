@@ -38,35 +38,69 @@ export function contrastRatio(foregroundHex: string, backgroundHex: string): num
   return (lighter + 0.05) / (darker + 0.05);
 }
 
+/**
+ * Light/Print/QR immutable palette (used for @media print, printable PDF cards, and QR white patches).
+ */
 export const DESIGN_PALETTE = {
   white: "#FFFFFF",
-  ivory: "#FBF9F4",
-  paper: "#F3EFE6",
-  ink: "#141A3C",
-  muted: "#5B607A",
-  blue: "#1D2DBA",
-  blueHover: "#172495",
-  bluePress: "#111B70",
-  blueTint: "#E8EAF8",
-  magenta: "#E5178A",
-  magentaDeep: "#C0126F",
-  magentaHover: "#B7126E",
-  magentaPress: "#890E53",
-  magentaTint: "#FCE8F3",
-  gold: "#F4B81E",
-  goldLight: "#FFD866",
-  goldTint: "#FEF8E8",
-  orange: "#F7941D",
-  orangeTint: "#FEF4E8",
-  teal: "#12998E",
-  tealDeep: "#0E7A72",
-  tealTint: "#E7F5F4",
-  purple: "#6A2BC8",
-  purpleHover: "#5522A0",
-  purpleTint: "#F0EAFA",
-  crimson: "#D7263D",
-  crimsonTint: "#FBE9EC",
-  mint: "#A9E5E1",
-  night: "#0E1030",
-  surface: "#181B45",
+  cream: "#F6E7C8",
+  ivory: "#F6E7C8",
+  paper: "#EFE0BE",
+  ink: "#1A0D0E",
+  muted: "#5E493C",
+  maroon: "#7A1020",
+  maroonBright: "#B3202F",
+  amber: "#E39A2D",
+  gold: "#F5B642",
+  olive: "#8A9A3B",
+  rose: "#E85A6B",
+  leaf: "#A7B85A",
+  teal: "#4FB6B0",
+  orchid: "#B58CE6",
+  night: "#0F0808",
+  surface: "#1E0D10",
+  // Legacy export aliases mapped cleanly to TRACES LION equivalents
+  blue: "#7A1020",
+  magenta: "#B3202F",
+  magentaDeep: "#7A1020",
 } as const;
+
+/**
+ * Canonical "TRACES LION" dark theme palette (Single Source of Truth for runtime metadata, OG cards, CSS tokens & WCAG tests).
+ */
+export const LION_PALETTE = {
+  nightDeep: "#0B0505",
+  night: "#0F0808",
+  surface: "#1E0D10",
+  raised: "#2E1216",
+  maroon: "#7A1020",
+  maroonBright: "#B3202F",
+  amber: "#E39A2D",
+  gold: "#F5B642",
+  cream: "#F6E7C8",
+  sand: "#CDB79A",
+  stone: "#9A8670",
+  borderStrong: "#8C7358",
+  olive: "#8A9A3B",
+  rose: "#E85A6B",
+  leaf: "#A7B85A",
+  teal: "#4FB6B0",
+  orchid: "#B58CE6",
+  white: "#FFFFFF",
+  // Semantic compatibility aliases
+  ivory: "#F6E7C8",
+  soft: "#CDB79A",
+  dim: "#9A8670",
+  magenta: "#E85A6B",
+  blue: "#B3202F",
+  orange: "#E39A2D",
+  violet: "#B58CE6",
+  aqua: "#4FB6B0",
+  red: "#E85A6B",
+  magentaText: "#E85A6B",
+  blueText: "#E39A2D",
+  violetText: "#B58CE6",
+} as const;
+
+/** Compatibility alias pointing to canonical TRACES LION palette. */
+export const NIGHT_PALETTE = LION_PALETTE;

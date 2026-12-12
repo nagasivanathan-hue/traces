@@ -1,5 +1,8 @@
 export type StaffRole =
   | "super_admin"
+  | "coordinator"
+  | "registration_staff"
+  | "judge"
   | "festival_admin"
   | "event_coordinator"
   | "registration_desk"
@@ -7,6 +10,7 @@ export type StaffRole =
 
 export interface RoleAssignment {
   role: string;
+  assignedCategorySlug?: string | null;
   assignedClub?: string | null;
   assignedEventSlug?: string | null;
   assignedCollegeName?: string | null;
@@ -23,6 +27,9 @@ export function hasAnyRole(
 export function canAccessAdminDashboard(assignments?: RoleAssignment[]): boolean {
   return hasAnyRole(assignments, [
     "super_admin",
+    "coordinator",
+    "registration_staff",
+    "judge",
     "festival_admin",
     "event_coordinator",
     "registration_desk",
@@ -31,21 +38,31 @@ export function canAccessAdminDashboard(assignments?: RoleAssignment[]): boolean
 
 export function canScanEvent(
   assignments: RoleAssignment[] | undefined,
-  eventSlug?: string
+  eventSlug?: string,
+  eventCategorySlug?: string
 ): boolean {
   if (!assignments) return false;
-  if (hasAnyRole(assignments, ["super_admin", "festival_admin", "registration_desk"])) {
+  if (
+    hasAnyRole(assignments, [
+      "super_admin",
+      "festival_admin",
+      "registration_staff",
+      "registration_desk",
+    ])
+  ) {
     return true;
   }
-  return assignments.some(
-    (a) =>
-      a.role === "event_coordinator" &&
-      (!a.assignedEventSlug || !eventSlug || a.assignedEventSlug === eventSlug)
-  );
+  return assignments.some((a) => {
+    if (a.role !== "coordinator" && a.role !== "event_coordinator") return false;
+    const eventMatches = !a.assignedEventSlug || !eventSlug || a.assignedEventSlug === eventSlug;
+    const categoryMatches =
+      !a.assignedCategorySlug || !eventCategorySlug || a.assignedCategorySlug === eventCategorySlug;
+    return eventMatches && categoryMatches;
+  });
 }
 
 export function canManageEventsAndSchedule(assignments?: RoleAssignment[]): boolean {
-  return hasAnyRole(assignments, ["super_admin", "festival_admin"]);
+  return hasAnyRole(assignments, ["super_admin", "festival_admin", "coordinator"]);
 }
 
 export function canPublishResults(assignments?: RoleAssignment[]): boolean {
@@ -53,17 +70,62 @@ export function canPublishResults(assignments?: RoleAssignment[]): boolean {
 }
 
 export function canEnterResults(assignments?: RoleAssignment[]): boolean {
-  return hasAnyRole(assignments, ["super_admin", "festival_admin", "event_coordinator"]);
+  return hasAnyRole(assignments, [
+    "super_admin",
+    "festival_admin",
+    "coordinator",
+    "event_coordinator",
+    "judge",
+  ]);
 }
 
 export function canManageRoles(assignments?: RoleAssignment[]): boolean {
   return hasAnyRole(assignments, ["super_admin"]);
 }
 
-export function resolveCoordinatorCollege(
-  assignments?: RoleAssignment[]
-): string | null {
+export function resolveCoordinatorCategory(assignments?: RoleAssignment[]): string | null {
+  if (!assignments) return null;
+  const match = assignments.find(
+    (a) => (a.role === "coordinator" || a.role === "event_coordinator") && a.assignedCategorySlug
+  );
+  return match?.assignedCategorySlug ?? null;
+}
+
+export function resolveCoordinatorCollege(assignments?: RoleAssignment[]): string | null {
   if (!assignments) return null;
   const match = assignments.find((a) => a.role === "college_coordinator");
   return match?.assignedCollegeName ?? null;
+}
+
+export type AdminRlsActorRole =
+  | "super_admin"
+  | "festival_admin"
+  | "coordinator"
+  | "event_coordinator"
+  | "registration_staff"
+  | "registration_desk"
+  | "judge";
+
+export function resolveAdminRlsContext(user: {
+  id: string;
+  adminRoles?: RoleAssignment[];
+}): { role: AdminRlsActorRole; userId: string; categorySlug: string | null } {
+  const roles = user.adminRoles ?? [];
+  const priority: AdminRlsActorRole[] = [
+    "super_admin",
+    "festival_admin",
+    "coordinator",
+    "event_coordinator",
+    "registration_staff",
+    "registration_desk",
+    "judge",
+  ];
+  const matchedRole =
+    priority.find((r) => roles.some((a) => a.role === r)) ?? "coordinator";
+
+  return {
+    role: matchedRole,
+    userId: user.id,
+    categorySlug: resolveCoordinatorCategory(roles),
+  };
 }

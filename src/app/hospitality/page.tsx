@@ -20,14 +20,14 @@ export default function HospitalityPage() {
           { name: "Hospitality", path: "/hospitality" },
         ])}
       />
-      <main className="min-h-[75vh] bg-[var(--ivory)] py-12 sm:py-16">
+      <main className="min-h-[75vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-8">
           <div className="max-w-3xl">
             <Badge tone="purple">Visitor &amp; Participant Care</Badge>
-            <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+            <h1 className="text-display-lg mt-4 text-[var(--text)]">
               Hospitality
             </h1>
-            <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
+            <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
               Arrival timings, pass policy, campus guidelines, and official helpdesk contacts for{" "}
               {siteConfig.name} 2027 ({siteConfig.dates.display}).
             </p>

@@ -1,83 +1,138 @@
 @import "tailwindcss";
 
 :root {
-  /* Raw Palette (Single Source of Truth) */
-  --ivory: #FBF9F4;
-  --paper: #F3EFE6;
-  --ink: #141A3C;
-  --muted: #5B607A;
-  --blue: #1D2DBA;
-  --blue-hover: #172495;
-  --blue-press: #111B70;
-  --blue-tint: #E8EAF8;
-  --magenta: #E5178A;
-  --magenta-deep: #C0126F;
-  --magenta-hover: #B7126E;
-  --magenta-press: #890E53;
-  --magenta-tint: #FCE8F3;
-  --gold: #F4B81E;
-  --gold-light: #FFD866;
-  --gold-tint: #FEF8E8;
-  --orange: #F7941D;
-  --orange-tint: #FEF4E8;
-  --teal: #12998E;
-  --teal-deep: #0E7A72;
-  --teal-tint: #E7F5F4;
-  --purple: #6A2BC8;
-  --purple-hover: #5522A0;
-  --purple-tint: #F0EAFA;
-  --crimson: #D7263D;
-  --crimson-tint: #FBE9EC;
-  --mint: #A9E5E1;
-  --night: #0E1030;
-  --surface: #181B45;
+  /* =========================================================================
+     TRACES LION — Official Dark Theme Tokens (Single Source of Truth)
+     ========================================================================= */
+  --night-deep: #0B0505;
+  --night: #0F0808;
+  --surface: #1E0D10;
+  --raised: #2E1216;
+  --maroon: #7A1020;
+  --maroon-bright: #B3202F;
+  --amber: #E39A2D;
+  --gold: #F5B642;
+  --cream: #F6E7C8;
+  --sand: #CDB79A;
+  --stone: #9A8670;
+  --border-strong: #8C7358;
+  --border-soft: rgba(246, 231, 200, 0.10);
+  --olive: #8A9A3B;
+
+  /* Category Accents */
+  --rose: #E85A6B;
+  --leaf: #A7B85A;
+  --teal: #4FB6B0;
+  --orchid: #B58CE6;
+
+  /* Semantic Compatibility Aliases (Never hardcode hex elsewhere) */
+  --ivory: var(--cream);
+  --soft: var(--sand);
+  --dim: var(--stone);
+  --magenta: var(--rose);
+  --magenta-deep: var(--maroon-bright);
+  --magenta-hover: #9E1927;
+  --magenta-press: var(--maroon);
+  --magenta-tint: rgba(232, 90, 107, 0.14);
+  --magenta-text: var(--rose);
+  --blue: var(--maroon-bright);
+  --blue-hover: #9E1927;
+  --blue-press: var(--maroon);
+  --blue-tint: rgba(179, 32, 47, 0.18);
+  --blue-text: var(--amber);
+  --orange: var(--amber);
+  --orange-tint: rgba(227, 154, 45, 0.15);
+  --gold-light: var(--cream);
+  --gold-tint: rgba(245, 182, 66, 0.15);
+  --teal-deep: var(--teal);
+  --teal-tint: rgba(79, 182, 176, 0.14);
+  --purple: var(--orchid);
+  --purple-hover: #9E74D4;
+  --purple-tint: rgba(181, 140, 230, 0.15);
+  --violet: var(--orchid);
+  --violet-text: var(--orchid);
+  --aqua: var(--teal);
+  --mint: var(--olive);
+  --red: var(--rose);
+  --crimson: var(--rose);
+  --crimson-tint: rgba(232, 90, 107, 0.16);
+  --olive-tint: rgba(138, 154, 59, 0.16);
+
+  /* Immutable Print / QR / Light Shelf Constants */
+  --ink: #1A0D0E;
   --white: #FFFFFF;
+  --paper: var(--surface);
+  --muted: var(--stone);
 
-  /* RGB Channel Tokens for Alpha Utilities */
-  --rgb-ivory: 251 249 244;
-  --rgb-paper: 243 239 230;
-  --rgb-ink: 20 26 60;
-  --rgb-muted: 91 96 122;
-  --rgb-blue: 29 45 186;
-  --rgb-magenta: 229 23 138;
-  --rgb-gold: 244 184 30;
-  --rgb-teal: 18 153 142;
-  --rgb-purple: 106 43 200;
-  --rgb-crimson: 215 38 61;
-  --rgb-night: 14 16 48;
+  /* RGB Channels (for alpha opacity modifiers in Tailwind & CSS) */
+  --rgb-night: 15 8 8;
+  --rgb-night-deep: 11 5 5;
+  --rgb-surface: 30 13 16;
+  --rgb-raised: 46 18 22;
+  --rgb-maroon: 122 16 32;
+  --rgb-maroon-bright: 179 32 47;
+  --rgb-amber: 227 154 45;
+  --rgb-gold: 245 182 66;
+  --rgb-cream: 246 231 200;
+  --rgb-sand: 205 183 154;
+  --rgb-stone: 154 134 112;
+  --rgb-olive: 138 154 59;
+  --rgb-rose: 232 90 107;
+  --rgb-leaf: 167 184 90;
+  --rgb-teal: 79 182 176;
+  --rgb-orchid: 181 140 230;
+  --rgb-border-strong: 140 115 88;
+  --rgb-ivory: var(--rgb-cream);
+  --rgb-soft: var(--rgb-sand);
+  --rgb-dim: var(--rgb-stone);
+  --rgb-ink: 26 13 14;
+  --rgb-muted: var(--rgb-stone);
+  --rgb-blue: var(--rgb-maroon-bright);
+  --rgb-magenta: var(--rgb-rose);
+  --rgb-purple: var(--rgb-orchid);
+  --rgb-crimson: var(--rgb-rose);
 
-  /* Official UN SDG Colors (Immutable) */
+  /* Official UN SDG Colors (Immutable L9) */
   --sdg-4: #C5192D;
   --sdg-5: #FF3A21;
   --sdg-8: #A21942;
 
-  /* Gradients & Decorative Washes */
-  --gradient-festival: linear-gradient(90deg, #1D2DBA 0%, #6A2BC8 25%, #E5178A 55%, #F7941D 80%, #F4B81E 100%);
-  --gradient-sunrise: linear-gradient(135deg, #E5178A, #F7941D 55%, #F4B81E);
-  --gradient-gold: linear-gradient(135deg, #F4B81E, #FFD866 50%, #F4B81E);
-  --gradient-night: linear-gradient(160deg, #0E1030, #181B45 60%, #1D2DBA);
-  --wash-hero:
-    radial-gradient(circle at 25% 20%, rgba(229, 23, 138, 0.16), transparent 60%),
-    radial-gradient(circle at 80% 30%, rgba(29, 45, 186, 0.14), transparent 55%);
-  --shadow-blue: 0 14px 34px -14px rgba(29, 45, 186, 0.35);
-  --shadow-magenta: 0 14px 34px -14px rgba(229, 23, 138, 0.35);
+  /* Official TRACES LION Gradients & Static Warm Glows */
+  --gradient-ember: linear-gradient(135deg, #B3202F, #E39A2D 55%, #F5B642);
+  --gradient-temple: radial-gradient(circle at 50% 22%, rgba(227, 154, 45, 0.28), transparent 60%), linear-gradient(180deg, #0F0808, #1E0D10);
+  --gradient-hot: var(--gradient-ember);
+  --gradient-electric: linear-gradient(135deg, #7A1020, #B3202F, #E39A2D);
+  --gradient-festival: linear-gradient(90deg, #7A1020 0%, #B3202F 28%, #E39A2D 62%, #F5B642 100%);
+  --gradient-sunrise: var(--gradient-ember);
+  --gradient-gold: linear-gradient(135deg, #E39A2D, #F5B642 55%, #F6E7C8);
+  --gradient-night: linear-gradient(180deg, #0F0808, #1E0D10);
+  --wash-hero: var(--gradient-temple);
+
+  --glow-ember: 0 12px 40px -8px rgba(227, 154, 45, 0.45);
+  --glow-magenta: var(--glow-ember);
+  --glow-gold: var(--glow-ember);
+  --glow-blue: 0 12px 36px -10px rgba(179, 32, 47, 0.42);
+  --glow-aqua: 0 12px 36px -10px rgba(79, 182, 176, 0.36);
+  --shadow-blue: var(--glow-blue);
+  --shadow-magenta: var(--glow-ember);
 
   /* Semantic Aliases */
-  --bg: var(--ivory);
-  --bg-alt: var(--paper);
-  --surface-card: var(--white);
-  --text: var(--ink);
-  --text-muted: var(--muted);
-  --link: var(--blue);
-  --link-hover: var(--blue-hover);
-  --link-visited: var(--blue-press);
-  --border: rgb(var(--rgb-ink) / 0.14);
-  --border-subtle: rgb(var(--rgb-ink) / 0.12);
-  --border-strong: rgb(var(--rgb-ink) / 0.2);
-  --border-input: rgb(var(--rgb-muted) / 0.4);
-  --accent: var(--magenta);
-  --focus-ring: var(--blue);
-  --focus-offset: var(--ivory);
+  --bg: var(--night);
+  --bg-alt: var(--surface);
+  --surface-card: var(--surface);
+  --surface-raised: var(--raised);
+  --text: var(--cream);
+  --text-body: var(--sand);
+  --text-muted: var(--stone);
+  --link: var(--amber);
+  --link-hover: var(--gold);
+  --link-visited: var(--amber);
+  --border: var(--border-soft);
+  --border-subtle: var(--border-soft);
+  --border-input: var(--border-strong);
+  --accent: var(--amber);
+  --focus-ring: var(--gold);
+  --focus-offset: var(--night);
 
   /* Spacing Scale (4px base) */
   --space-1: 4px;
@@ -101,11 +156,11 @@
   --radius-blob-1: 48% 52% 62% 38% / 44% 56% 44% 56%;
   --radius-blob-2: 58% 42% 45% 55% / 52% 40% 60% 48%;
 
-  /* Elevation (ink-tinted shadows) */
-  --shadow-1: 0 2px 8px rgb(var(--rgb-ink) / 0.06);
-  --shadow-2: 0 8px 24px rgb(var(--rgb-ink) / 0.1);
-  --shadow-3: 0 16px 40px rgb(var(--rgb-ink) / 0.14);
-  --shadow-4: 0 24px 64px rgb(var(--rgb-ink) / 0.2);
+  /* Elevation */
+  --shadow-1: 0 4px 16px rgba(15, 8, 8, 0.55);
+  --shadow-2: 0 12px 32px rgba(15, 8, 8, 0.68);
+  --shadow-3: 0 18px 44px rgba(15, 8, 8, 0.78);
+  --shadow-4: 0 26px 68px rgba(15, 8, 8, 0.88);
 
   /* Motion */
   --dur-1: 120ms;
@@ -127,7 +182,34 @@
 }
 
 @theme inline {
-  --color-ivory: var(--ivory);
+  --color-night-deep: rgb(var(--rgb-night-deep) / <alpha-value>);
+  --color-night: rgb(var(--rgb-night) / <alpha-value>);
+  --color-surface: rgb(var(--rgb-surface) / <alpha-value>);
+  --color-raised: rgb(var(--rgb-raised) / <alpha-value>);
+  --color-maroon: rgb(var(--rgb-maroon) / <alpha-value>);
+  --color-maroon-bright: rgb(var(--rgb-maroon-bright) / <alpha-value>);
+  --color-amber: rgb(var(--rgb-amber) / <alpha-value>);
+  --color-gold: rgb(var(--rgb-gold) / <alpha-value>);
+  --color-cream: rgb(var(--rgb-cream) / <alpha-value>);
+  --color-sand: rgb(var(--rgb-sand) / <alpha-value>);
+  --color-stone: rgb(var(--rgb-stone) / <alpha-value>);
+  --color-olive: rgb(var(--rgb-olive) / <alpha-value>);
+  --color-rose: rgb(var(--rgb-rose) / <alpha-value>);
+  --color-leaf: rgb(var(--rgb-leaf) / <alpha-value>);
+  --color-teal: rgb(var(--rgb-teal) / <alpha-value>);
+  --color-orchid: rgb(var(--rgb-orchid) / <alpha-value>);
+  --color-border-strong: rgb(var(--rgb-border-strong) / <alpha-value>);
+
+  /* Compatibility aliases */
+  --color-ivory: rgb(var(--rgb-cream) / <alpha-value>);
+  --color-soft: rgb(var(--rgb-sand) / <alpha-value>);
+  --color-dim: rgb(var(--rgb-stone) / <alpha-value>);
+  --color-aqua: rgb(var(--rgb-teal) / <alpha-value>);
+  --color-violet: rgb(var(--rgb-orchid) / <alpha-value>);
+  --color-red: rgb(var(--rgb-rose) / <alpha-value>);
+  --color-magenta-text: var(--rose);
+  --color-blue-text: var(--amber);
+  --color-violet-text: var(--orchid);
   --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -135,32 +217,30 @@
   --color-blue-hover: var(--blue-hover);
   --color-blue-press: var(--blue-press);
   --color-blue-tint: var(--blue-tint);
-  --color-magenta: var(--magenta);
-  --color-magenta-deep: var(--magenta-deep);
+  --color-magenta: var(--rose);
+  --color-magenta-deep: var(--maroon-bright);
   --color-magenta-hover: var(--magenta-hover);
   --color-magenta-press: var(--magenta-press);
   --color-magenta-tint: var(--magenta-tint);
-  --color-gold: var(--gold);
-  --color-gold-light: var(--gold-light);
+  --color-gold-light: var(--cream);
   --color-gold-tint: var(--gold-tint);
-  --color-orange: var(--orange);
+  --color-orange: var(--amber);
   --color-orange-tint: var(--orange-tint);
-  --color-teal: var(--teal);
-  --color-teal-deep: var(--teal-deep);
+  --color-teal-deep: var(--teal);
   --color-teal-tint: var(--teal-tint);
-  --color-purple: var(--purple);
+  --color-purple: var(--orchid);
   --color-purple-hover: var(--purple-hover);
   --color-purple-tint: var(--purple-tint);
-  --color-crimson: var(--crimson);
+  --color-crimson: var(--rose);
   --color-crimson-tint: var(--crimson-tint);
-  --color-mint: var(--mint);
-  --color-night: var(--night);
-  --color-surface: var(--surface);
+  --color-mint: var(--olive);
 
   --color-bg: var(--bg);
   --color-bg-alt: var(--bg-alt);
   --color-surface-card: var(--surface-card);
+  --color-surface-raised: var(--surface-raised);
   --color-text: var(--text);
+  --color-text-body: var(--text-body);
   --color-text-muted: var(--text-muted);
   --color-link: var(--link);
   --color-border: var(--border);
@@ -173,14 +253,13 @@
   --font-mono: var(--font-jetbrains), var(--font-tamil), monospace;
 }
 
-/* Base Document Styles */
 html {
   scroll-behavior: smooth;
   background-color: var(--bg);
   color: var(--text);
-  accent-color: var(--magenta-deep);
-  caret-color: var(--magenta-deep);
-  scrollbar-color: rgb(var(--rgb-blue) / 0.6) transparent;
+  accent-color: var(--amber);
+  caret-color: var(--gold);
+  scrollbar-color: rgb(var(--rgb-amber) / 0.65) var(--night);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -191,17 +270,64 @@ html {
 
 body {
   background-color: var(--bg);
-  color: var(--text);
+  color: var(--text-body);
   font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: 1.0625rem;
+  line-height: 1.65;
   overflow-x: hidden;
   text-rendering: optimizeLegibility;
 }
 
+.prose-longform {
+  max-width: 68ch;
+  line-height: 1.7;
+}
+
+.festival-divider {
+  height: 2px;
+  width: 100%;
+  background-image: var(--gradient-ember);
+  opacity: 0.78;
+}
+
+.bg-ember {
+  background-image: var(--gradient-ember);
+}
+
+.shadow-ember {
+  box-shadow: var(--glow-ember);
+}
+
+/* Faint Temple-Stone & Kolam Texture Layer (6% opacity, non-interactive) */
+.temple-pattern {
+  background-image:
+    radial-gradient(circle at 16px 16px, rgba(246, 231, 200, 0.06) 1.5px, transparent 1.5px),
+    linear-gradient(45deg, transparent 48%, rgba(227, 154, 45, 0.05) 49%, rgba(227, 154, 45, 0.05) 51%, transparent 52%),
+    linear-gradient(-45deg, transparent 48%, rgba(227, 154, 45, 0.05) 49%, rgba(227, 154, 45, 0.05) 51%, transparent 52%);
+  background-size: 32px 32px, 48px 48px, 48px 48px;
+}
+
+/* Cream Logo Shelf / Light Card Context (L9 exemption) */
+.ivory-surface,
+.cream-surface {
+  --bg: var(--cream);
+  --surface-card: var(--white);
+  --text: var(--ink);
+  --text-body: var(--ink);
+  --text-muted: #5E493C;
+  --link: #7A1020;
+  --focus-ring: #7A1020;
+  --focus-offset: var(--cream);
+}
+
+.dark-surface {
+  --focus-ring: var(--gold);
+  --focus-offset: var(--night);
+}
+
 ::selection {
-  background-color: var(--gold-light);
-  color: var(--ink);
+  background-color: var(--gold);
+  color: var(--night);
 }
 
 ::-webkit-scrollbar {
@@ -209,18 +335,16 @@ body {
   height: 10px;
 }
 
+::-webkit-scrollbar-track {
+  background: var(--night);
+}
+
 ::-webkit-scrollbar-thumb {
-  background-color: rgb(var(--rgb-blue) / 0.6);
+  background-color: rgb(var(--rgb-amber) / 0.55);
   border-radius: var(--radius-pill);
 }
 
-/* Dark surface context helper (overrides focus ring to --gold) */
-.dark-surface {
-  --focus-ring: var(--gold);
-  --focus-offset: var(--night);
-}
-
-/* Fluid Modular Type Scale (1.25 ratio, clamp on top 3 display sizes) */
+/* Fluid Modular Type Scale */
 .text-display-xl {
   font-family: var(--font-display);
   font-size: clamp(2rem, 5vw + 1rem, 4.75rem);
@@ -251,7 +375,33 @@ body {
   overflow-wrap: break-word;
 }
 
-/* Accessible Focus Ring (3px solid --focus-ring, ivory offset; --gold on dark surfaces) */
+/* Warm Cream-to-Gold Display Gradient */
+.text-display-gradient {
+  color: var(--cream);
+}
+
+@supports (-webkit-background-clip: text) {
+  .text-display-gradient {
+    background-image: linear-gradient(120deg, var(--cream) 18%, var(--gold) 58%, var(--amber) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* Pointer spotlight for fine pointers only */
+@media (hover: hover) and (pointer: fine) {
+  .night-card-interactive:hover {
+    box-shadow: 0 12px 36px -10px color-mix(in srgb, var(--accent) 42%, transparent);
+    background-image: radial-gradient(
+      280px circle at var(--spot-x, 50%) var(--spot-y, 20%),
+      rgba(227, 154, 45, 0.10),
+      transparent 70%
+    );
+  }
+}
+
+/* Accessible Focus Ring (3px --gold on --night) */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
@@ -263,11 +413,11 @@ body {
   top: -100px;
   left: 16px;
   z-index: var(--z-toast);
-  background: var(--ink);
-  color: var(--ivory);
+  background: var(--gold);
+  color: var(--night);
   padding: 10px 18px;
   border-radius: var(--radius-pill);
-  font-weight: 600;
+  font-weight: 700;
   transition: top var(--dur-1) var(--ease-standard);
 }
 
@@ -276,12 +426,25 @@ body {
 }
 
 /* Animations */
-@keyframes sheen-sweep {
-  0% {
-    transform: translateX(-120%) skewX(-20deg);
+@keyframes aurora-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.72;
   }
-  100% {
-    transform: translateX(220%) skewX(-20deg);
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.06);
+    opacity: 0.92;
+  }
+}
+
+@keyframes ember-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(4px, -16px, 0);
+    opacity: 0.85;
   }
 }
 
@@ -304,9 +467,17 @@ body {
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, var(--paper) 25%, var(--ivory) 50%, var(--paper) 75%);
+  background: linear-gradient(90deg, var(--surface) 25%, var(--raised) 50%, var(--surface) 75%);
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.6s linear infinite;
+}
+
+.animate-aurora {
+  animation: aurora-drift 18s ease-in-out infinite;
+}
+
+.animate-ember {
+  animation: ember-float 7s ease-in-out infinite;
 }
 
 .animate-marquee {
@@ -314,29 +485,32 @@ body {
 }
 
 .group:hover .animate-marquee,
-.animate-marquee:hover {
+.group:focus-within .animate-marquee,
+.animate-marquee:hover,
+.animate-marquee:focus-within {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
+  .animate-aurora,
+  .animate-ember,
   .skeleton-shimmer {
-    animation: none;
+    animation: none !important;
   }
 }
 
-/* High contrast preference support: strengthen borders to --ink */
 @media (prefers-contrast: more) {
   :root {
-    --text-muted: var(--ink);
-    --border: var(--ink);
-    --border-subtle: var(--ink);
-    --border-strong: var(--ink);
-    --border-input: var(--ink);
+    --text-body: var(--cream);
+    --text-muted: var(--cream);
+    --border: var(--cream);
+    --border-subtle: var(--cream);
+    --border-strong: var(--cream);
+    --border-input: var(--cream);
   }
 }
 
-/* Windows High Contrast / Forced Colors support */
 @media (forced-colors: active) {
   :where(a, button, input, select, textarea, summary, [role="tab"], [role="button"]) {
     forced-color-adjust: auto;
@@ -348,15 +522,31 @@ body {
   }
 }
 
-/* Print schedule & pass styles */
+/* @media print: reset to cream/ink and drop glows & gradients */
 @media print {
+  :root {
+    --bg: #F6E7C8;
+    --bg-alt: #EFE0BE;
+    --surface-card: #FFFFFF;
+    --surface-raised: #F6E7C8;
+    --text: #1A0D0E;
+    --text-body: #1A0D0E;
+    --text-muted: #5E493C;
+    --link: #7A1020;
+    --border-subtle: rgba(26, 13, 14, 0.25);
+    --border-strong: #1A0D0E;
+  }
   header,
   footer,
   .no-print {
     display: none !important;
   }
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
   body {
-    background: var(--ivory) !important;
-    color: var(--ink) !important;
+    background: #F6E7C8 !important;
+    color: #1A0D0E !important;
   }
 }

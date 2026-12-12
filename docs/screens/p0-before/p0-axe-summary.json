@@ -1,0 +1,394 @@
+[
+  {
+    "name": "home",
+    "path": "/",
+    "status": 200,
+    "title": "TRACES 2027 — A National Level Cultural Fest",
+    "h1Count": 1,
+    "h1Text": "A National Level Cultural Fest",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "events",
+    "path": "/events",
+    "status": 200,
+    "title": "Events & Competitions | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Events & Competitions",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "cat-music-dance",
+    "path": "/events/music-and-dance",
+    "status": 200,
+    "title": "Music & Dance | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Music & Dance",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "event-solo-singing",
+    "path": "/events/solo-singing",
+    "status": 200,
+    "title": "Solo Singing | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Solo Singing",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "schedule",
+    "path": "/schedule",
+    "status": 200,
+    "title": "Schedule | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Festival Schedule",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "explore",
+    "path": "/explore",
+    "status": 200,
+    "title": "Explore Campus & Venues | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Explore Thiagarajar College of Engineering",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "leaderboard",
+    "path": "/leaderboard",
+    "status": 200,
+    "title": "College Leaderboard | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Leaderboard",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "results",
+    "path": "/results",
+    "status": 200,
+    "title": "Live Results & Standings | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Official Results",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "team",
+    "path": "/team",
+    "status": 200,
+    "title": "Our Team | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Our Team",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "hospitality",
+    "path": "/hospitality",
+    "status": 200,
+    "title": "Hospitality & Visitor Guide | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Hospitality",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "proshows",
+    "path": "/proshows",
+    "status": 200,
+    "title": "Proshows & Evening Stage | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Proshows & Cultural Evenings",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "sponsors",
+    "path": "/sponsors",
+    "status": 200,
+    "title": "Sponsors & Partners | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Sponsors & Partners",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "faq",
+    "path": "/faq",
+    "status": 200,
+    "title": "Frequently Asked Questions | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Frequently Asked Questions",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "gallery",
+    "path": "/gallery",
+    "status": 200,
+    "title": "Gallery | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Festival Gallery",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "about",
+    "path": "/about",
+    "status": 200,
+    "title": "About & Organising Team | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "About TRACES 2027",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "contact",
+    "path": "/contact",
+    "status": 200,
+    "title": "Contact & Coordinators | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Contact TRACES 2027",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "register",
+    "path": "/register",
+    "status": 200,
+    "title": "Register | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Register for TRACES 2027",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "lookup",
+    "path": "/lookup",
+    "status": 200,
+    "title": "Participant Lookup | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Participant Lookup Portal",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "login",
+    "path": "/login",
+    "status": 200,
+    "title": "Login | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Sign In to TRACES",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "portal",
+    "path": "/portal",
+    "status": 200,
+    "title": "Participant Portal | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Participant Dashboard",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "dashboard",
+    "path": "/dashboard",
+    "status": 200,
+    "title": "Participant Dashboard | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "My TRACES Dashboard",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "college-dashboard",
+    "path": "/college-dashboard",
+    "status": 200,
+    "title": "College Delegation Dashboard | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "College Delegation Dashboard",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "admin",
+    "path": "/admin",
+    "status": 200,
+    "title": "Organiser & Admin Console | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "TRACES Organiser Admin",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "admin-scanner",
+    "path": "/admin/scanner",
+    "status": 200,
+    "title": "QR Check-In Scanner | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Event-Wise QR Check-In Scanner",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "legal-terms",
+    "path": "/legal/terms",
+    "status": 200,
+    "title": "Terms of Participation | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Terms of Participation",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "legal-privacy",
+    "path": "/legal/privacy",
+    "status": 200,
+    "title": "Privacy Notice | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Privacy Notice",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "legal-refund",
+    "path": "/legal/refund",
+    "status": 200,
+    "title": "Refund & Cancellation Policy | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Refund & Cancellation Policy",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  },
+  {
+    "name": "legal-conduct",
+    "path": "/legal/code-of-conduct",
+    "status": 200,
+    "title": "Code of Conduct | TRACES 2027",
+    "h1Count": 1,
+    "h1Text": "Code of Conduct",
+    "overflows": [],
+    "axeViolations": {
+      "375": [],
+      "1440": []
+    },
+    "consoleErrors": []
+  }
+]

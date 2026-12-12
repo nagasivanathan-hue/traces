@@ -70,26 +70,26 @@ export function DesignSystemClient() {
   const [agree, setAgree] = useState(false);
 
   return (
-    <main className="min-h-screen bg-[var(--ivory)] pb-20">
+    <main className="min-h-screen bg-[var(--bg)] pb-20">
       <FolkBorder side="top" />
 
-      <header className="border-b border-[var(--ink)]/12 bg-[var(--paper)]/80 px-4 py-8 sm:px-8">
+      <header className="border-b border-[var(--border-strong)]/12 bg-[var(--bg-alt)]/80 px-4 py-8 sm:px-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <Badge tone="blue">Phase 0</Badge>
               <Badge tone="magenta">Living Style Guide</Badge>
             </div>
-            <h1 className="text-display-lg mt-2 text-[var(--ink)]">
+            <h1 className="text-display-lg mt-2 text-[var(--text)]">
               TRACES 2027 Design System
             </h1>
-            <p className="mt-1 text-sm text-[var(--muted)]">
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
               Tokens, typography, signature graphics, and interactive component states.
             </p>
           </div>
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--ivory)]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-5 py-2.5 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back to Home</span>
@@ -100,22 +100,22 @@ export function DesignSystemClient() {
       <div className="mx-auto max-w-6xl space-y-16 px-4 pt-12 sm:px-8">
         {/* 1. Colours */}
         <section aria-labelledby="ds-colors">
-          <h2 id="ds-colors" className="text-display-md text-[var(--ink)]">
+          <h2 id="ds-colors" className="text-display-md text-[var(--text)]">
             1. Palette &amp; Tokens
           </h2>
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
             {PALETTE_SWATCHES.map((swatch) => (
               <div
                 key={swatch.token}
-                className="flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-[var(--ivory)] shadow-[var(--shadow-1)]"
+                className="flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--border-strong)]/15 bg-[var(--bg)] shadow-[var(--shadow-1)]"
               >
                 <div
                   style={{ backgroundColor: `var(${swatch.token})` }}
-                  className="h-14 w-full border-b border-[var(--ink)]/10"
+                  className="h-14 w-full border-b border-[var(--border-strong)]/10"
                 />
-                <div className="p-2.5 text-[var(--ink)]">
+                <div className="p-2.5 text-[var(--text)]">
                   <p className="text-xs font-bold">{swatch.name}</p>
-                  <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--muted)]">
+                  <p className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--text-muted)]">
                     {swatch.token}
                   </p>
                 </div>
@@ -126,25 +126,25 @@ export function DesignSystemClient() {
 
         {/* 2. Typography */}
         <section aria-labelledby="ds-type">
-          <h2 id="ds-type" className="text-display-md text-[var(--ink)]">
+          <h2 id="ds-type" className="text-display-md text-[var(--text)]">
             2. Typography &amp; Tamil Fallback
           </h2>
           <Card className="mt-6 space-y-4">
-            <p className="text-display-xl text-[var(--ink)]">
+            <p className="text-display-xl text-[var(--text)]">
               Display XL · Bricolage Grotesque
             </p>
-            <p className="text-display-lg text-[var(--blue)]">
+            <p className="text-display-lg text-[var(--blue-text)]">
               Display LG · National Level Cultural Fest
             </p>
-            <p className="font-[family-name:var(--font-script)] text-3xl text-[var(--magenta-deep)]">
+            <p className="font-[family-name:var(--font-script)] text-3xl text-[var(--magenta-text)]">
               Script · {siteConfig.tagline}
             </p>
-            <p className="text-base leading-relaxed text-[var(--ink)]">
+            <p className="text-base leading-relaxed text-[var(--text)]">
               Body (Plus Jakarta Sans): {siteConfig.presentedBy} presents {siteConfig.name} at{" "}
               {siteConfig.college} ({siteConfig.since}). Tamil fallback check: பண்பாட்டுத் திருவிழா —
               கலை, இசை, நடனம்.
             </p>
-            <p className="font-[family-name:var(--font-mono)] text-sm font-bold text-[var(--blue)]">
+            <p className="font-[family-name:var(--font-mono)] text-sm font-bold text-[var(--blue-text)]">
               Mono (JetBrains Mono): TRACES27-00001 · 23 &amp; 24 JAN 2027 · IST +05:30
             </p>
           </Card>
@@ -152,19 +152,19 @@ export function DesignSystemClient() {
 
         {/* 3. Signature Graphics */}
         <section aria-labelledby="ds-graphics">
-          <h2 id="ds-graphics" className="text-display-md text-[var(--ink)]">
+          <h2 id="ds-graphics" className="text-display-md text-[var(--text)]">
             3. Signature Graphics
           </h2>
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
             <Card className="space-y-6">
               <div>
-                <p className="mb-2 text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
+                <p className="mb-2 text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
                   TracesWordmark (Color)
                 </p>
                 <TracesWordmark className="max-w-md" />
               </div>
               <div>
-                <p className="mb-2 text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
+                <p className="mb-2 text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
                   TracesWordmark (Mono)
                 </p>
                 <TracesWordmark variant="mono" className="max-w-sm" />
@@ -179,30 +179,30 @@ export function DesignSystemClient() {
 
             <Card className="space-y-6">
               <div>
-                <p className="mb-2 text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
+                <p className="mb-2 text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
                   BrushStroke &amp; HandPrint Glyphs
                 </p>
                 <div className="flex flex-wrap items-center gap-4">
                   <BrushStroke>
-                    <span className="font-[family-name:var(--font-script)] text-xl text-[var(--ink)]">
+                    <span className="font-[family-name:var(--font-script)] text-xl text-[var(--text)]">
                       {siteConfig.tagline}
                     </span>
                   </BrushStroke>
                   <HandPrint className="h-12 w-12 text-[var(--magenta)]" />
-                  <HandPrint className="h-12 w-12 text-[var(--blue)]" />
+                  <HandPrint className="h-12 w-12 text-[var(--blue-text)]" />
                   <HandPrint className="h-12 w-12 text-[var(--teal)]" />
                 </div>
               </div>
 
               <div>
-                <p className="mb-3 text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
+                <p className="mb-3 text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
                   Category PaintBlobs
                 </p>
                 <div className="flex flex-wrap items-center gap-4">
                   {siteConfig.categories.map((cat) => (
                     <div key={cat.id} className="flex flex-col items-center gap-1.5 text-center">
                       <PaintBlob colorToken={cat.colorToken} iconName={cat.iconName} size="sm" />
-                      <span className="text-xs font-semibold text-[var(--ink)]">
+                      <span className="text-xs font-semibold text-[var(--text)]">
                         {cat.shortName}
                       </span>
                     </div>
@@ -212,12 +212,12 @@ export function DesignSystemClient() {
             </Card>
           </div>
 
-          <div className="mt-6 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--ink)]/12 bg-[var(--ivory)]">
-            <div className="p-4 text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
+          <div className="mt-6 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-strong)]/12 bg-[var(--bg)]">
+            <div className="p-4 text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
               TornEdge Divider &amp; FolkBorder
             </div>
             <TornEdge />
-            <div className="bg-[var(--paper)] p-4 text-sm text-[var(--muted)]">
+            <div className="bg-[var(--bg-alt)] p-4 text-sm text-[var(--text-muted)]">
               Surface transition via TornEdge SVG
             </div>
           </div>
@@ -225,7 +225,7 @@ export function DesignSystemClient() {
 
         {/* 4. Buttons, Badges & Chips */}
         <section aria-labelledby="ds-buttons">
-          <h2 id="ds-buttons" className="text-display-md text-[var(--ink)]">
+          <h2 id="ds-buttons" className="text-display-md text-[var(--text)]">
             4. Buttons, Badges &amp; Chips (All States)
           </h2>
           <Card className="mt-6 space-y-6">
@@ -284,7 +284,7 @@ export function DesignSystemClient() {
 
         {/* 5. Form Controls & States */}
         <section aria-labelledby="ds-forms">
-          <h2 id="ds-forms" className="text-display-md text-[var(--ink)]">
+          <h2 id="ds-forms" className="text-display-md text-[var(--text)]">
             5. Form Controls &amp; Validation States
           </h2>
           <Card className="mt-6 grid gap-5 sm:grid-cols-2">
@@ -325,7 +325,7 @@ export function DesignSystemClient() {
 
         {/* 6. Interactive Surfaces (Tabs, Accordion, Dialog, Drawer) */}
         <section aria-labelledby="ds-overlays">
-          <h2 id="ds-overlays" className="text-display-md text-[var(--ink)]">
+          <h2 id="ds-overlays" className="text-display-md text-[var(--text)]">
             6. Tabs, Accordion, Dialog &amp; Drawer
           </h2>
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -387,7 +387,7 @@ export function DesignSystemClient() {
 
         {/* 7. Festival Showpieces, Empty & Loading States */}
         <section aria-labelledby="ds-fest">
-          <h2 id="ds-fest" className="text-display-md text-[var(--ink)]">
+          <h2 id="ds-fest" className="text-display-md text-[var(--text)]">
             7. Festival Primitives, Skeleton &amp; Empty States
           </h2>
           <div className="mt-6 grid gap-6 lg:grid-cols-3">
@@ -419,7 +419,7 @@ export function DesignSystemClient() {
             </Ticket>
             <Ribbon>
               <span>Registration Deadline:</span>
-              <span className="text-[var(--crimson)]">
+              <span className="text-[var(--red)]">
                 {siteConfig.registrationDeadline.display}
               </span>
             </Ribbon>
@@ -437,7 +437,7 @@ export function DesignSystemClient() {
               description="EmptyState primitive shown whenever a data-driven section has no owner-supplied items yet."
             />
             <Card className="space-y-3">
-              <p className="text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
+              <p className="text-xs font-bold tracking-wider text-[var(--text-muted)] uppercase">
                 Skeleton Loading State
               </p>
               <Skeleton className="h-6 w-2/3" />
@@ -446,12 +446,12 @@ export function DesignSystemClient() {
             </Card>
           </div>
 
-          <div className="mt-6 rounded-[var(--radius-lg)] border border-[var(--ink)]/12 bg-[var(--paper)] p-4">
+          <div className="mt-6 rounded-[var(--radius-lg)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)] p-4">
             <Marquee>
               {siteConfig.categories.map((cat) => (
                 <span
                   key={cat.id}
-                  className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--ink)]/15 bg-[var(--ivory)] px-4 py-2 text-sm font-bold text-[var(--ink)]"
+                  className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/15 bg-[var(--bg)] px-4 py-2 text-sm font-bold text-[var(--text)]"
                 >
                   <span
                     aria-hidden="true"
@@ -472,7 +472,7 @@ export function DesignSystemClient() {
         title="Dialog Primitive"
         description="Accessible modal with Escape dismissal and focus management."
       >
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-[var(--text-muted)]">
           Press Escape or click the close button to dismiss.
         </p>
         <div className="mt-6 flex justify-end">
@@ -485,7 +485,7 @@ export function DesignSystemClient() {
         onClose={() => setDrawerOpen(false)}
         title="Navigation Drawer"
       >
-        <p className="text-sm text-[var(--muted)]">
+        <p className="text-sm text-[var(--text-muted)]">
           Mobile drawer primitive used for responsive navigation and shortlists.
         </p>
       </Drawer>

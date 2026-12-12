@@ -1,59 +1,46 @@
-# TRACES 2027 — Color Theme Reference (`theme/traces-palette`)
+# TRACES 2027 — Color & Mascot Theme Reference (`TRACES LION`)
 
-All colors live in [src/styles/globals.css](file:///c:/Users/ELCOT/Downloads/traces%20web/src/styles/globals.css) (`:root` + `@theme inline`) and are mirrored in [src/lib/contrast.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/lib/contrast.ts) for automated WCAG 2.1 AA testing, Open Graph rendering, and PDF/QR export utilities.
+All color, gradient, glow, and texture tokens live in [src/styles/globals.css](file:///c:/Users/ELCOT/Downloads/traces%20web/src/styles/globals.css) (`:root` + `@theme inline`) and are mirrored in `LION_PALETTE` inside [src/lib/contrast.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/lib/contrast.ts) for automated WCAG 2.1 AA testing, `next/og` social cards, and QR/PDF utilities. Full token mapping is documented in [docs/COLOR_AUDIT.md](file:///c:/Users/ELCOT/Downloads/traces%20web/docs/COLOR_AUDIT.md).
 
-> **Never hardcode hex/rgb/hsl/oklch literals** inside components or routes (exceptions: UN SDG official tiles, official logo files, high-contrast dark-on-white QR codes, and the CSS-failure `global-error.tsx` fallback which reads from `DESIGN_PALETTE`).
+> **Never hardcode hex/rgb/hsl/oklch literals** inside components or routes (exemptions: UN SDG official tiles, official institutional logos, dark-on-white QR code patches, and `global-error.tsx` fallback which reads from `NIGHT_PALETTE`).
 
 ---
 
-## 1. Raw Palette & Semantic Aliases
+## 1. TRACES LION Core Tokens & Roles
 
-| Token | Value | Primary Role |
+| Token | Value | Primary Role & Contrast |
 |---|---|---|
-| `--ivory` / `--bg` | `#FBF9F4` | Default page canvas, Hero backdrop (`+ --wash-hero`), HTML/body pre-paint |
-| `--paper` / `--bg-alt` | `#F3EFE6` | Alternating sections (`TornEdge` dividers), tablist track, secondary panels |
-| `--white` / `--surface-card` | `#FFFFFF` | Elevated cards, countdown tiles, toast surface, form inputs |
-| `--ink` / `--text` | `#141A3C` | Primary body & heading text (`16.1:1` on ivory), dark footer ground |
-| `--muted` / `--text-muted` | `#5B607A` | Secondary text, helper copy, metadata (`5.9:1` on ivory) |
-| `--blue` / `--link` / `--focus-ring` | `#1D2DBA` | Links, neutral accents, secondary button outlines, default 3px focus ring (`9.3:1` on ivory) |
-| `--blue-hover` / `--blue-press` / `--blue-tint` | `#172495` / `#111B70` / `#E8EAF8` | Link hover/visited, secondary button hover wash |
-| `--magenta-deep` | `#C0126F` | Primary CTA fill (`5.9:1` with white), small editorial accents (`5.6:1` on ivory), `caret-color` / `accent-color` |
-| `--magenta` / `--magenta-hover` / `--magenta-press` / `--magenta-tint` | `#E5178A` / `#B7126E` / `#890E53` / `#FCE8F3` | Music & Dance cluster (`--accent`), chip fills (`#B7126E` = `6.3:1`), primary hover/press |
-| `--gold` / `--gold-light` / `--gold-tint` | `#F4B81E` / `#FFD866` / `#FEF8E8` | Tagline brush stroke, Prize Ticket (`--gradient-gold`), `::selection` highlight (`--gold-light`), dark-surface focus ring |
-| `--orange` / `--orange-tint` | `#F7941D` / `#FEF4E8` | Theatre & Stage cluster (`--accent`), fills/icons with `--ink` text (`7.4:1`) |
-| `--teal` / `--teal-deep` / `--teal-tint` | `#12998E` / `#0E7A72` / `#E7F5F4` | Literary cluster (`--accent`), success states/badges (`--teal-deep` + white = `5.2:1`) |
-| `--purple` / `--purple-hover` / `--purple-tint` | `#6A2BC8` / `#5522A0` / `#F0EAFA` | Other Competitions cluster (`--accent`), `7.2:1` on ivory |
-| `--crimson` / `--crimson-tint` | `#D7263D` / `#FBE9EC` | Form field errors (`4.7:1` on ivory + icon), alert borders/icons (`--ink` text on `--crimson-tint`) |
-| `--mint` | `#A9E5E1` | Deadline Ribbon backdrop (`--ink` text `12.1:1`; `--crimson` bold `>=19px` date `3.54:1`) |
-| `--night` / `--surface` | `#0E1030` / `#181B45` | Night surfaces & footer/pill card contrast layer |
+| `--night` / `--bg` | `#0F0808` | Primary warm obsidian canvas, hero background, HTML/body pre-paint, sticky nav (`rgba(15,8,8,0.80)` + blur) |
+| `--surface` / `--surface-card` | `#1E0D10` | Alternating page sections, elevated cards, countdown digit tiles |
+| `--raised` | `#2E1216` | Inputs, inactive chips/buttons, subtle inner containers |
+| `--maroon` | `#7A1020` | Emblem/banner fills with `--cream` text (`8.9:1`), never dark prose |
+| `--maroon-bright` | `#B3202F` | Alternate CTA buttons & ember gradient start with `--cream` text (`5.4:1`) |
+| `--amber` | `#E39A2D` | Links (`8.4:1` on night), primary filled accents (always paired with `--night` text `8.4:1`), Theatre & Stage accent |
+| `--gold` | `#F5B642` | Focus rings (`3px --gold`), Prize Pool ticket, countdown/nav underlines, solid gold CTA buttons (`--night` text `11.0:1`), link hover |
+| `--cream` / `--text` | `#F6E7C8` | Display headings (`16.2:1` on night), secondary outline buttons (`60%` alpha), **Cream Logo Shelf** surfaces |
+| `--sand` / `--text-body` | `#CDB79A` | Body copy (`10.2:1` on night, 17–18px, `line-height 1.65`, `max-width 68ch`) |
+| `--stone` / `--text-muted` | `#9A8670` | Captions, metadata, timestamps (`5.7:1` on night) |
+| `--border-strong` / `--border-soft` | `#8C7358` / `rgba(246,231,200,0.10)` | Input borders (`4.2:1` on surface) and subtle card/divider borders |
+| `--olive` | `#8A9A3B` | Success states (`6.4:1` on night + icon/label) |
+| `--rose` | `#E85A6B` | Music & Dance cluster, validation errors (`5.8:1` on night + `AlertCircle` icon) |
+| `--leaf` | `#A7B85A` | Fine Arts cluster |
+| `--teal` | `#4FB6B0` | Literary Competitions cluster |
+| `--orchid` | `#B58CE6` | Other Competitions cluster |
+| `--gradient-ember` | `linear-gradient(135deg,#B3202F 0%,#E39A2D 55%,#F5B642 100%)` | Primary CTA buttons (`--night` dark text) and section ember dividers |
+| `--gradient-temple` | `radial-gradient(circle at 50% 24%,rgba(227,154,45,0.28),transparent 58%),linear-gradient(180deg,#0F0808 0%,#1E0D10 100%)` | Hero temple wash and ruined-temple intro lighting |
+| `--glow-ember` | `0 12px 40px -8px rgba(227,154,45,0.45)` | Static warm ember button/spotlight shadow |
 
 ---
 
-## 2. Category `--accent` Map
-
-Each competition cluster route sets `style={{ "--accent": category.cssVar }}` via `siteConfig.categories`:
-- **Music & Dance**: `--magenta` (`#E5178A`) — paired with Music icon
-- **Theatre & Stage**: `--orange` (`#F7941D`) — paired with Drama icon (`--ink` icon contrast inside `PaintBlob`)
-- **Fine Arts**: `--blue` (`#1D2DBA`) — paired with Palette icon
-- **Literary**: `--teal` (`#12998E`) — paired with BookOpen icon
-- **Other Competitions**: `--purple` (`#6A2BC8`) — paired with Star icon
+## 2. Mascot & Signature Interactions
+- **Mascot registry:** [src/config/mascot.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/config/mascot.ts) & [src/components/graphics/Mascot.tsx](file:///c:/Users/ELCOT/Downloads/traces%20web/src/components/graphics/Mascot.tsx). Renders transparent owner WebP/SVG cutouts once supplied under `/public/mascot/`, and warm TRACES LION emblem placeholders until then (tracked in [OWNER_TODO.md](file:///c:/Users/ELCOT/Downloads/traces%20web/OWNER_TODO.md)).
+- **"Leave your trace" Amber Paw Prints:** [src/components/home/PawTraceField.tsx](file:///c:/Users/ELCOT/Downloads/traces%20web/src/components/home/PawTraceField.tsx) & [src/components/graphics/PawPrint.tsx](file:///c:/Users/ELCOT/Downloads/traces%20web/src/components/graphics/PawPrint.tsx) (`<= 40` cursor trail particles + `<= 12` hero click-stamps, fine pointers only, suppressed under `prefers-reduced-motion`).
+- **Ruined-Temple Cinematic Intro:** [src/components/home/CinematicIntroOverlay.tsx](file:///c:/Users/ELCOT/Downloads/traces%20web/src/components/home/CinematicIntroOverlay.tsx) (`<= 20` floating embers, `05 -> 01` over 5s, `0.6s` exit, Esc/Enter/Skip, off under reduced-motion/Save-Data/slow connections, sound off by default).
 
 ---
 
 ## 3. Do & Don't Rules
-
-- **DO** alternate page sections between `--ivory` and `--paper` with `TornEdge` dividers; place cards on `--surface-card` (`#FFFFFF`) with `1px border-[var(--border-subtle)]`.
-- **DO** read `:root` CSS variables via `getComputedStyle(document.documentElement)` inside `<canvas>` drawing utilities (`DigitalPassCard.tsx`).
-- **DO** pair every color state (category badges, schedule conflict banners, form validation errors, toast alerts) with explicit text labels and/or Lucide icons so color is never the sole signal.
-- **DO NOT** use `--orange` or `--gold` directly as text color on `--ivory` or `--paper` (`2.2:1` and `1.7:1` contrast — fails WCAG AA). Use `--ink` text on `--orange`/`--gold` fills instead.
-- **DO NOT** place small (`<19px`) `--crimson` body text inside `--crimson-tint` (`4.24:1`) or `--mint` (`3.54:1`); use `--ink` body text inside `--crimson-tint` containers and keep `Ribbon` date typography at `>=19px bold`.
-- **DO NOT** tint QR codes or alter UN SDG official colors (`--sdg-4`, `--sdg-5`, `--sdg-8`).
-
----
-
-## 4. How to Add or Adjust a Color
-
-1. Add the hex token (and `--rgb-<name>` if opacity utilities like `bg-<token>/20` are needed) in `:root` and `@theme inline` inside [src/styles/globals.css](file:///c:/Users/ELCOT/Downloads/traces%20web/src/styles/globals.css).
-2. Mirror the key in `DESIGN_PALETTE` inside [src/lib/contrast.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/lib/contrast.ts).
-3. Add foreground/background AA assertions (`>= 4.5:1` small text or `>= 3.0:1` large/graphics) in [src/lib/__tests__/contrast.test.ts](file:///c:/Users/ELCOT/Downloads/traces%20web/src/lib/__tests__/contrast.test.ts).
-4. Run `npm test`, `npm run check:brand`, `npm run build`, and `playwright test` (`axe-core`) to verify.
+- **DO NOT** use `--maroon` or `--maroon-bright` as small text on `--night` or `--surface`.
+- **DO NOT** place `--cream` or white text on `--gold` or `--amber` fills — always pair with `--night` (`#0F0808`).
+- **DO NOT** tint official TRACES / TCE / Shristhi logos, accreditation badges, UN SDG tiles, QR patches, or mascot cutouts (`L9`).
+- **DO** rely on `@media print` in [src/styles/globals.css](file:///c:/Users/ELCOT/Downloads/traces%20web/src/styles/globals.css), which flips pages to `#F6E7C8` cream paper with `#1A0D0E` dark ink.

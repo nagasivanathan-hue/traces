@@ -1,21 +1,27 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
-import { FolkBorder, InstagramIcon, TracesWordmark } from "@/components/graphics";
-import { EmailAddress, Marquee } from "@/components/ui";
+import { FolkBorder, InstagramIcon, Mascot, TracesWordmark } from "@/components/graphics";
+import { ReplayIntroButton } from "@/components/home/ReplayIntroButton";
+import { CopyButton, EmailAddress, Marquee } from "@/components/ui";
 import { getVerifiedAccreditations, siteConfig } from "@/config/site";
 import { teamData } from "@/data/team";
 
 export interface SiteFooterProps {
   enableRegistration?: boolean;
+  introEnabled?: boolean;
 }
 
-export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
+export function SiteFooter({
+  enableRegistration = false,
+  introEnabled = false,
+}: SiteFooterProps) {
   const verifiedAccreditations = getVerifiedAccreditations();
   const students = teamData.filter((m) => m.group === "Students in Charge");
   const faculty = teamData.filter((m) => m.group === "Faculty Coordinators");
 
   return (
-    <footer className="dark-surface relative overflow-hidden border-t border-[var(--ivory)]/15 bg-[var(--ink)] pb-20 text-[var(--ivory)] sm:pb-16">
+    <footer className="dark-surface relative overflow-hidden bg-[var(--night-deep)] pb-20 text-[var(--ivory)] sm:pb-16">
+      <div className="festival-divider" />
       <FolkBorder side="top" />
 
       {/* Giant subtle wordmark watermark (purely graphical SVG) */}
@@ -40,12 +46,16 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
       <div className="relative z-10 mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-16">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="min-w-0 md:col-span-5">
-            <div className="w-40">
-              <TracesWordmark
-                variant="reversed"
-                textured={false}
-                label={`${siteConfig.name} 2027`}
-              />
+            <div className="flex items-center gap-3">
+              <Mascot variant="head" size="sm" decorative />
+              <div className="w-40">
+                <TracesWordmark
+                  variant="reversed"
+                  textured={false}
+                  sizes="160px"
+                  label={`${siteConfig.name} 2027`}
+                />
+              </div>
             </div>
             <p className="mt-4 text-sm font-bold text-[var(--ivory)]">
               {siteConfig.presentedBy}
@@ -62,7 +72,8 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
               {enableRegistration ? (
                 <Link
                   href="/register"
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-4 py-2 text-xs font-bold text-white shadow-[var(--shadow-magenta)] transition-colors hover:bg-[var(--magenta-press)]"
+                  style={{ backgroundImage: "var(--gradient-hot)" }}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-2 text-xs font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5"
                 >
                   <span>Register Now</span>
                 </Link>
@@ -71,7 +82,8 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
                   href={siteConfig.urls.registration}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-4 py-2 text-xs font-bold text-white shadow-[var(--shadow-magenta)] transition-colors hover:bg-[var(--magenta-press)]"
+                  style={{ backgroundImage: "var(--gradient-hot)" }}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-2 text-xs font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5"
                 >
                   <span>Register Now</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -144,32 +156,12 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
 
             <div>
               <h2 className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--gold)] uppercase">
-                Portals &amp; Legal
+                Portal &amp; Legal
               </h2>
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
                   <Link href="/lookup" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Participant Lookup
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/login" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
-                    Participant Login
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/dashboard" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
-                    My Dashboard
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/college-dashboard" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
-                    College Delegation
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/admin" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
-                    Admin Console
                   </Link>
                 </li>
                 <li>
@@ -200,6 +192,11 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
                     Terms
                   </Link>
                 </li>
+                <li>
+                  <Link href="/legal/refund" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
+                    Refund Policy
+                  </Link>
+                </li>
               </ul>
             </div>
 
@@ -208,18 +205,27 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
                 Contact
               </h2>
               <ul className="mt-3 space-y-2.5 text-sm">
-                <li className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 shrink-0 text-[var(--gold)]" aria-hidden="true" />
-                  <a
-                    href={siteConfig.contact.enquiryPhone.tel}
-                    className="font-medium text-[var(--ivory)] hover:text-[var(--gold)] hover:underline"
-                  >
-                    {siteConfig.contact.enquiryPhone.display}
-                  </a>
+                <li className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2">
+                    <Phone className="h-4 w-4 shrink-0 text-[var(--gold)]" aria-hidden="true" />
+                    <a
+                      href={siteConfig.contact.enquiryPhone.tel}
+                      className="font-medium text-[var(--ivory)] hover:text-[var(--gold)] hover:underline"
+                    >
+                      {siteConfig.contact.enquiryPhone.display}
+                    </a>
+                  </span>
+                  <CopyButton
+                    value={siteConfig.contact.enquiryPhone.display}
+                    label="helpline phone number"
+                  />
                 </li>
-                <li className="flex items-start gap-2">
-                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold)]" aria-hidden="true" />
-                  <EmailAddress className="break-words text-[var(--ivory)] hover:text-[var(--gold)]" />
+                <li className="flex items-center justify-between gap-2">
+                  <span className="flex items-start gap-2">
+                    <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[var(--gold)]" aria-hidden="true" />
+                    <EmailAddress className="break-words text-[var(--ivory)] hover:text-[var(--gold)]" />
+                  </span>
+                  <CopyButton value={siteConfig.contact.email} label="official email" />
                 </li>
                 <li className="flex items-center gap-2">
                   <InstagramIcon className="h-4 w-4 shrink-0 text-[var(--gold)]" />
@@ -292,9 +298,12 @@ export function SiteFooter({ enableRegistration = false }: SiteFooterProps) {
           <p>
             © 2027 {siteConfig.presentedBy}, {siteConfig.college}. All rights reserved.
           </p>
-          <p>
-            {siteConfig.name} — {siteConfig.tagline}
-          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <ReplayIntroButton introEnabled={introEnabled} />
+            <p>
+              {siteConfig.name} — {siteConfig.tagline}
+            </p>
+          </div>
         </div>
       </div>
     </footer>

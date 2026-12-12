@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import { FeeScheduleTable } from "@/components/faq/FeeScheduleTable";
 import { Accordion, Chip, EmptyState, Input } from "@/components/ui";
 import { faqCategories, type FaqCategory, type FaqEntry } from "@/data/faq";
 
@@ -65,10 +66,22 @@ export function FaqClient({ items }: { items: FaqEntry[] }) {
         />
       ) : (
         <Accordion
-          items={filtered}
+          items={filtered.map((item) =>
+            item.id === "fee"
+              ? {
+                  ...item,
+                  answer: (
+                    <div className="space-y-3">
+                      <p>{item.answer}</p>
+                      <FeeScheduleTable />
+                    </div>
+                  ),
+                }
+              : item
+          )}
           allowMultiple
           headingAs="h2"
-          defaultOpenIds={[filtered[0]?.id ?? ""]}
+          defaultOpenIds={["eligibility", "fee", "when-where", "how-to-register"]}
         />
       )}
     </div>

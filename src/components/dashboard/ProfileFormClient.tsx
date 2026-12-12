@@ -10,7 +10,6 @@ export function ProfileFormClient({
   participant: NonNullable<AuthenticatedParticipantBundle["participant"]>;
 }) {
   const { pushToast } = useToast();
-  const [phone, setPhone] = useState(participant.phone);
   const [department, setDepartment] = useState(participant.department ?? "");
   const [yearOfStudy, setYearOfStudy] = useState(participant.yearOfStudy ?? "");
   const [city, setCity] = useState(participant.city ?? "");
@@ -25,7 +24,6 @@ export function ProfileFormClient({
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          phone,
           department,
           yearOfStudy,
           city,
@@ -46,33 +44,28 @@ export function ProfileFormClient({
 
   return (
     <Card className="p-6">
-      <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+      <h2 className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
         Personal &amp; College Information
       </h2>
-      <dl className="mt-4 grid gap-3 rounded-[var(--radius-md)] bg-[var(--paper)] p-4 text-sm sm:grid-cols-3">
+      <dl className="mt-4 grid gap-3 rounded-[var(--radius-md)] bg-[var(--bg-alt)] p-4 text-sm sm:grid-cols-3">
         <div>
-          <dt className="text-xs font-bold text-[var(--muted)] uppercase">Participant ID</dt>
-          <dd className="font-[family-name:var(--font-mono)] font-extrabold text-[var(--magenta-deep)]">
+          <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">Participant ID</dt>
+          <dd className="font-[family-name:var(--font-mono)] font-extrabold text-[var(--magenta-text)]">
             {participant.participantCode}
           </dd>
         </div>
         <div>
-          <dt className="text-xs font-bold text-[var(--muted)] uppercase">Email</dt>
-          <dd className="font-semibold text-[var(--ink)]">{participant.email}</dd>
+          <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">Masked Mobile</dt>
+          <dd className="font-semibold text-[var(--text)]">{participant.maskedMobile}</dd>
         </div>
         <div>
-          <dt className="text-xs font-bold text-[var(--muted)] uppercase">College</dt>
-          <dd className="font-semibold text-[var(--ink)]">{participant.collegeName}</dd>
+          <dt className="text-xs font-bold text-[var(--text-muted)] uppercase">College</dt>
+          <dd className="font-semibold text-[var(--text)]">{participant.collegeName}</dd>
         </div>
       </dl>
 
       <form onSubmit={handleSave} className="mt-6 space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input
-            label="Mobile Number"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
           <Input
             label="Department"
             value={department}
@@ -97,7 +90,7 @@ export function ProfileFormClient({
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2 text-sm font-bold text-[var(--ivory)] disabled:opacity-50"
+          className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2 text-sm font-bold text-[var(--cream)] disabled:opacity-50"
         >
           <span>{saving ? "Saving…" : "Save Changes"}</span>
         </button>

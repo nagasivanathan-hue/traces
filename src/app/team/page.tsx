@@ -6,15 +6,23 @@ import { TeamCarouselClient } from "@/components/team/TeamCarouselClient";
 import { Badge } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 import { teamData } from "@/data/team";
+import { loadPublicEvents, loadPublicTeamProfiles } from "@/lib/public-data";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Our Team",
-  description: `Organising team, faculty coordinators, student office bearers, and competition contacts for ${siteConfig.name} 2027 at ${siteConfig.college}.`,
+  description: `Organising team, student coordinators, staff advisors, and competition contacts for ${siteConfig.name} 2027 at ${siteConfig.college}.`,
   path: "/team",
 });
 
-export default function TeamPage() {
+export default async function TeamPage() {
+  const [staffProfiles, publicEvents] = await Promise.all([
+    loadPublicTeamProfiles(),
+    loadPublicEvents(),
+  ]);
+
   return (
     <>
       <JsonLd
@@ -23,29 +31,33 @@ export default function TeamPage() {
           { name: "Our Team", path: "/team" },
         ])}
       />
-      <main className="min-h-[75vh] bg-[var(--ivory)] py-12 sm:py-16">
+      <main className="min-h-[75vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-3xl">
               <Badge tone="magenta">{siteConfig.presentedBy}</Badge>
-              <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+              <h1 className="text-display-lg mt-4 text-[var(--text)]">
                 Our Team
               </h1>
-              <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
+              <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
                 Meet the student coordinators, faculty advisors, and competition leads organising{" "}
                 {siteConfig.name} 2027 at {siteConfig.college}.
               </p>
             </div>
             <Link
               href="/contact"
-              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--blue)] hover:underline"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--blue-text)] hover:underline"
             >
               <span>Official Contact &amp; Helpdesk</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
-          <TeamCarouselClient members={teamData} />
+          <TeamCarouselClient
+            members={teamData}
+            staffProfiles={staffProfiles}
+            events={publicEvents}
+          />
         </div>
       </main>
     </>

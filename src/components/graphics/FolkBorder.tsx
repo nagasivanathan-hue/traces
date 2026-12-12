@@ -6,13 +6,13 @@ export interface FolkBorderProps {
 }
 
 const MOTIF_COLORS = [
-  "var(--magenta)",
+  "var(--maroon-bright)",
+  "var(--amber)",
   "var(--gold)",
-  "var(--blue)",
-  "var(--orange)",
+  "var(--rose)",
+  "var(--leaf)",
   "var(--teal)",
-  "var(--purple)",
-  "var(--crimson)",
+  "var(--orchid)",
 ];
 
 /**

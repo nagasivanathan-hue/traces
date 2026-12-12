@@ -23,14 +23,14 @@ export default function GalleryPage() {
           { name: "Gallery", path: "/gallery" },
         ])}
       />
-      <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
+      <main className="min-h-[70vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-8">
           <div className="max-w-3xl">
             <Badge tone="magenta">Memories &amp; Moments</Badge>
-            <h1 className="text-display-lg mt-4 text-[var(--ink)]">
+            <h1 className="text-display-lg mt-4 text-[var(--text)]">
               Festival Gallery
             </h1>
-            <p className="mt-3 text-base text-[var(--muted)] sm:text-lg">
+            <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
               Celebrating stage energy, colour, and creative craft across{" "}
               {siteConfig.presentedBy} at {siteConfig.college}.
             </p>
@@ -46,7 +46,7 @@ export default function GalleryPage() {
                   href={siteConfig.contact.instagram.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta-deep)] px-5 py-2.5 text-sm font-semibold text-[var(--ivory)] shadow-[var(--shadow-1)] hover:opacity-95"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--magenta)] px-5 py-2.5 text-sm font-bold text-[var(--night)] shadow-[var(--glow-magenta)] hover:opacity-95"
                 >
                   <InstagramIcon className="h-4 w-4" />
                   <span>Follow {siteConfig.contact.instagram.handle}</span>

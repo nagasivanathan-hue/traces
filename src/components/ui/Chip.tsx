@@ -21,12 +21,12 @@ export function Chip({
 }: ChipProps) {
   const toneStyles =
     tone === "crimson"
-      ? "border-[var(--crimson)] bg-[var(--crimson-tint)] text-[var(--ink)]"
+      ? "border-[var(--red)] bg-[var(--crimson-tint)] text-[var(--ivory)]"
       : selected
-        ? "border-[var(--blue)] bg-[var(--blue)] text-white"
+        ? "border-[var(--blue)] bg-[var(--blue)] text-[var(--cream)] font-bold"
         : tone === "accent"
-          ? "border-[var(--magenta-hover)] bg-[var(--magenta-hover)] text-white"
-          : "border-[var(--border)] bg-[var(--surface-card)] text-[var(--ink)] hover:border-[var(--blue)] hover:bg-[var(--blue-tint)]";
+          ? "border-[var(--magenta)] bg-[var(--magenta)] text-[var(--night)] font-bold"
+          : "border-[var(--border-strong)]/60 bg-[var(--raised)] text-[var(--soft)] hover:border-[var(--aqua)] hover:text-[var(--ivory)]";
 
   if (onRemove) {
     return (
@@ -43,7 +43,7 @@ export function Chip({
           onClick={onRemove}
           disabled={disabled}
           aria-label="Remove"
-          className="inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-black/10"
+          className="inline-flex h-6 w-6 items-center justify-center rounded-full hover:bg-white/15"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

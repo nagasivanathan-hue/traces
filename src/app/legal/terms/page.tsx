@@ -13,40 +13,41 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default function TermsPage() {
   return (
-    <main className="min-h-[70vh] bg-[var(--ivory)] py-12 sm:py-16">
+    <main className="min-h-[70vh] bg-[var(--bg)] py-12 sm:py-16">
       <div className="mx-auto max-w-3xl px-4 sm:px-8">
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--blue)] hover:underline"
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--blue-text)] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to Home</span>
         </Link>
 
         <div className="mt-6">
-          <Badge tone="ink">Legal</Badge>
-          <h1 className="text-display-lg mt-3 text-[var(--ink)]">Terms of Participation</h1>
-          <p className="mt-2 text-sm text-[var(--muted)]">
+          <Badge tone="ink">Legal · Owner-Reviewed Template</Badge>
+          <h1 className="text-display-lg mt-3 text-[var(--text)]">Terms of Participation</h1>
+          <p className="mt-2 text-sm text-[var(--text-muted)]">
             {siteConfig.name} 2027 · {siteConfig.presentedBy}, {siteConfig.college}
           </p>
         </div>
 
         <Card className="mt-8 space-y-6 p-6 sm:p-8">
           <section>
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)]">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--text)]">
               1. Eligibility &amp; Deadlines
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
               {siteConfig.name} 2027 is open to eligible college students as specified in the
-              official rulebook. Registrations close on {siteConfig.registrationDeadline.display}.
+              official rulebook. Online registrations close on {siteConfig.registrationDeadline.display}{" "}
+              (end of day IST). Registration fees follow the published schedule ({siteConfig.registrationFee.note}).
             </p>
           </section>
 
           <section>
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)]">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--text)]">
               2. Schedule &amp; Event Changes
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
               {siteConfig.presentedBy} reserves the right to adjust stage timings, venue
               allocations, or competition formats when operationally necessary. Updates will be
               reflected on this site.
@@ -54,15 +55,15 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--ink)]">
+            <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[var(--text)]">
               3. Enquiries
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
               Questions regarding rules or registration terms can be sent to{" "}
-              <EmailAddress className="font-semibold text-[var(--ink)]" /> or{" "}
+              <EmailAddress className="font-semibold text-[var(--text)]" /> or{" "}
               <a
                 href={siteConfig.contact.enquiryPhone.tel}
-                className="font-semibold text-[var(--blue)] hover:underline"
+                className="font-semibold text-[var(--blue-text)] hover:underline"
               >
                 {siteConfig.contact.enquiryPhone.display}
               </a>

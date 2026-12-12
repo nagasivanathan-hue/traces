@@ -1,61 +1,67 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, DESIGN_PALETTE } from "../contrast";
+import { contrastRatio, DESIGN_PALETTE, LION_PALETTE } from "../contrast";
 
-describe("WCAG 2.1 AA contrast audit", () => {
-  const normalTextPairs: Array<[string, string, string]> = [
-    ["ink on ivory (16.1:1)", DESIGN_PALETTE.ink, DESIGN_PALETTE.ivory],
-    ["ink on paper (14.7:1)", DESIGN_PALETTE.ink, DESIGN_PALETTE.paper],
-    ["ink on white card", DESIGN_PALETTE.ink, DESIGN_PALETTE.white],
-    ["muted on ivory (5.9:1)", DESIGN_PALETTE.muted, DESIGN_PALETTE.ivory],
-    ["muted on paper", DESIGN_PALETTE.muted, DESIGN_PALETTE.paper],
-    ["blue on ivory (9.3:1)", DESIGN_PALETTE.blue, DESIGN_PALETTE.ivory],
-    ["blueHover on ivory", DESIGN_PALETTE.blueHover, DESIGN_PALETTE.ivory],
-    ["bluePress on ivory", DESIGN_PALETTE.bluePress, DESIGN_PALETTE.ivory],
-    ["blue on blueTint", DESIGN_PALETTE.blue, DESIGN_PALETTE.blueTint],
-    ["purple on ivory (7.2:1)", DESIGN_PALETTE.purple, DESIGN_PALETTE.ivory],
-    ["magentaDeep on ivory (5.6:1)", DESIGN_PALETTE.magentaDeep, DESIGN_PALETTE.ivory],
-    ["magentaDeep on paper", DESIGN_PALETTE.magentaDeep, DESIGN_PALETTE.paper],
-    ["crimson on ivory (4.7:1)", DESIGN_PALETTE.crimson, DESIGN_PALETTE.ivory],
-    ["ink on crimsonTint (error banners/chips)", DESIGN_PALETTE.ink, DESIGN_PALETTE.crimsonTint],
-    ["white on blue (9.8:1)", DESIGN_PALETTE.white, DESIGN_PALETTE.blue],
-    ["white on purple (7.5:1)", DESIGN_PALETTE.white, DESIGN_PALETTE.purple],
-    ["white on magentaDeep (5.9:1)", DESIGN_PALETTE.white, DESIGN_PALETTE.magentaDeep],
-    ["white on magentaHover #B7126E (6.3:1)", DESIGN_PALETTE.white, DESIGN_PALETTE.magentaHover],
-    ["white on magentaPress #890E53", DESIGN_PALETTE.white, DESIGN_PALETTE.magentaPress],
-    ["white on tealDeep (5.2:1)", DESIGN_PALETTE.white, DESIGN_PALETTE.tealDeep],
-    ["white on crimson", DESIGN_PALETTE.white, DESIGN_PALETTE.crimson],
-    ["ink on gold (9.4:1)", DESIGN_PALETTE.ink, DESIGN_PALETTE.gold],
-    ["ink on goldLight", DESIGN_PALETTE.ink, DESIGN_PALETTE.goldLight],
-    ["ink on orange (7.4:1)", DESIGN_PALETTE.ink, DESIGN_PALETTE.orange],
-    ["ink on mint (12.1:1)", DESIGN_PALETTE.ink, DESIGN_PALETTE.mint],
-    ["ink on teal (4.8:1)", DESIGN_PALETTE.ink, DESIGN_PALETTE.teal],
-    ["ivory on ink", DESIGN_PALETTE.ivory, DESIGN_PALETTE.ink],
-    ["ivory on night (17.6:1)", DESIGN_PALETTE.ivory, DESIGN_PALETTE.night],
-    ["ivory on surface", DESIGN_PALETTE.ivory, DESIGN_PALETTE.surface],
-    ["gold on night (10.3:1)", DESIGN_PALETTE.gold, DESIGN_PALETTE.night],
-    ["gold on ink", DESIGN_PALETTE.gold, DESIGN_PALETTE.ink],
+describe("WCAG 2.1 AA contrast audit (TRACES LION + Print Cream)", () => {
+  const lionTextPairs: Array<[string, string, string]> = [
+    ["cream on night (~16.2:1)", LION_PALETTE.cream, LION_PALETTE.night],
+    ["cream on surface (~15.3:1)", LION_PALETTE.cream, LION_PALETTE.surface],
+    ["cream on raised (~14.2:1)", LION_PALETTE.cream, LION_PALETTE.raised],
+    ["sand on night (~10.2:1)", LION_PALETTE.sand, LION_PALETTE.night],
+    ["sand on surface (~9.7:1)", LION_PALETTE.sand, LION_PALETTE.surface],
+    ["sand on raised (~8.9:1)", LION_PALETTE.sand, LION_PALETTE.raised],
+    ["stone on night (~5.7:1)", LION_PALETTE.stone, LION_PALETTE.night],
+    ["stone on surface (~5.4:1)", LION_PALETTE.stone, LION_PALETTE.surface],
+    ["stone on raised (~5.0:1)", LION_PALETTE.stone, LION_PALETTE.raised],
+    ["gold on night (~11.0:1)", LION_PALETTE.gold, LION_PALETTE.night],
+    ["gold on surface (~10.4:1)", LION_PALETTE.gold, LION_PALETTE.surface],
+    ["gold on raised (~9.6:1)", LION_PALETTE.gold, LION_PALETTE.raised],
+    ["amber on night (~8.4:1)", LION_PALETTE.amber, LION_PALETTE.night],
+    ["amber on surface (~8.0:1)", LION_PALETTE.amber, LION_PALETTE.surface],
+    ["amber on raised (~7.4:1)", LION_PALETTE.amber, LION_PALETTE.raised],
+    ["olive on night (~6.4:1)", LION_PALETTE.olive, LION_PALETTE.night],
+    ["olive on surface (~6.0:1)", LION_PALETTE.olive, LION_PALETTE.surface],
+    ["olive on raised (~5.6:1)", LION_PALETTE.olive, LION_PALETTE.raised],
+    ["rose on night (~5.8:1)", LION_PALETTE.rose, LION_PALETTE.night],
+    ["rose on surface (~5.5:1)", LION_PALETTE.rose, LION_PALETTE.surface],
+    ["rose on raised (~5.0:1)", LION_PALETTE.rose, LION_PALETTE.raised],
+    ["leaf on night (>= 7:1)", LION_PALETTE.leaf, LION_PALETTE.night],
+    ["teal on night (>= 7:1)", LION_PALETTE.teal, LION_PALETTE.night],
+    ["orchid on night (>= 7:1)", LION_PALETTE.orchid, LION_PALETTE.night],
+    // Text on fills
+    ["cream on maroon (~8.9:1)", LION_PALETTE.cream, LION_PALETTE.maroon],
+    ["cream on maroonBright (~5.4:1)", LION_PALETTE.cream, LION_PALETTE.maroonBright],
+    ["night on gold (~11.0:1)", LION_PALETTE.night, LION_PALETTE.gold],
+    ["night on amber (~8.4:1)", LION_PALETTE.night, LION_PALETTE.amber],
+    ["night on rose", LION_PALETTE.night, LION_PALETTE.rose],
+    ["night on leaf", LION_PALETTE.night, LION_PALETTE.leaf],
+    ["night on teal", LION_PALETTE.night, LION_PALETTE.teal],
+    ["night on orchid", LION_PALETTE.night, LION_PALETTE.orchid],
+    // Print & QR immutable pairs
+    ["print ink on cream", DESIGN_PALETTE.ink, DESIGN_PALETTE.cream],
+    ["print ink on white QR patch", DESIGN_PALETTE.ink, DESIGN_PALETTE.white],
   ];
 
-  it.each(normalTextPairs)("%s meets WCAG AA (>= 4.5:1)", (_label, fg, bg) => {
-    const ratio = contrastRatio(fg, bg);
-    expect(ratio).toBeGreaterThanOrEqual(4.5);
+  it.each(lionTextPairs)("%s meets WCAG AA (>= 4.5:1)", (_label, fg, bg) => {
+    expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 
-  const largeDisplayPairs: Array<[string, string, string]> = [
-    ["magenta on ivory (>=24px / graphics, 4.1:1)", DESIGN_PALETTE.magenta, DESIGN_PALETTE.ivory],
-    ["teal on ivory (graphics/large, 3.3:1)", DESIGN_PALETTE.teal, DESIGN_PALETTE.ivory],
-    ["white on magenta (>=19px bold, 4.4:1)", DESIGN_PALETTE.white, DESIGN_PALETTE.magenta],
-    ["white on teal (>=19px bold, 3.5:1)", DESIGN_PALETTE.white, DESIGN_PALETTE.teal],
-    ["crimson on mint (Ribbon >=19px bold, 3.54:1)", DESIGN_PALETTE.crimson, DESIGN_PALETTE.mint],
-  ];
-
-  it.each(largeDisplayPairs)("%s meets WCAG AA large text (>= 3.0:1)", (_label, fg, bg) => {
-    const ratio = contrastRatio(fg, bg);
-    expect(ratio).toBeGreaterThanOrEqual(3.0);
+  it("verifies category accents >= 7.0:1 on night for leaf, teal, and orchid", () => {
+    expect(contrastRatio(LION_PALETTE.leaf, LION_PALETTE.night)).toBeGreaterThanOrEqual(7.0);
+    expect(contrastRatio(LION_PALETTE.teal, LION_PALETTE.night)).toBeGreaterThanOrEqual(7.0);
+    expect(contrastRatio(LION_PALETTE.orchid, LION_PALETTE.night)).toBeGreaterThanOrEqual(7.0);
   });
 
-  it("blocks orange and gold as text directly on ivory", () => {
-    expect(contrastRatio(DESIGN_PALETTE.orange, DESIGN_PALETTE.ivory)).toBeLessThan(3.0);
-    expect(contrastRatio(DESIGN_PALETTE.gold, DESIGN_PALETTE.ivory)).toBeLessThan(3.0);
+  it("enforces border-strong >= 4.0:1 UI boundary contrast on surface and night", () => {
+    expect(contrastRatio(LION_PALETTE.borderStrong, LION_PALETTE.night)).toBeGreaterThanOrEqual(4.0);
+    expect(contrastRatio(LION_PALETTE.borderStrong, LION_PALETTE.surface)).toBeGreaterThanOrEqual(4.0);
+  });
+
+  it("forbids maroon / maroon-bright as text on dark and forbids cream / white on gold or amber fills", () => {
+    expect(contrastRatio(LION_PALETTE.maroon, LION_PALETTE.night)).toBeLessThan(3.0);
+    expect(contrastRatio(LION_PALETTE.maroonBright, LION_PALETTE.surface)).toBeLessThan(3.5);
+    expect(contrastRatio(LION_PALETTE.cream, LION_PALETTE.gold)).toBeLessThan(3.0);
+    expect(contrastRatio(LION_PALETTE.white, LION_PALETTE.gold)).toBeLessThan(3.0);
+    expect(contrastRatio(LION_PALETTE.cream, LION_PALETTE.amber)).toBeLessThan(3.0);
+    expect(contrastRatio(LION_PALETTE.white, LION_PALETTE.amber)).toBeLessThan(3.0);
   });
 });

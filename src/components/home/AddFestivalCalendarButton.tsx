@@ -2,7 +2,6 @@
 
 import { CalendarPlus } from "lucide-react";
 import { Button, useToast } from "@/components/ui";
-import { buildFestivalIcs, downloadIcsFile } from "@/lib/ics";
 
 export interface AddFestivalCalendarButtonProps {
   variant?: "primary" | "secondary" | "ghost";
@@ -17,7 +16,8 @@ export function AddFestivalCalendarButton({
 }: AddFestivalCalendarButtonProps) {
   const { pushToast } = useToast();
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
+    const { buildFestivalIcs, downloadIcsFile } = await import("@/lib/ics");
     const ics = buildFestivalIcs();
     downloadIcsFile("traces-2027.ics", ics);
     pushToast(

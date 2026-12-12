@@ -29,10 +29,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
 
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={selectId} className="text-sm font-semibold text-[var(--ink)]">
+      <label htmlFor={selectId} className="text-sm font-semibold text-[var(--text)]">
         {label}
         {required ? (
-          <span className="ml-1 text-[var(--crimson)]" aria-hidden="true">
+          <span className="ml-1 text-[var(--red)]" aria-hidden="true">
             *
           </span>
         ) : null}
@@ -45,12 +45,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            "min-h-11 w-full appearance-none rounded-[var(--radius-md)] border bg-[var(--surface-card)] pr-10 pl-4 py-2.5 text-base text-[var(--ink)]",
+            "min-h-11 w-full appearance-none rounded-[var(--radius-md)] border bg-[var(--raised)] pr-10 pl-4 py-2.5 text-base text-[var(--ivory)]",
             "transition-colors duration-[var(--dur-1)]",
-            "disabled:cursor-not-allowed disabled:bg-[var(--paper)] disabled:opacity-60",
+            "disabled:cursor-not-allowed disabled:bg-[var(--surface)] disabled:opacity-60",
             error
-              ? "border-[var(--crimson)] ring-1 ring-[var(--crimson)]"
-              : "border-[var(--border-input)] hover:border-[var(--ink)]/50"
+              ? "border-[var(--red)] ring-1 ring-[var(--red)]"
+              : "border-[var(--border-strong)] hover:border-[var(--ivory)]/75"
           )}
           {...props}
         >
@@ -63,17 +63,17 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         </select>
         <ChevronDown
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-[var(--muted)]"
+          className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-[var(--dim)]"
         />
       </div>
       {error ? (
-        <p id={errorId} role="alert" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--crimson)]">
+        <p id={errorId} role="alert" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--red)]">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </p>
       ) : null}
       {helperText ? (
-        <p id={helperId} className="text-xs text-[var(--muted)]">
+        <p id={helperId} className="text-xs text-[var(--dim)]">
           {helperText}
         </p>
       ) : null}

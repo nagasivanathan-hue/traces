@@ -143,11 +143,11 @@ export function EventsExplorerClient({
                   className="flex h-full flex-col items-center p-5 text-center"
                 >
                   <PaintBlob colorToken={cat.colorToken} iconName={cat.iconName} size="sm" />
-                  <h2 className="mt-3 font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--ink)]">
+                  <h2 className="mt-3 font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--text)]">
                     {cat.name}
                   </h2>
-                  <p className="mt-1.5 flex-1 text-xs text-[var(--muted)]">{cat.tagline}</p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[var(--blue)] group-hover:underline">
+                  <p className="mt-1.5 flex-1 text-xs text-[var(--text-muted)]">{cat.tagline}</p>
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[var(--blue-text)] group-hover:underline">
                     <span>Category page</span>
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
@@ -162,20 +162,22 @@ export function EventsExplorerClient({
           description="The Shristhi Cultural Association organising committee is finalising individual competition names, team limits, and stage timings. Download the official rulebook or check back shortly."
           action={
             <div className="flex flex-wrap justify-center gap-3">
-              <a
-                href={siteConfig.urls.rulebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-[var(--ivory)] shadow-[var(--shadow-1)] hover:opacity-95"
-              >
-                <span>Official Rulebook</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+              {siteConfig.urls.rulebook ? (
+                <a
+                  href={siteConfig.urls.rulebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2.5 text-sm font-semibold text-[var(--cream)] shadow-[var(--shadow-1)] hover:opacity-95"
+                >
+                  <span>Official Rulebook</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+              ) : null}
               <a
                 href={siteConfig.urls.registration}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border-2 border-[var(--ink)] px-5 py-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--ivory)]"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] px-5 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
               >
                 <span>Registration Portal</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -192,9 +194,9 @@ export function EventsExplorerClient({
       {conflictReport.overlaps.length > 0 ? (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--ink)]"
+          className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--crimson)] bg-[var(--crimson-tint)] p-4 text-sm text-[var(--text)]"
         >
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--crimson)]" aria-hidden="true" />
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--red)]" aria-hidden="true" />
           <div>
             <p className="font-bold">Schedule Conflict Detected (Time Overlap)</p>
             <ul className="mt-1 list-disc pl-5">
@@ -209,7 +211,7 @@ export function EventsExplorerClient({
       {conflictReport.warnings.length > 0 ? (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--gold)] bg-[var(--gold-tint)] p-4 text-sm text-[var(--ink)]"
+          className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--gold)] bg-[var(--gold-tint)] p-4 text-sm text-[var(--text)]"
         >
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--orange)]" aria-hidden="true" />
           <div>
@@ -223,7 +225,7 @@ export function EventsExplorerClient({
         </div>
       ) : null}
 
-      <div className="rounded-[var(--radius-lg)] border border-[var(--ink)]/12 bg-[var(--paper)]/70 p-4 sm:p-5">
+      <div className="rounded-[var(--radius-lg)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)]/70 p-4 sm:p-5">
         <div className="grid gap-4 md:grid-cols-12 md:items-end">
           <div className="md:col-span-5">
             <Input
@@ -255,10 +257,10 @@ export function EventsExplorerClient({
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--ink)]/10 pt-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-strong)]/10 pt-4">
           {clubs.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--muted)] uppercase">
+              <span className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--text-muted)] uppercase">
                 Club:
               </span>
               <Chip selected={clubFilter === "all"} onClick={() => setClubFilter("all")}>
@@ -277,15 +279,15 @@ export function EventsExplorerClient({
           ) : null}
 
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-2 text-xs font-bold text-[var(--ink)]">
-              <span className="font-[family-name:var(--font-mono)] text-[var(--muted)] uppercase">
+            <label className="inline-flex items-center gap-2 text-xs font-bold text-[var(--text)]">
+              <span className="font-[family-name:var(--font-mono)] text-[var(--text-muted)] uppercase">
                 Venue:
               </span>
               <select
                 aria-label="Filter competitions by venue"
                 value={venueFilter}
                 onChange={(e) => setVenueFilter(e.target.value)}
-                className="min-h-10 rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)]"
+                className="min-h-10 rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold text-[var(--text)]"
               >
                 <option value="all">All Venues</option>
                 {venues.map((v) => (
@@ -296,8 +298,8 @@ export function EventsExplorerClient({
               </select>
             </label>
 
-            <label className="inline-flex items-center gap-2 text-xs font-bold text-[var(--ink)]">
-              <span className="font-[family-name:var(--font-mono)] text-[var(--muted)] uppercase">
+            <label className="inline-flex items-center gap-2 text-xs font-bold text-[var(--text)]">
+              <span className="font-[family-name:var(--font-mono)] text-[var(--text-muted)] uppercase">
                 Status:
               </span>
               <select
@@ -306,7 +308,7 @@ export function EventsExplorerClient({
                 onChange={(e) =>
                   setStatusFilter(e.target.value as "all" | EventLifecycleStatus)
                 }
-                className="min-h-10 rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)]"
+                className="min-h-10 rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold text-[var(--text)]"
               >
                 <option value="all">All Statuses</option>
                 {(Object.keys(EVENT_STATUS_LABELS) as EventLifecycleStatus[]).map((st) => (
@@ -317,8 +319,8 @@ export function EventsExplorerClient({
               </select>
             </label>
 
-            <label className="inline-flex items-center gap-2 text-xs font-bold text-[var(--ink)]">
-              <span className="font-[family-name:var(--font-mono)] text-[var(--muted)] uppercase">
+            <label className="inline-flex items-center gap-2 text-xs font-bold text-[var(--text)]">
+              <span className="font-[family-name:var(--font-mono)] text-[var(--text-muted)] uppercase">
                 Sort:
               </span>
               <select
@@ -327,7 +329,7 @@ export function EventsExplorerClient({
                 onChange={(e) =>
                   setSortBy(e.target.value as "schedule" | "alpha-asc" | "alpha-desc")
                 }
-                className="min-h-10 rounded-[var(--radius-md)] border border-[var(--ink)]/20 bg-[var(--ivory)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)]"
+                className="min-h-10 rounded-[var(--radius-md)] border border-[var(--border-strong)]/20 bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold text-[var(--text)]"
               >
                 <option value="schedule">Schedule Order</option>
                 <option value="alpha-asc">Alphabetical (A–Z)</option>
@@ -338,7 +340,7 @@ export function EventsExplorerClient({
         </div>
 
         {!hideCategoryFilter ? (
-          <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--ink)]/10 pt-4">
+          <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--border-strong)]/10 pt-4">
             <Chip selected={categorySlug === "all"} onClick={() => setCategorySlug("all")}>
               All Categories
             </Chip>
@@ -374,7 +376,7 @@ export function EventsExplorerClient({
                 setSortBy("schedule");
                 setOnlySaved(false);
               }}
-              className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--ink)] px-5 py-2 text-sm font-semibold text-[var(--ivory)]"
+              className="inline-flex min-h-11 items-center rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-[var(--cream)]"
             >
               Reset filters
             </button>
@@ -406,24 +408,24 @@ export function EventsExplorerClient({
                     onClick={() => toggleSaved(ev)}
                     aria-label={isSaved ? `Remove ${ev.title} from My Events` : `Save ${ev.title} to My Events`}
                     aria-pressed={isSaved}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--ink)]/15 text-[var(--ink)] hover:bg-[var(--paper)]"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)]/15 text-[var(--text)] hover:bg-[var(--bg-alt)]"
                   >
                     {isSaved ? (
-                      <BookmarkCheck className="h-5 w-5 text-[var(--magenta-deep)]" aria-hidden="true" />
+                      <BookmarkCheck className="h-5 w-5 text-[var(--magenta-text)]" aria-hidden="true" />
                     ) : (
                       <Bookmark className="h-5 w-5" aria-hidden="true" />
                     )}
                   </button>
                 </div>
 
-                <h2 className="mt-3 font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+                <h2 className="mt-3 font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
                   {ev.title}
                 </h2>
-                <p className="mt-1 text-sm font-medium text-[var(--muted)]">{ev.tagline}</p>
+                <p className="mt-1 text-sm font-medium text-[var(--text-muted)]">{ev.tagline}</p>
 
-                <div className="mt-4 space-y-1.5 text-xs text-[var(--muted)]">
+                <div className="mt-4 space-y-1.5 text-xs text-[var(--text-muted)]">
                   <p className="flex items-center gap-2">
-                    <Calendar className="h-3.5 w-3.5 text-[var(--blue)]" aria-hidden="true" />
+                    <Calendar className="h-3.5 w-3.5 text-[var(--blue-text)]" aria-hidden="true" />
                     <span>
                       Day {ev.day}
                       {ev.timeDisplay ? ` · ${ev.timeDisplay}` : ""}
@@ -431,7 +433,7 @@ export function EventsExplorerClient({
                   </p>
                   {ev.venue ? (
                     <p className="flex items-center gap-2">
-                      <MapPin className="h-3.5 w-3.5 text-[var(--magenta-deep)]" aria-hidden="true" />
+                      <MapPin className="h-3.5 w-3.5 text-[var(--magenta-text)]" aria-hidden="true" />
                       <span>{ev.venue}</span>
                     </p>
                   ) : null}
@@ -447,10 +449,10 @@ export function EventsExplorerClient({
                   </p>
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ink)]/10 pt-4">
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-strong)]/10 pt-4">
                   <Link
                     href={`/events/${ev.slug}`}
-                    className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--blue)] hover:underline"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--blue-text)] hover:underline"
                   >
                     <span>Rules &amp; details</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -460,7 +462,7 @@ export function EventsExplorerClient({
                       href={ev.rulebooks[0]?.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--paper)] px-3.5 py-1.5 text-xs font-bold text-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--ivory)]"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--bg-alt)] px-3.5 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
                     >
                       <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Rulebook PDF</span>

@@ -24,7 +24,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
     <div className={cn("flex flex-col gap-1", className)}>
       <label
         htmlFor={checkboxId}
-        className="inline-flex min-h-11 cursor-pointer items-start gap-3 py-1.5 text-sm text-[var(--ink)]"
+        className="inline-flex min-h-11 cursor-pointer items-start gap-3 py-1.5 text-sm text-[var(--soft)]"
       >
         <input
           ref={ref}
@@ -33,7 +33,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            "mt-0.5 h-5 w-5 shrink-0 rounded border-[var(--border-input)] accent-[var(--magenta-deep)]",
+            "mt-0.5 h-5 w-5 shrink-0 rounded border-[var(--border-strong)] bg-[var(--raised)] accent-[var(--magenta)]",
             "disabled:cursor-not-allowed disabled:opacity-60"
           )}
           {...props}
@@ -41,13 +41,13 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         <span className="leading-snug">{label}</span>
       </label>
       {error ? (
-        <p id={errorId} role="alert" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--crimson)]">
+        <p id={errorId} role="alert" className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--red)]">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </p>
       ) : null}
       {helperText ? (
-        <p id={helperId} className="text-xs text-[var(--muted)]">
+        <p id={helperId} className="text-xs text-[var(--dim)]">
           {helperText}
         </p>
       ) : null}
