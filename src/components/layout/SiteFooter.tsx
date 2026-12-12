@@ -24,69 +24,69 @@ export function SiteFooter({
       <div className="festival-divider" />
       <FolkBorder side="top" />
 
-      {/* Giant subtle wordmark watermark (purely graphical SVG) */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1200 180"
-        className="pointer-events-none absolute right-0 -bottom-4 left-0 w-full select-none text-[var(--ivory)] opacity-[0.04]"
-      >
-        <text
-          x="600"
-          y="150"
-          textAnchor="middle"
-          fill="currentColor"
-          fontSize="168"
-          fontWeight="900"
-          letterSpacing="-4"
+      {/* Footer Top Band (Sole --maroon band per page, cream on maroon 8.9:1) */}
+      <div className="relative overflow-hidden bg-[var(--maroon)] text-[var(--cream)]">
+        {/* Giant subtle wordmark watermark (purely graphical SVG) */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 180"
+          className="pointer-events-none absolute right-0 -bottom-4 left-0 w-full select-none text-[var(--cream)] opacity-[0.06]"
         >
-          TRACES &apos;27
-        </text>
-      </svg>
+          <text
+            x="600"
+            y="150"
+            textAnchor="middle"
+            fill="currentColor"
+            fontSize="168"
+            fontWeight="900"
+            letterSpacing="-4"
+          >
+            TRACES &apos;27
+          </text>
+        </svg>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-16">
-        <div className="grid gap-10 md:grid-cols-12">
-          <div className="min-w-0 md:col-span-5">
-            <div className="w-40">
-              <TracesWordmark
-                variant="reversed"
-                textured={false}
-                sizes="160px"
-                label={`${siteConfig.name} 2027`}
-              />
-            </div>
-            <p className="mt-4 text-sm font-bold text-[var(--ivory)]">
-              {siteConfig.presentedBy}
-            </p>
-            <p className="mt-1 text-sm text-[var(--ivory)]/75">
-              {siteConfig.college} (Since {siteConfig.since}) —{" "}
-              <span className="italic">{siteConfig.motto}</span>
-            </p>
-            <p className="mt-3 text-sm font-semibold text-[var(--gold)]">
-              {siteConfig.dates.display} · {siteConfig.venue}
-            </p>
+        <div className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
+          <div className="grid gap-6 md:grid-cols-12 md:gap-10">
+            <div className="min-w-0 md:col-span-5">
+              <div className="w-40">
+                <TracesWordmark
+                  variant="reversed"
+                  textured={false}
+                  sizes="(max-width: 640px) 160px, 160px"
+                  label={`${siteConfig.name} 2027`}
+                />
+              </div>
+              <p className="mt-4 text-sm font-bold text-[var(--cream)]">
+                {siteConfig.presentedBy}
+              </p>
+              <p className="mt-1 text-sm text-[var(--cream)]/85">
+                {siteConfig.college} (Since {siteConfig.since}) —{" "}
+                <span className="italic">{siteConfig.motto}</span>
+              </p>
+              <p className="mt-3 text-sm font-semibold text-[var(--gold)]">
+                {siteConfig.dates.display} · {siteConfig.venue}
+              </p>
 
-            <div className="mt-4">
-              {enableRegistration ? (
-                <Link
-                  href="/register"
-                  style={{ backgroundImage: "var(--gradient-hot)" }}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-2 text-xs font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5"
-                >
-                  <span>Register Now</span>
-                </Link>
-              ) : (
-                <a
-                  href={siteConfig.urls.registration}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ backgroundImage: "var(--gradient-hot)" }}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-2 text-xs font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5"
-                >
-                  <span>Register Now</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              )}
-            </div>
+              <div className="mt-4">
+                {enableRegistration ? (
+                  <Link
+                    href="/register"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--cream)] px-4 py-2 text-xs font-extrabold text-[var(--ink)] shadow-[var(--shadow-1)] transition-colors hover:bg-[var(--gold)]"
+                  >
+                    <span>Register Now</span>
+                  </Link>
+                ) : (
+                  <a
+                    href={siteConfig.urls.registration}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--cream)] px-4 py-2 text-xs font-extrabold text-[var(--ink)] shadow-[var(--shadow-1)] transition-colors hover:bg-[var(--gold)]"
+                  >
+                    <span>Register Now</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
 
             <div className="mt-5 flex flex-wrap gap-2">
               {siteConfig.sdgs.map((sdg) => (
@@ -107,7 +107,7 @@ export function SiteFooter({
             </div>
           </div>
 
-          <div className="grid min-w-0 grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.4fr] md:col-span-7">
+          <div className="grid min-w-0 grid-cols-2 gap-6 lg:grid-cols-[1fr_1fr_1.4fr] md:col-span-7">
             <div className="min-w-0">
               <h2 className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--gold)] uppercase">
                 Festival
@@ -197,7 +197,7 @@ export function SiteFooter({
               </ul>
             </div>
 
-            <div className="min-w-0 lg:col-span-1">
+            <div className="col-span-2 min-w-0 lg:col-span-1">
               <h2 className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--gold)] uppercase">
                 Contact
               </h2>
@@ -252,9 +252,12 @@ export function SiteFooter({
             </div>
           </div>
         </div>
+      </div>
+      </div>
 
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-6 pb-2 sm:px-8">
         {/* Scrolling Coordinator & Helpline Ticker */}
-        <div className="mt-8 rounded-[var(--radius-md)] border border-[var(--ivory)]/15 bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ivory)]">
+        <div className="rounded-[var(--radius-md)] border border-[var(--ivory)]/15 bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--ivory)]">
           <Marquee>
             <span>Helpline: {siteConfig.contact.enquiryPhone.display}</span>
             <span aria-hidden="true">·</span>

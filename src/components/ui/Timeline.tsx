@@ -44,11 +44,11 @@ export function Timeline({
               </span>
               {item.badge}
             </div>
-            <p className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold text-[var(--ivory)]">
+            <p className="mt-1 font-[family-name:var(--font-display)] text-lg font-bold text-[var(--text)]">
               {item.title}
             </p>
             {item.subtitle ? (
-              <p className="mt-1 text-sm text-[var(--soft)]">{item.subtitle}</p>
+              <p className="mt-1 text-sm text-[var(--text-body)]">{item.subtitle}</p>
             ) : null}
           </div>
         </li>

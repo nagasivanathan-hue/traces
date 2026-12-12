@@ -13,7 +13,7 @@ export function Ribbon({ children, className }: RibbonProps) {
   return (
     <div
       className={cn(
-        "relative inline-flex max-w-full items-center justify-center bg-[var(--mint)] px-6 py-3 text-center text-[var(--ink)] shadow-[var(--shadow-1)] sm:px-12",
+        "relative inline-flex max-w-full items-center justify-center border border-[var(--amber)]/55 bg-[var(--raised)] px-6 py-3 text-center text-[var(--cream)] shadow-[var(--shadow-1)] sm:px-12",
         "[clip-path:polygon(0%_0%,100%_0%,96%_50%,100%_100%,0%_100%,4%_50%)]",
         className
       )}

@@ -285,13 +285,13 @@ export default async function HomePage() {
             <div className="mt-6">
               <Ribbon>
                 {closed ? (
-                  <span className="font-extrabold text-[var(--night)]">
+                  <span className="font-extrabold text-[var(--cream)]">
                     Registrations Closed ({siteConfig.registrationDeadline.display})
                   </span>
                 ) : (
                   <>
-                    <span className="text-[var(--night)]">Registration Deadline:</span>
-                    <span className="font-extrabold text-[var(--night)]">
+                    <span className="text-[var(--cream)]">Registration Deadline:</span>
+                    <span className="font-extrabold text-[var(--gold)]">
                       {siteConfig.registrationDeadline.display} ({daysLeftToDeadline}{" "}
                       {daysLeftToDeadline === 1 ? "day" : "days"} left)
                     </span>
@@ -367,27 +367,27 @@ export default async function HomePage() {
         </section>
 
         <div className="festival-divider" />
-        <TornEdge fill="var(--surface)" />
+        <TornEdge fill="var(--cream)" />
 
         {/* ================================================================
-            SECTION 2 — ABOUT US (Centered Showcase on --surface)
+            SECTION 2 — ABOUT US (Editorial Cream Surface · SUPPORT)
             ================================================================ */}
         <section
           id="about-fest"
           aria-labelledby="about-us-heading"
-          className="relative z-10 bg-[var(--surface)] px-4 py-20 text-center text-[var(--ivory)] sm:px-8 sm:py-24"
+          className="cream-surface relative z-10 bg-[var(--cream)] px-4 py-20 text-center text-[var(--ink)] sm:px-8 sm:py-24"
         >
-          <div className="mx-auto max-w-4xl rounded-[var(--radius-xl)] border border-[var(--border-strong)]/40 bg-[var(--surface)] px-6 py-10 shadow-[var(--shadow-3)] sm:px-12 sm:py-14">
-            <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-[0.22em] text-[var(--aqua)] uppercase">
+          <div className="mx-auto max-w-4xl rounded-[var(--radius-xl)] border border-[var(--ink)]/15 bg-[var(--cream)] px-6 py-10 shadow-[var(--shadow-2)] sm:px-12 sm:py-14">
+            <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-[0.22em] text-[var(--maroon)] uppercase">
               {siteConfig.presentedBy} · {siteConfig.collegeShort} Madurai
             </p>
             <h2
               id="about-us-heading"
-              className="text-display-lg text-display-gradient mt-3"
+              className="text-display-lg mt-3 text-[var(--ink)]"
             >
               About Us
             </h2>
-            <p className="prose-longform mx-auto mt-5 text-base leading-relaxed text-[var(--soft)] sm:text-lg">
+            <p className="prose-longform mx-auto mt-5 text-base leading-relaxed text-[var(--ink)]/85 sm:text-lg">
               Hosted at {siteConfig.college} (Since {siteConfig.since}), {siteConfig.name} is a{" "}
               {siteConfig.subtitle.toLowerCase()} uniting student talent from across the nation in
               music, dance, theatre, fine arts, literary competitions, and strategy
@@ -396,44 +396,43 @@ export default async function HomePage() {
             </p>
 
             <div className="mt-8 grid gap-3 sm:grid-cols-4">
-              <div className="rounded-[var(--radius-md)] border border-[var(--border-soft)] bg-[var(--raised)] p-4">
-                <p className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--aqua)]">
+              <div className="rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-[var(--cream)] p-4">
+                <p className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--maroon)]">
                   2 Days
                 </p>
-                <p className="mt-0.5 text-xs text-[var(--dim)]">{siteConfig.dates.display}</p>
+                <p className="mt-0.5 text-xs font-semibold text-[var(--ink)]/75">{siteConfig.dates.display}</p>
               </div>
-              <div className="rounded-[var(--radius-md)] border border-[var(--border-soft)] bg-[var(--raised)] p-4">
-                <p className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--magenta-text)]">
+              <div className="rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-[var(--cream)] p-4">
+                <p className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--maroon)]">
                   {siteConfig.categories.length}
                 </p>
-                <p className="mt-0.5 text-xs text-[var(--dim)]">Cultural Clusters</p>
+                <p className="mt-0.5 text-xs font-semibold text-[var(--ink)]/75">Cultural Clusters</p>
               </div>
-              <div className="rounded-[var(--radius-md)] border border-[var(--border-soft)] bg-[var(--raised)] p-4">
-                <p className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--violet-text)]">
+              <div className="rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-[var(--cream)] p-4">
+                <p className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--maroon)]">
                   {publicEvents.length}
                 </p>
-                <p className="mt-0.5 text-xs text-[var(--dim)]">Competitions</p>
+                <p className="mt-0.5 text-xs font-semibold text-[var(--ink)]/75">Competitions</p>
               </div>
-              <div className="rounded-[var(--radius-md)] border border-[var(--border-soft)] bg-[var(--raised)] p-4">
-                <p className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--gold)]">
+              <div className="rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-[var(--cream)] p-4">
+                <p className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
                   {siteConfig.prizePool}
                 </p>
-                <p className="mt-0.5 text-xs text-[var(--dim)]">Total Prize Pool</p>
+                <p className="mt-0.5 text-xs font-semibold text-[var(--ink)]/75">Total Prize Pool</p>
               </div>
             </div>
 
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
                 href="/team"
-                style={{ backgroundImage: "var(--gradient-hot)" }}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] px-5 py-2 text-sm font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--maroon)] px-5 py-2 text-sm font-extrabold text-[var(--cream)] shadow-[var(--shadow-1)] transition-colors hover:bg-[var(--maroon-bright)]"
               >
                 <Users className="h-4 w-4" aria-hidden="true" />
                 <span>Meet Our Team</span>
               </Link>
               <Link
                 href="/hospitality"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-[1.5px] border-[var(--ivory)]/60 bg-transparent px-5 py-2 text-sm font-bold text-[var(--ivory)] transition-colors hover:border-[var(--gold)] hover:bg-[var(--raised)] hover:text-[var(--gold)]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-[1.5px] border-[var(--maroon)]/55 bg-transparent px-5 py-2 text-sm font-bold text-[var(--ink)] transition-colors hover:border-[var(--maroon)] hover:bg-[var(--maroon)]/10"
               >
                 <span>Hospitality &amp; Check-in</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -442,7 +441,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <TornEdge fill="var(--surface)" flip />
+        <TornEdge fill="var(--cream)" flip />
         <div className="festival-divider" />
 
         {/* ================================================================
@@ -748,20 +747,21 @@ export default async function HomePage() {
           </section>
         ) : null}
 
-        {/* FAQ, Explore & Leaderboard Preview (--night) */}
+        {/* FAQ, Explore & Leaderboard Preview (Editorial Cream Surface · SUPPORT) */}
+        <TornEdge fill="var(--cream)" />
         <section
           aria-labelledby="faq-preview-heading"
-          className="relative z-10 bg-[var(--night)] py-16 sm:py-20"
+          className="cream-surface relative z-10 bg-[var(--cream)] py-16 text-[var(--ink)] sm:py-20"
         >
           <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-8 md:px-14 lg:grid-cols-12">
             <div className="min-w-0 lg:col-span-7">
-              <div className="flex items-center gap-2 text-[var(--aqua)]">
+              <div className="flex items-center gap-2 text-[var(--maroon)]">
                 <HelpCircle className="h-4 w-4" aria-hidden="true" />
                 <span className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-widest uppercase">
                   Essential Answers
                 </span>
               </div>
-              <h2 id="faq-preview-heading" className="text-display-md text-display-gradient mt-2">
+              <h2 id="faq-preview-heading" className="text-display-md mt-2 text-[var(--ink)]">
                 Frequently asked questions
               </h2>
               <div className="mt-6">
@@ -786,14 +786,14 @@ export default async function HomePage() {
               <div className="mt-4 flex flex-wrap gap-5">
                 <Link
                   href="/faq"
-                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--aqua)] hover:text-[var(--gold)] hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--maroon)] hover:underline"
                 >
                   <span>View all FAQs</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/hospitality"
-                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--ivory)] hover:text-[var(--gold)] hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--ink)] hover:text-[var(--maroon)] hover:underline"
                 >
                   <span>Hospitality &amp; Arrival Guide</span>
                 </Link>
@@ -801,36 +801,35 @@ export default async function HomePage() {
             </div>
 
             <div className="min-w-0 space-y-5 lg:col-span-5">
-              <Card accentVar="var(--aqua)" className="p-6">
-                <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-widest text-[var(--aqua)] uppercase">
+              <Card accentVar="var(--maroon)" className="border-[var(--ink)]/15 bg-[var(--cream)] p-6">
+                <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-widest text-[var(--maroon)] uppercase">
                   Explore &amp; Compete
                 </p>
-                <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ivory)]">
+                <h3 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
                   Campus Map &amp; Leaderboard
                 </h3>
-                <p className="mt-2 text-sm text-[var(--soft)]">
+                <p className="mt-2 text-sm text-[var(--ink)]/80">
                   Locate seminar halls, open stages, and registration check-in on {siteConfig.venueFull},
                   or view approved college standings.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link
                     href="/explore"
-                    style={{ backgroundImage: "var(--gradient-ember)" }}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] px-5 py-2 text-sm font-extrabold text-[var(--night)] shadow-[var(--glow-ember)] hover:brightness-105"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--maroon)] px-5 py-2 text-sm font-extrabold text-[var(--cream)] shadow-[var(--shadow-1)] transition-colors hover:bg-[var(--maroon-bright)]"
                   >
                     <Compass className="h-4 w-4" aria-hidden="true" />
                     <span>Explore Campus</span>
                   </Link>
                   <Link
                     href="/leaderboard"
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ivory)]/50 px-4 py-2 text-sm font-semibold text-[var(--ivory)] hover:border-[var(--gold)] hover:bg-[var(--raised)]"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/35 px-4 py-2 text-sm font-semibold text-[var(--ink)] hover:border-[var(--maroon)] hover:bg-[var(--maroon)]/10"
                   >
                     <Trophy className="h-4 w-4" aria-hidden="true" />
                     <span>Leaderboard</span>
                   </Link>
                   <Link
                     href="/schedule"
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ivory)]/50 px-4 py-2 text-sm font-semibold text-[var(--ivory)] hover:border-[var(--gold)] hover:bg-[var(--raised)]"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--ink)]/35 px-4 py-2 text-sm font-semibold text-[var(--ink)] hover:border-[var(--maroon)] hover:bg-[var(--maroon)]/10"
                   >
                     <BookOpen className="h-4 w-4" aria-hidden="true" />
                     <span>Schedule</span>
@@ -838,20 +837,20 @@ export default async function HomePage() {
                 </div>
               </Card>
 
-              <Card accentVar="var(--magenta)" className="bg-[var(--raised)] p-6">
-                <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-widest text-[var(--magenta-text)] uppercase">
+              <Card accentVar="var(--maroon)" className="border-[var(--ink)]/15 bg-[var(--cream)] p-6">
+                <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-widest text-[var(--maroon)] uppercase">
                   Official Helpline
                 </p>
-                <h3 className="mt-2 font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ivory)]">
+                <h3 className="mt-2 font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
                   Reach the {siteConfig.name} desk
                 </h3>
                 <ul className="mt-4 space-y-2.5 text-sm">
                   <li className="flex items-center justify-between gap-2.5">
                     <span className="flex items-center gap-2.5">
-                      <Phone className="h-4 w-4 shrink-0 text-[var(--aqua)]" aria-hidden="true" />
+                      <Phone className="h-4 w-4 shrink-0 text-[var(--maroon)]" aria-hidden="true" />
                       <a
                         href={siteConfig.contact.enquiryPhone.tel}
-                        className="font-semibold text-[var(--aqua)] hover:text-[var(--gold)] hover:underline"
+                        className="font-semibold text-[var(--maroon)] hover:underline"
                       >
                         {siteConfig.contact.enquiryPhone.display}
                       </a>
@@ -864,20 +863,20 @@ export default async function HomePage() {
                   <li className="flex items-center justify-between gap-2.5">
                     <span className="flex items-center gap-2.5">
                       <Mail
-                        className="h-4 w-4 shrink-0 text-[var(--magenta-text)]"
+                        className="h-4 w-4 shrink-0 text-[var(--maroon)]"
                         aria-hidden="true"
                       />
-                      <EmailAddress className="font-semibold text-[var(--ivory)] hover:text-[var(--gold)]" />
+                      <EmailAddress className="font-semibold text-[var(--ink)] hover:text-[var(--maroon)]" />
                     </span>
                     <CopyButton value={siteConfig.contact.email} label="official email" />
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <InstagramIcon className="h-4 w-4 shrink-0 text-[var(--violet-text)]" />
+                    <InstagramIcon className="h-4 w-4 shrink-0 text-[var(--maroon)]" />
                     <a
                       href={siteConfig.contact.instagram.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-[var(--aqua)] hover:text-[var(--gold)] hover:underline"
+                      className="font-semibold text-[var(--maroon)] hover:underline"
                     >
                       {siteConfig.contact.instagram.handle}
                     </a>

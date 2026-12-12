@@ -85,7 +85,7 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
             className="flex min-w-0 shrink items-center gap-2 rounded-[var(--radius-md)] px-1 py-1 transition-colors"
           >
             <div className="w-[104px] max-w-full sm:w-28">
-              <TracesWordmark priority textured={false} sizes="112px" label={`${siteConfig.name} 2027`} />
+              <TracesWordmark textured={false} sizes="112px" label={`${siteConfig.name} 2027`} />
             </div>
             <span className="hidden rounded-[var(--radius-pill)] border border-[var(--border-strong)]/50 bg-[var(--raised)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--ivory)] sm:inline-block">
               2027
@@ -130,8 +130,7 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
             ) : enableRegistration ? (
               <Link
                 href={registerHref}
-                style={{ backgroundImage: "var(--gradient-hot)" }}
-                className="hidden min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-2 text-sm font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5 sm:inline-flex"
+                className="hidden min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--cream)]/25 bg-[var(--maroon)] px-4 py-2 text-sm font-extrabold text-[var(--cream)] shadow-[var(--shadow-blue)] transition-colors hover:bg-[var(--maroon-bright)] sm:inline-flex"
               >
                 <span>Register Now</span>
               </Link>
@@ -140,8 +139,7 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
                 href={registerHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ backgroundImage: "var(--gradient-hot)" }}
-                className="hidden min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] px-4 py-2 text-sm font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5 sm:inline-flex"
+                className="hidden min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--cream)]/25 bg-[var(--maroon)] px-4 py-2 text-sm font-extrabold text-[var(--cream)] shadow-[var(--shadow-blue)] transition-colors hover:bg-[var(--maroon-bright)] sm:inline-flex"
               >
                 <span>Register Now</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -225,8 +223,7 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
               <Link
                 href={registerHref}
                 onClick={() => setDrawerOpen(false)}
-                style={{ backgroundImage: "var(--gradient-hot)" }}
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] px-5 py-2.5 text-sm font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)]"
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--maroon)] px-5 py-2.5 text-sm font-extrabold text-[var(--cream)] hover:bg-[var(--maroon-bright)]"
               >
                 <span>Register for {siteConfig.name}</span>
               </Link>
@@ -235,8 +232,7 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
                 href={registerHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ backgroundImage: "var(--gradient-hot)" }}
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] px-5 py-2.5 text-sm font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)]"
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--maroon)] px-5 py-2.5 text-sm font-extrabold text-[var(--cream)] hover:bg-[var(--maroon-bright)]"
               >
                 <span>Register Now</span>
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

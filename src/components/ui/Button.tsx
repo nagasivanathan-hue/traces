@@ -22,7 +22,7 @@ const VARIANT_CLASSES: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary:
     "group relative overflow-hidden bg-ember text-[var(--night)] font-extrabold shadow-ember hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0 disabled:bg-[var(--raised)] disabled:bg-none disabled:text-[var(--text-muted)] disabled:shadow-none disabled:opacity-100",
   secondary:
-    "border-[1.5px] border-[var(--cream)]/60 bg-transparent text-[var(--cream)] hover:border-[var(--gold)] hover:bg-[var(--raised)] hover:text-[var(--gold)] active:bg-[var(--raised)]/80 disabled:border-[var(--border-soft)] disabled:text-[var(--text-muted)] disabled:opacity-100",
+    "border-[1.5px] border-[var(--text)]/55 bg-transparent text-[var(--text)] hover:border-[var(--amber)] hover:bg-[var(--raised)] hover:text-[var(--gold)] active:bg-[var(--raised)]/80 disabled:border-[var(--border-soft)] disabled:text-[var(--text-muted)] disabled:opacity-100",
   ghost:
     "bg-transparent text-[var(--sand)] hover:bg-[var(--raised)] hover:text-[var(--cream)] active:bg-[var(--raised)]/80",
 };

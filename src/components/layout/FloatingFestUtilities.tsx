@@ -22,8 +22,7 @@ export function FloatingFestUtilities({
         {enableRegistration ? (
           <Link
             href="/register"
-            style={{ backgroundImage: "var(--gradient-hot)" }}
-            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[var(--radius-pill)] px-2 text-xs font-extrabold text-[var(--night)]"
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--maroon)] px-2 text-xs font-extrabold text-[var(--cream)] hover:bg-[var(--maroon-bright)]"
           >
             <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Register</span>
@@ -33,8 +32,7 @@ export function FloatingFestUtilities({
             href={registerHref}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ backgroundImage: "var(--gradient-hot)" }}
-            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[var(--radius-pill)] px-2 text-xs font-extrabold text-[var(--night)]"
+            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--maroon)] px-2 text-xs font-extrabold text-[var(--cream)] hover:bg-[var(--maroon-bright)]"
           >
             <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Register</span>

@@ -4,19 +4,30 @@
   /* =========================================================================
      TRACES LION — Official Dark Theme Tokens (Single Source of Truth)
      ========================================================================= */
+  /* -------------------------------------------------------------------------
+     BASE (60%): Deep Night & Carved Charcoal Surfaces
+     ------------------------------------------------------------------------- */
   --night-deep: #0B0505;
   --night: #0F0808;
   --surface: #1E0D10;
   --raised: #2E1216;
+
+  /* -------------------------------------------------------------------------
+     SUPPORT (30%): Temple Maroon, Parchment Cream & Warm Stone
+     ------------------------------------------------------------------------- */
   --maroon: #7A1020;
-  --maroon-bright: #B3202F;
-  --amber: #E39A2D;
-  --gold: #F5B642;
   --cream: #F6E7C8;
   --sand: #CDB79A;
   --stone: #9A8670;
   --border-strong: #8C7358;
   --border-soft: rgba(246, 231, 200, 0.10);
+
+  /* -------------------------------------------------------------------------
+     ACCENT (10%): Sovereign Gold, Ember Amber, Hover Bright & Category Accents
+     ------------------------------------------------------------------------- */
+  --gold: #F5B642;
+  --amber: #E39A2D;
+  --maroon-bright: #B3202F;
   --olive: #8A9A3B;
 
   /* Category Accents */
@@ -307,17 +318,37 @@ body {
   background-size: 32px 32px, 48px 48px, 48px 48px;
 }
 
-/* Cream Logo Shelf / Light Card Context (L9 exemption) */
+/* Cream Logo Shelf / Editorial Paper Surface (SUPPORT) */
 .ivory-surface,
 .cream-surface {
   --bg: var(--cream);
-  --surface-card: var(--white);
+  --bg-alt: var(--cream);
+  --surface-card: var(--cream);
+  --surface-raised: var(--cream);
   --text: var(--ink);
   --text-body: var(--ink);
   --text-muted: #5E493C;
-  --link: #7A1020;
-  --focus-ring: #7A1020;
+  --soft: #5E493C;
+  --dim: #5E493C;
+  --blue-text: var(--maroon);
+  --magenta-text: var(--maroon);
+  --violet-text: var(--maroon);
+  --aqua: var(--maroon);
+  --border: rgba(26, 13, 14, 0.16);
+  --border-subtle: rgba(26, 13, 14, 0.16);
+  --border-soft: rgba(26, 13, 14, 0.14);
+  --border-strong: #5E493C;
+  --link: var(--maroon);
+  --focus-ring: var(--maroon);
   --focus-offset: var(--cream);
+}
+
+.ivory-surface .text-display-gradient,
+.cream-surface .text-display-gradient {
+  background-image: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--ink);
 }
 
 .dark-surface {

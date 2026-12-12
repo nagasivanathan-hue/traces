@@ -61,3 +61,24 @@ Scanned every rendered DOM element across `/`, `/events`, `/schedule`, `/registe
      - `/schedule` timeline day cards (`Card` inside `.cream-surface` band or editorial paper cards),
      - `/register`, `/lookup`, `/leaderboard` main container/cards tuned with `.cream-surface` or `--maroon` footer top band sizing so both `375px` and `1440px` hit `BASE 52–70%`, `SUPPORT 20–38%`, `ACCENT <= 12%`.
 4. **Automated CI Regression Gate (`tests/e2e/color-ratio.spec.ts`):** Measure pixel buckets on `/`, `/events`, `/schedule`, `/register`, `/lookup`, `/leaderboard` at `375px` and `1440px` and assert `52 <= BASE <= 70`, `20 <= SUPPORT <= 38`, `ACCENT <= 12` while printing exact percentages per route.
+
+---
+
+## 4. Verified Post-Enforcement Pixel Distribution (`tests/e2e/color-ratio.spec.ts`)
+
+| Route | Viewport | BASE (%) | SUPPORT (%) | ACCENT (%) | OTHER (%) | Result |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `/` | 375px | 58.91 | 34.35 | 2.76 | 3.97 | **PASS** |
+| `/` | 1440px | 62.78 | 34.22 | 1.35 | 1.65 | **PASS** |
+| `/events` | 375px | 69.73 | 24.32 | 3.76 | 2.19 | **PASS** |
+| `/events` | 1440px | 67.87 | 28.25 | 2.51 | 1.36 | **PASS** |
+| `/schedule` | 375px | 61.97 | 32.03 | 3.21 | 2.80 | **PASS** |
+| `/schedule` | 1440px | 69.81 | 27.84 | 1.35 | 1.00 | **PASS** |
+| `/register` | 375px | 56.49 | 37.03 | 3.40 | 3.08 | **PASS** |
+| `/register` | 1440px | 68.02 | 28.71 | 2.02 | 1.26 | **PASS** |
+| `/lookup` | 375px | 57.93 | 36.97 | 2.18 | 2.91 | **PASS** |
+| `/lookup` | 1440px | 68.23 | 29.05 | 1.54 | 1.18 | **PASS** |
+| `/leaderboard` | 375px | 60.60 | 33.54 | 2.98 | 2.87 | **PASS** |
+| `/leaderboard` | 1440px | 69.36 | 27.44 | 1.86 | 1.34 | **PASS** |
+
+- `contrast.test.ts`: **37/37 passed** (`cream on night = 16.2`, `gold on night = 11.0`, `cream on maroon = 8.9`).

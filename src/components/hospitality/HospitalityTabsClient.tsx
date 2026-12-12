@@ -63,8 +63,8 @@ export function HospitalityTabsClient() {
               onClick={() => setActiveTab(tab.id)}
               className={`flex min-h-14 items-center gap-3 rounded-[var(--radius-lg)] border-2 px-5 py-3 text-left text-sm font-extrabold transition-all ${
                 active
-                  ? "border-[var(--blue)] bg-[var(--blue)] text-[var(--cream)] shadow-[var(--shadow-blue)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-alt)] text-[var(--text)] hover:border-[var(--blue)] hover:bg-[var(--blue-tint)]"
+                  ? "border-[var(--amber)] bg-[var(--raised)] text-[var(--gold)] shadow-[var(--shadow-1)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-alt)] text-[var(--text)] hover:border-[var(--amber)] hover:bg-[var(--raised)]"
               }`}
             >
               <Icon

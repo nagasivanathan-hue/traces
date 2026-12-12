@@ -178,7 +178,7 @@ export function ScheduleClient({
         </div>
       ) : null}
 
-      <div className="no-print space-y-4 rounded-[var(--radius-lg)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)]/70 p-4 sm:p-5">
+      <div className="no-print cream-surface space-y-4 rounded-[var(--radius-lg)] border border-[var(--ink)]/15 bg-[var(--cream)] p-4 text-[var(--ink)] sm:p-5">
         <div className="grid gap-4 md:grid-cols-12 md:items-end">
           <div className="md:col-span-4">
             <Input
