@@ -212,52 +212,53 @@ export function CinematicIntroOverlay({
       />
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0" />
 
-      {mascotConfig.intro.lionThroneAvailable ? (
-        <div className="pointer-events-none absolute bottom-0 left-1/2 h-[54vh] max-h-[440px] w-72 -translate-x-1/2 opacity-80">
-          <Image
-            src={mascotConfig.intro.lionThroneSrc}
-            alt=""
-            fill
-            sizes="288px"
-            className="object-contain object-bottom"
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[58vh] max-h-[460px] items-end justify-center"
+      >
+        {/* Ruined Temple Pillar & Throne Silhouette */}
+        <svg viewBox="0 0 640 320" className="h-full w-auto max-w-full opacity-35">
+          {/* Left & Right Carved Stone Temple Pillars */}
+          <path
+            d="M52,320 L52,55 L38,55 L38,32 L116,32 L116,55 L102,55 L102,320 Z"
+            fill="var(--surface)"
+            stroke="var(--border-strong)"
+            strokeWidth="1.5"
           />
-        </div>
-      ) : (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[56vh] max-h-[440px] items-end justify-center opacity-35"
-        >
-          {/* Ruined Temple Pillar & Throne Silhouette fallback (<=20 embers above; no flashing) */}
-          <svg viewBox="0 0 640 320" className="h-full w-auto max-w-full">
-            {/* Left & Right Carved Stone Temple Pillars */}
-            <path
-              d="M52,320 L52,55 L38,55 L38,32 L116,32 L116,55 L102,55 L102,320 Z"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-              strokeWidth="1.5"
+          <path
+            d="M538,320 L538,55 L524,55 L524,32 L602,32 L602,55 L588,55 L588,320 Z"
+            fill="var(--surface)"
+            stroke="var(--border-strong)"
+            strokeWidth="1.5"
+          />
+          {/* Stepped Temple Stone Throne */}
+          <path
+            d="M210,320 L225,180 L250,180 L250,96 L320,62 L390,96 L390,180 L415,180 L430,320 Z"
+            fill="var(--surface)"
+            stroke="var(--amber)"
+            strokeOpacity="0.45"
+            strokeWidth="2"
+          />
+          <rect x="242" y="255" width="156" height="65" fill="var(--raised)" />
+          <rect x="268" y="215" width="104" height="40" fill="var(--raised)" />
+        </svg>
+        {mascotConfig.intro.lionThroneAvailable ? (
+          <div className="pointer-events-none absolute bottom-0 left-1/2 h-[48vh] max-h-[400px] w-64 -translate-x-1/2 opacity-90">
+            <Image
+              src={mascotConfig.intro.lionThroneSrc}
+              alt=""
+              fill
+              priority
+              sizes="256px"
+              className="object-contain object-bottom drop-shadow-[0_14px_32px_rgba(227,154,45,0.4)]"
             />
-            <path
-              d="M538,320 L538,55 L524,55 L524,32 L602,32 L602,55 L588,55 L588,320 Z"
-              fill="var(--surface)"
-              stroke="var(--border-strong)"
-              strokeWidth="1.5"
-            />
-            {/* Stepped Temple Stone Throne */}
-            <path
-              d="M210,320 L225,180 L250,180 L250,96 L320,62 L390,96 L390,180 L415,180 L430,320 Z"
-              fill="var(--surface)"
-              stroke="var(--amber)"
-              strokeOpacity="0.45"
-              strokeWidth="2"
-            />
-            <rect x="242" y="255" width="156" height="65" fill="var(--raised)" />
-            <rect x="268" y="215" width="104" height="40" fill="var(--raised)" />
-          </svg>
-          <div className="absolute bottom-24">
+          </div>
+        ) : (
+          <div className="absolute bottom-24 opacity-45">
             <Mascot variant="full" size="hero" decorative />
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Top Bar: Sound OFF default + Skip Intro */}
       <div className="relative z-10 flex w-full max-w-5xl items-center justify-between gap-4">

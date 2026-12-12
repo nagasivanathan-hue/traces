@@ -1,7 +1,6 @@
 import Image from "next/image";
 import {
   getMascotVariantSpec,
-  MASCOT_BLUR_DATA_URL,
   mascotConfig,
   type MascotVariant,
 } from "@/config/mascot";
@@ -60,8 +59,6 @@ export function Mascot({
           width={spec.width}
           height={spec.height}
           priority={priority}
-          placeholder={spec.src.endsWith(".svg") ? undefined : "blur"}
-          blurDataURL={spec.src.endsWith(".svg") ? undefined : MASCOT_BLUR_DATA_URL}
           sizes={
             size === "hero"
               ? "(max-width: 640px) 144px, 176px"
