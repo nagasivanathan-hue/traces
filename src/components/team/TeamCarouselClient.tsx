@@ -10,6 +10,7 @@ import type { PublicEventItem, PublicStaffProfile } from "@/lib/public-data";
 interface TeamGroupMember {
   id: string;
   name: string;
+  badge?: string;
   role: string;
   department?: string | null;
   photoUrl?: string | null;
@@ -57,7 +58,8 @@ export function TeamCarouselClient({
       return withCoordinatorPhonePolicy(ev.coordinators).map((c, idx) => ({
         id: `${ev.slug}-${idx}`,
         name: c.name,
-        role: `${ev.title}${c.role ? ` · ${c.role}` : ""}${ev.club ? ` · ${ev.club} Club` : ""}`,
+        badge: ev.title,
+        role: `${c.role ? `${c.role} · ` : ""}${ev.club ? `${ev.club} Club` : "Event Coordinator"}`,
         photoUrl: c.photoUrl,
         phone: c.phone,
       }));
@@ -67,7 +69,8 @@ export function TeamCarouselClient({
         {
           id: `${ev.slug}-db`,
           name: ev.coordinatorName,
-          role: `${ev.title}${ev.club ? ` · ${ev.club} Club` : ""}`,
+          badge: ev.title,
+          role: ev.club ? `${ev.club} Club` : "Event Coordinator",
           phone: ev.coordinatorContact ?? undefined,
         },
       ];
@@ -193,7 +196,7 @@ export function TeamCarouselClient({
                   )}
                 </div>
                 <Badge tone="paper" className="mt-4">
-                  {grp.title}
+                  {m.badge ?? grp.title}
                 </Badge>
                 <h4 className="mt-3 font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--text)]">
                   {m.name}
