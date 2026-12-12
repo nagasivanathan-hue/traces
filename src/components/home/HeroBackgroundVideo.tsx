@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { cn } from "@/lib/cn";
 
-export function HeroBackgroundVideo() {
+export function HeroBackgroundVideo({ className }: { className?: string }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
@@ -23,7 +24,7 @@ export function HeroBackgroundVideo() {
   return (
     <video
       ref={videoRef}
-      aria-hidden="true"
+      aria-label="TRACES 2027 Hero Showcase Video"
       autoPlay
       muted
       loop
@@ -31,7 +32,7 @@ export function HeroBackgroundVideo() {
       preload="auto"
       poster="/media/hero-poster.webp"
       disablePictureInPicture
-      className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-85"
+      className={cn("h-full w-full object-contain object-center", className)}
     >
       <source src="/media/hero-bg.webm" type="video/webm" />
       <source src="/media/hero-bg.mp4" type="video/mp4" />

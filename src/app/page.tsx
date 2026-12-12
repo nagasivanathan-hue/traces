@@ -176,65 +176,62 @@ export default async function HomePage() {
         ) : null}
 
         {/* ================================================================
-            SECTION 1 — TRACES LION HERO (Temple Wash + 16 Embers + 6% Temple Stone)
+            SECTION 1 — TRACES HERO VIDEO SHOWCASE + FEST DETAILS
             ================================================================ */}
         <section
           data-hero-trace-zone="true"
-          className="relative z-10 flex min-h-[calc(100svh-5.5rem)] flex-col items-center justify-center overflow-hidden bg-[var(--night)] px-4 pt-10 pb-14 text-center text-[var(--ivory)] sm:px-10 sm:pt-14 sm:pb-20 md:px-16"
+          className="relative z-10 overflow-hidden bg-[var(--night)] text-center text-[var(--ivory)]"
         >
-          {/* Layer 0: Base Temple Radial Temple Wash (opaque fallback) */}
-          <div
-            aria-hidden="true"
-            style={{ backgroundImage: "var(--wash-hero)" }}
-            className="pointer-events-none absolute inset-0"
-          />
-
-          {/* Layer 1: Full-bleed Silent Hero Video */}
-          <HeroBackgroundVideo />
-
-          {/* Layer 2: Dark Vignette Contrast Scrim over Video */}
-          <div
-            aria-hidden="true"
-            style={{
-              backgroundImage:
-                "radial-gradient(ellipse at 50% 45%, rgba(15, 8, 8, 0.42) 0%, rgba(15, 8, 8, 0.58) 65%, rgba(15, 8, 8, 0.86) 100%)",
-            }}
-            className="pointer-events-none absolute inset-0"
-          />
-
-          {/* Faint Temple-Stone / Kolam Geometric Line Pattern at 6% */}
-          <div
-            aria-hidden="true"
-            className="temple-pattern pointer-events-none absolute inset-0"
-          />
-
-          {/* Subtle 5% Warm Grain Dot Texture (zero SVG filter CPU cost) */}
-          <div
-            aria-hidden="true"
-            style={{
-              backgroundImage: "radial-gradient(rgba(var(--rgb-cream), 0.25) 0.75px, transparent 0.75px)",
-              backgroundSize: "12px 12px",
-            }}
-            className="pointer-events-none absolute inset-0 opacity-[0.05]"
-          />
-
-          {/* 16 Sparse Atmospheric Ember Dots */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            {HERO_EMBERS.map((ember, idx) => (
-              <span
-                key={idx}
-                style={{
-                  left: ember.left,
-                  top: ember.top,
-                  animationDelay: ember.delay,
-                  backgroundColor: ember.color,
-                }}
-                className="animate-ember absolute h-1.5 w-1.5 rounded-full opacity-55"
-              />
-            ))}
+          {/* Full-Bleed Silent Hero Video Showcase when site opens */}
+          <div className="relative mx-auto aspect-video w-full max-h-[calc(100svh-5.5rem)] overflow-hidden bg-[#090505]">
+            <HeroBackgroundVideo />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[var(--night)] to-transparent"
+            />
           </div>
 
-          <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center">
+          <div className="relative px-4 pt-6 pb-14 sm:px-10 sm:pt-8 sm:pb-20 md:px-16">
+            {/* Temple Radial Wash behind Hero Info */}
+            <div
+              aria-hidden="true"
+              style={{ backgroundImage: "var(--wash-hero)" }}
+              className="pointer-events-none absolute inset-0"
+            />
+
+            {/* Faint Temple-Stone / Kolam Geometric Line Pattern at 6% */}
+            <div
+              aria-hidden="true"
+              className="temple-pattern pointer-events-none absolute inset-0"
+            />
+
+            {/* Subtle 5% Warm Grain Dot Texture (zero SVG filter CPU cost) */}
+            <div
+              aria-hidden="true"
+              style={{
+                backgroundImage: "radial-gradient(rgba(var(--rgb-cream), 0.25) 0.75px, transparent 0.75px)",
+                backgroundSize: "12px 12px",
+              }}
+              className="pointer-events-none absolute inset-0 opacity-[0.05]"
+            />
+
+            {/* 16 Sparse Atmospheric Ember Dots */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              {HERO_EMBERS.map((ember, idx) => (
+                <span
+                  key={idx}
+                  style={{
+                    left: ember.left,
+                    top: ember.top,
+                    animationDelay: ember.delay,
+                    backgroundColor: ember.color,
+                  }}
+                  className="animate-ember absolute h-1.5 w-1.5 rounded-full opacity-55"
+                />
+              ))}
+            </div>
+
+            <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center">
             {/* Ivory Institutional Logo Shelf Pill */}
             <div className="ivory-surface flex flex-wrap items-center justify-center gap-2 rounded-[var(--radius-pill)] border border-[var(--ivory)]/40 bg-[var(--ivory)] px-4 py-1.5 text-xs font-bold text-[var(--ink)] shadow-[var(--shadow-1)]">
               <span>{siteConfig.college}</span>
@@ -377,6 +374,7 @@ export default async function HomePage() {
               <span>About Us</span>
               <ArrowDown className="h-4 w-4 motion-safe:animate-bounce" aria-hidden="true" />
             </a>
+            </div>
           </div>
         </section>
 
