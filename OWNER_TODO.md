@@ -15,7 +15,9 @@ Everything below requires organiser input, credentials, artwork, or written conf
 - [ ] **`PRICING_CUTOVER_AT` & Google Form Export**: Supply exact IST cutover timestamp (`YYYY-MM-DDTHH:mm:ss+05:30`) and export final **Google Form responses CSV** for `entitlement = 'all_events'` legacy import (L2).
 
 ## 3. Content, Events, Venues & Team (L6–L8, L10, P4)
-- [ ] **Events Data & Combined Rulebook PDF**: Supply `/data/rulebook.pdf` (if updating beyond the 22 PDFs in `public/rulebooks/`) and confirm `NEXT_PUBLIC_RULEBOOK_URL` (`Download Rulebook` hides cleanly while unset).
+- [ ] **Registration Deadline Confirmation (`REGISTRATION_DEADLINE_AT`)**: Confirm whether registrations close on **`JAN 15, 2027`** (`2027-01-15T23:59:59+05:30`, current owner update) or **`JAN 10, 2027`** as printed on the poster.
+- [ ] **Events Data & Combined Rulebook PDF**: Supply `/data/rulebook.pdf` (if updating beyond the 22 PDFs in `public/rulebooks/`), supply coordinator contacts for the 6 events without listed contacts (`solo-singing`, `group-singing`, `instrumentals`, `movie-verse`, `the-literary-escape-room`, `the-word-rush`), and optionally compress `solo-singing.pdf`, `group-singing.pdf`, and `instrumentals.pdf` (~4.1 MB each).
+- [ ] **Unverified FAQ Facts (`siteConfig.faqPolicies`)**: Confirm `"open to college students across India"`, `"Valid college ID cards must be carried"`, and Day 1 check-in time/location (`"08:30 AM at the College Entrance"`) before flipping `verified: true`.
 - [ ] **Venues, Photos & Map Coordinates**: Supply campus venue descriptions, photos, and verified `(map_x, map_y)` coordinates for `/explore` interactive campus map (never invented).
 - [ ] **Google Form 5 Export & Coordinator Consent (L10)**: Supply Google Form 5 export for Faculty/Staff & Student Coordinators, confirm exact names/designations (`Nagasivanathan S N`, `Jishnu Dev U K`, `Dr. P. M. Devie`, `Dr. C. Vignesh`), and confirm consent before listing contact details on `/team`.
 - [ ] **Association Name Spelling (L8)**: Confirm `"Shristhi Cultural Association"` vs poster emblem `"SHRISHTI"`.

@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.1.0] - 2026-12-12 (60/30/10 Color Ratio Enforcement & Audit #2 Fixes)
+### Added
+- Automated Playwright 60/30/10 pixel distribution test (`tests/e2e/color-ratio.spec.ts`) enforcing `BASE` `52–70%`, `SUPPORT` `20–38%`, and `ACCENT <= 12%` across `/`, `/events`, `/schedule`, `/register`, `/lookup`, and `/leaderboard` at `375px` and `1440px`.
+- Dedicated `/events/opengraph-image.tsx` and `/events/twitter-image.tsx` (`1200x630` PNG) eliminating 404s on `/events` share image requests.
+- Unauthenticated-access E2E suite in `tests/e2e/p7-hardening.spec.ts` and mocked deadline override/category tests in `src/config/__tests__/site.test.ts`.
+- Complete Audit #2 & Ratio documentation (`docs/AUDIT_2.md`, `docs/RATIO_AUDIT.md`) plus BEFORE/AFTER screenshots (`docs/screens/audit2/`).
+
+### Changed
+- Grouped `:root` TRACES LION palette tokens in `src/styles/globals.css` by `BASE (60%)`, `SUPPORT (30%)`, and `ACCENT (10%)`; downgraded large accent blocks (`Ribbon` -> `--raised`, `HospitalityTabsClient` active tabs -> `--raised` + `--amber`, extra gold CTAs -> `--maroon` / `--cream`), converted `SiteFooter` top band to sole `--maroon` band (`cream on maroon = 8.9:1`), and applied `.cream-surface` balance bands on `/`, `/events`, and `/schedule` with WCAG AA contrast fixes (`FeeScheduleTable`, `Accordion`, `Timeline`, `Chip`, `Input`, `Button`).
+- Centralized `REGISTRATION_DEADLINE_AT` & `PARTICIPANTS_SECTION_MIN` in `src/lib/env.ts` / `src/config/site.ts` (`G1`, `G4`), replaced `"strategy events"` wording in About/Carousel with dynamic cluster names (`G3`), replaced missing combined rulebook QR card with per-event PDF guidance (`G5`), gated unverified FAQ claims behind `faqPolicies` `verified: false` (`G6`), retained `priority` solely on Hero logo (`G7`), added missing FAQ/Hospitality/Maintenance email `CopyButton`s (`G8`), added Pause/Play & keyboard navigation to carousels (`G9`), added `no-store`/`noindex` to `/api/scanner/*` & `/api/dashboard/*` gates, and cleaned remaining export hexes to `DESIGN_PALETTE` (`G10`).
+
 ## [1.0.0] - 2026-12-11 (Master Platform Upgrade P1–P7 Complete)
 ### Added
 - **P1 Foundation**: PostgreSQL `FORCE ROW LEVEL SECURITY` via non-`BYPASSRLS` role `traces_app` across all tables (`drizzle/0001`–`0002`), Better Auth TOTP MFA (`ADMIN_ALLOWLIST_EMAILS`), audit-logged mutations (`audit_log`), Zod env config, and centralized integer-paise pricing (`src/config/pricing.ts`).

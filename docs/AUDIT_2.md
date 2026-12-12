@@ -101,3 +101,41 @@ POST  /api/registrations               -> 410 cc=no-store body='{"error":"Direct
 
 ### I. Operations
 - `docs/RUNBOOK.md` exists covering Vercel Pro vs Hobby notice (no commercial transactions on Hobby), Supabase/Neon pause advisory, `/api/health` monitoring (`GET /api/health -> 200`), `MAINTENANCE_MODE=true` kill switch, `npm run db:backup` / `scripts/db-restore.mjs`, `scripts/load-test.mjs`, and DPDP 90-day purge (`npm run dpdp:purge`).
+
+---
+
+## Step 2 & Step 3 — Fixes Implemented, Verified Metrics & Go/No-Go Checklist
+
+### Fixes Applied (`60/30/10` + `G1–G10`)
+- **`60/30/10` Ratio & Usage Enforcement:** Grouped `src/styles/globals.css` `:root` tokens under `BASE (60%)`, `SUPPORT (30%)`, `ACCENT (10%)` (no token renames); downgraded `Ribbon` (`--raised`), extra gold CTAs (`SiteHeader`, `SiteFooter`, `FloatingFestUtilities`, `HighlightsCarousel`, `About`, `Explore`), and active tabs (`HospitalityTabsClient`); applied sole `--maroon` top band to `SiteFooter`; balanced long routes (`/`, `/events`, `/schedule`) with `.cream-surface` (`--cream` / `--ink`) bands; fixed `.cream-surface` contrast on `Accordion`, `Timeline`, `FeeScheduleTable`, `Chip`, `Input`, and `Button`; enforced CI pixel test `tests/e2e/color-ratio.spec.ts`.
+- **`G1` Single Deadline Config:** Added `REGISTRATION_DEADLINE_AT` (`2027-01-15T23:59:59+05:30`, `TODO(owner)` against poster) and `PARTICIPANTS_SECTION_MIN` (`5`) in `src/lib/env.ts` and dynamic IST resolver/formatter in `src/config/site.ts`.
+- **`G2` Marquee Accessibility:** Confirmed `.group` hover/focus pause, `aria-hidden="true"` clone isolation, and `prefers-reduced-motion` static collapse in `Marquee.tsx`.
+- **`G3` About & Carousel Copy:** Removed `"strategy events"` from Home About copy and `HighlightsCarousel.tsx`; About copy dynamically builds from `formatCategoryList()`.
+- **`G4` Participating Colleges & Leaderboard Threshold:** Gated Home Participating Colleges and `LeaderboardClient` on `>= PARTICIPANTS_SECTION_MIN` (`5`), rendering `"Colleges appear here as registrations open."` while below threshold.
+- **`G5` Combined Rulebook Handling:** Replaced missing combined rulebook QRCard on `/` with a single `"Per-Event Rulebooks (PDF)"` link card pointing to `/events`; kept `FloatingFestUtilities` mobile button synced to `/events` unless `NEXT_PUBLIC_RULEBOOK_URL` is configured.
+- **`G6` Unverified FAQ Policies:** Added `siteConfig.faqPolicies` (`verified: false` flags for `openAcrossIndia`, `collegeIdRequired`, and `checkInTimePlace`) and enforced them across both `src/data/faq.ts` and DB-backed `loadPublicFaqs` (`src/lib/public-data.ts`).
+- **`G7` Logo Sizing & Priority:** Removed `priority` from `SiteHeader` logo (retained `priority` solely on Hero `TracesWordmark`) and constrained Footer `sizes` to `<= 160px`.
+- **`G8` Email Surfaces:** Verified client-assembled `mailto:` link + SSR `[at]` fallback + `CopyButton` across Footer, Home, Contact, FAQ, Hospitality (`contacts` tab), and `MaintenanceScreen`.
+- **`G9` Accessible Carousels:** Added Pause/Play toggle, keyboard `ArrowLeft`/`ArrowRight` navigation, hover/focus auto-advance pause, and polite `aria-live="polite"` slide announcements on `HighlightsCarousel.tsx` and `TeamCarouselClient.tsx`.
+- **`G10` Security, SEO & Exports:** Added `Cache-Control: no-store` and `X-Robots-Tag: noindex, nofollow, noarchive` on `requireAdminApiUser` (`admin-guard.ts`) and `/api/scanner/*` + `/api/dashboard/*` (`src/proxy.ts`); added `/events/opengraph-image.tsx` + `/events/twitter-image.tsx` (200 PNG); replaced legacy hexes in `exports.ts` & `png-raster.ts` with `DESIGN_PALETTE`; deferred `PawTraceGate` and throttled intro canvas RAF on `/`.
+
+### Mobile Lighthouse Comparison (`http://127.0.0.1:3100`, Local Windows Chromium)
+
+| Route | Baseline Perf / Acc / BP / SEO (LCP, TBT) | After Perf / Acc / BP / SEO (LCP, TBT) |
+| --- | --- | --- |
+| `/` | 58 / 100 / 96 / 100 (`3141ms`, `5388ms`) | **66** / **100** / **96** / **100** (`2800ms`, `3188ms`) |
+| `/events` | 71 / 100 / 96 / 100 (`1573ms`, `1974ms`) | **78** / **100** / **96** / **100** (`922ms`, `980ms`) |
+| `/schedule` | 71 / 100 / 96 / 100 (`962ms`, `2262ms`) | **90** / **100** / **96** / **100** (`1159ms`, `404ms`) |
+| `/register` | 70 / 100 / 96 / 100 (`1071ms`, `3186ms`) | **76** / **100** / **96** / **100** (`1052ms`, `1239ms`) |
+| `/lookup` | 69 / 100 / 96 / 69 (`1307ms`, `4194ms`) | **89** / **100** / **96** / **69** (`1044ms`, `434ms`, intentional `noindex`) |
+| `/leaderboard` | 69 / 100 / 96 / 100 (`995ms`, `2590ms`) | **81** / **100** / **96** / **100** (`974ms`, `656ms`) |
+
+*Residual Note:* Local Windows CPU emulation keeps mobile Performance scores between 66–90 (`CLS = 0` on all 6 routes, `Accessibility = 100`, `<= 200 KB gz` first-load JS on `/` verified by Playwright); `/brand/traces-logo.png` (`331 KB`) and `CinematicIntroGate` explain the remaining main-thread work on `/`. Three music rulebook PDFs (`solo-singing.pdf`, `group-singing.pdf`, `instrumentals.pdf`) remain `~4.1 MB` each.
+
+### TEST -> LIVE Payment Gateway Go/No-Go Checklist
+- [ ] **Vercel Pro Plan Confirmed** (Vercel Hobby prohibits commercial fee collection).
+- [ ] **Database Plan & Backup Verified** (`npm run db:backup` snapshot + tested `db-restore.mjs` dry run, Neon/Supabase non-pausing tier).
+- [ ] **Owner-Confirmed Deadline & Pricing Cutover**: `REGISTRATION_DEADLINE_AT` (confirm `JAN 15` vs poster `JAN 10`), `PRICING_CUTOVER_AT` IST timestamp, and `GST_INCLUSIVE`.
+- [ ] **Razorpay Live Keys & Webhook**: First pass full TEST-mode end-to-end QA (`1–4` events ₹531, `5` events ₹610, webhook replay, capacity race, 15m expiry, grandfathered CSV import), then configure LIVE `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, and flip `PAYMENT_MODE=live`.
+- [ ] **Google Form Cutover Complete**: Export legacy Google Form responses -> run admin `/api/admin/legacy-import` (`entitlement='all_events'`) -> freeze Google Form -> set `ENABLE_NEW_REGISTRATION=true` & `ENABLE_PAYMENTS=true`.
+- [ ] **Staff Allowlist & MFA Active**: `ADMIN_ALLOWLIST_EMAILS` configured and all admins enrolled in TOTP MFA (`ADMIN_REQUIRE_MFA=true`).
