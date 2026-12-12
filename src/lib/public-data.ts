@@ -3,7 +3,7 @@ import { asc, desc, eq } from "drizzle-orm";
 import { buildFeeFaqAnswer } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 import { announcementsData, type AnnouncementItem } from "@/data/announcements";
-import { eventsData, type EventItem, type EventLifecycleStatus } from "@/data/events";
+import { eventsData, type EventItem, type EventLifecycleStatus, withCoordinatorPhonePolicy } from "@/data/events";
 import { faqData, type FaqCategory, type FaqEntry } from "@/data/faq";
 import { scheduleData, type ScheduleSlot } from "@/data/schedule";
 import { isDatabaseConfigured } from "@/db";
@@ -116,7 +116,7 @@ async function _loadPublicEvents(): Promise<PublicEventItem[]> {
           (row.rulebookUrl
             ? [{ label: `${row.title} Rulebook`, url: row.rulebookUrl }]
             : undefined),
-        coordinators: staticMatch?.coordinators ?? [],
+        coordinators: withCoordinatorPhonePolicy(staticMatch?.coordinators ?? []),
         feeInr: row.feeInr,
         status: row.eventStatus as EventLifecycleStatus,
         maxParticipants: row.maxParticipants ?? row.maxCapacity ?? null,

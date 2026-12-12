@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Phone, Users } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
+import { withCoordinatorPhonePolicy } from "@/data/events";
 import type { OrganiserMember } from "@/data/team";
 import type { PublicEventItem, PublicStaffProfile } from "@/lib/public-data";
 
@@ -53,10 +54,11 @@ export function TeamCarouselClient({
 
   const eventCoordinators = events.flatMap((ev) => {
     if (ev.coordinators.length > 0) {
-      return ev.coordinators.map((c, idx) => ({
+      return withCoordinatorPhonePolicy(ev.coordinators).map((c, idx) => ({
         id: `${ev.slug}-${idx}`,
         name: c.name,
-        role: `${ev.title}${ev.club ? ` · ${ev.club} Club` : ""}`,
+        role: `${ev.title}${c.role ? ` · ${c.role}` : ""}${ev.club ? ` · ${ev.club} Club` : ""}`,
+        photoUrl: c.photoUrl,
         phone: c.phone,
       }));
     }
@@ -84,6 +86,7 @@ export function TeamCarouselClient({
         role: s.role,
         department: s.department,
         photoUrl: s.photoUrl,
+        phone: s.phone,
       })),
     },
     {
@@ -177,12 +180,16 @@ export function TeamCarouselClient({
                 accentVar="var(--magenta)"
                 className="flex flex-col items-center p-6 text-center"
               >
-                <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-t-full rounded-b-[var(--radius-md)] border border-[var(--blue)]/25 bg-[var(--blue-tint)] text-[var(--blue-text)]">
+                <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-[var(--border-strong)]/40 bg-[var(--blue-tint)] text-[var(--blue-text)] shadow-[var(--shadow-1)]">
                   {m.photoUrl ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
-                    <img src={m.photoUrl} alt={m.name} className="h-full w-full object-cover" />
+                    <img
+                      src={m.photoUrl}
+                      alt={m.name}
+                      className="h-full w-full object-cover object-top"
+                    />
                   ) : (
-                    <Users className="h-7 w-7 text-[var(--blue-text)]" aria-hidden="true" />
+                    <Users className="h-8 w-8 text-[var(--blue-text)]" aria-hidden="true" />
                   )}
                 </div>
                 <Badge tone="paper" className="mt-4">

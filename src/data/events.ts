@@ -23,7 +23,36 @@ export const EVENT_STATUS_LABELS: Record<EventLifecycleStatus, string> = {
 
 export interface EventCoordinator {
   name: string;
-  phone: string;
+  phone?: string;
+  photoUrl?: string;
+  gender?: "male" | "female";
+  role?: string;
+}
+
+/**
+ * Enforces the TRACES event coordinator contact rule:
+ * - Every coordinator keeps their name, photoUrl, gender, and role.
+ * - At most ONE phone number is exposed per event.
+ * - When an event has at least one boy coordinator with a phone number,
+ *   ONLY that first boy coordinator's number is kept and all girls' (and extra boys') numbers are omitted.
+ * - Otherwise (girls-only events), only the first coordinator's number is kept.
+ */
+export function withCoordinatorPhonePolicy(
+  coordinators: readonly EventCoordinator[]
+): EventCoordinator[] {
+  const firstBoyIdx = coordinators.findIndex(
+    (c) => c.gender === "male" && Boolean(c.phone)
+  );
+  const fallbackIdx = coordinators.findIndex((c) => Boolean(c.phone));
+  const selectedIdx = firstBoyIdx !== -1 ? firstBoyIdx : fallbackIdx;
+
+  return coordinators.map((c, idx) => ({
+    name: c.name,
+    photoUrl: c.photoUrl,
+    gender: c.gender,
+    role: c.role,
+    ...(idx === selectedIdx && c.phone ? { phone: c.phone } : {}),
+  }));
 }
 
 export interface EventRulebookLink {
@@ -164,7 +193,26 @@ export const eventsData: EventItem[] = [
       "Energy & Overall Impact (15%)",
     ],
     rulebooks: [{ label: "Dance Events Rulebook", url: "/rulebooks/dance-events.pdf" }],
-    coordinators: [],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Madhumithaa P",
+        phone: "+91 93639 26863",
+        photoUrl: "/coordinators/madhumithaa-p.webp",
+        gender: "female",
+      },
+      {
+        name: "Jifan Jinersha J C",
+        phone: "+91 94891 78700",
+        photoUrl: "/coordinators/jifan-jinersha-jc.webp",
+        gender: "female",
+      },
+      {
+        name: "Valliyammai PL",
+        phone: "+91 86108 95148",
+        photoUrl: "/coordinators/valliyammai-pl.webp",
+        gender: "female",
+      },
+    ]),
     feeInr: 531,
   },
   {
@@ -226,7 +274,26 @@ export const eventsData: EventItem[] = [
       "Energy & Overall Impact (15%)",
     ],
     rulebooks: [{ label: "Dance Events Rulebook", url: "/rulebooks/dance-events.pdf" }],
-    coordinators: [],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Janarthanan G",
+        phone: "+91 88381 25229",
+        photoUrl: "/coordinators/janarthanan-g.webp",
+        gender: "male",
+      },
+      {
+        name: "Uma Parvathi V",
+        phone: "+91 93603 93846",
+        photoUrl: "/coordinators/uma-parvathi-v.webp",
+        gender: "female",
+      },
+      {
+        name: "Gopika V",
+        phone: "+91 93444 91108",
+        photoUrl: "/coordinators/gopika-v.webp",
+        gender: "female",
+      },
+    ]),
     feeInr: 531,
   },
   {
@@ -261,7 +328,26 @@ export const eventsData: EventItem[] = [
       "Stage Presence (15%)",
     ],
     rulebooks: [{ label: "Dance Events Rulebook", url: "/rulebooks/dance-events.pdf" }],
-    coordinators: [],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Venkateshwaran G S",
+        phone: "+91 99409 75286",
+        photoUrl: "/coordinators/venkateshwaran-gs.webp",
+        gender: "male",
+      },
+      {
+        name: "Sri Rajarajeswari P",
+        phone: "+91 94860 05789",
+        photoUrl: "/coordinators/sri-rajarajeswari-p.webp",
+        gender: "female",
+      },
+      {
+        name: "Harsheta V",
+        phone: "+91 83004 57985",
+        photoUrl: "/coordinators/harsheta-v.webp",
+        gender: "female",
+      },
+    ]),
     feeInr: 531,
   },
 
@@ -291,11 +377,32 @@ export const eventsData: EventItem[] = [
       "Exceeding or falling short of the 4–7 minute limit may lead to deduction or disqualification.",
     ],
     rulebooks: [{ label: "One Man Show Rulebook", url: "/rulebooks/one-man-show.pdf" }],
-    coordinators: [
-      { name: "Prajin S", phone: "+91 7604843113" },
-      { name: "Mukesh", phone: "+91 6379749491" },
-      { name: "Jeya Pradeepa P", phone: "+91 8754902561" },
-    ],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Yogeshwaran P",
+        phone: "+91 86103 79445",
+        photoUrl: "/coordinators/yogeshwaran-p.webp",
+        gender: "male",
+      },
+      {
+        name: "Shravan Krisshna E",
+        phone: "+91 78458 20942",
+        photoUrl: "/coordinators/shravan-krisshna-e.webp",
+        gender: "male",
+      },
+      {
+        name: "Jeya Pradeepa P",
+        phone: "+91 87549 02561",
+        photoUrl: "/coordinators/jeya-pradeepa-p.webp",
+        gender: "female",
+      },
+      {
+        name: "Sreemathi R PA",
+        phone: "+91 86676 10063",
+        photoUrl: "/coordinators/sreemathi-rpa.webp",
+        gender: "female",
+      },
+    ]),
     feeInr: 531,
   },
   {
@@ -323,11 +430,38 @@ export const eventsData: EventItem[] = [
       "No profanity, suggestive actions, obscenities, or nudity will be permitted.",
     ],
     rulebooks: [{ label: "UNVOICED Rulebook", url: "/rulebooks/unvoiced.pdf" }],
-    coordinators: [
-      { name: "Prajin S", phone: "+91 7604843113" },
-      { name: "Mukesh", phone: "+91 6379749491" },
-      { name: "Jeya Pradeepa P", phone: "+91 8754902561" },
-    ],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "N. Akshay",
+        phone: "+91 90431 14526",
+        photoUrl: "/coordinators/akshay-n.webp",
+        gender: "male",
+      },
+      {
+        name: "Mohammed Basith B",
+        phone: "+91 63790 80015",
+        photoUrl: "/coordinators/mohammed-basith-b.webp",
+        gender: "male",
+      },
+      {
+        name: "Shrimathi V",
+        phone: "+91 75488 17210",
+        photoUrl: "/coordinators/shrimathi-v.webp",
+        gender: "female",
+      },
+      {
+        name: "Hasvani K",
+        phone: "+91 84899 85069",
+        photoUrl: "/coordinators/hasvani-k.webp",
+        gender: "female",
+      },
+      {
+        name: "Yogalakshmi M",
+        phone: "+91 63821 17712",
+        photoUrl: "/coordinators/yogalakshmi-m.webp",
+        gender: "female",
+      },
+    ]),
     feeInr: 531,
   },
   {
@@ -355,14 +489,45 @@ export const eventsData: EventItem[] = [
       "Fire, water, and breaking glass demonstrations are not permitted on stage.",
     ],
     rulebooks: [{ label: "TALETRIX Drama Rulebook", url: "/rulebooks/taletrix-drama.pdf" }],
-    coordinators: [
-      { name: "Prajin S", phone: "+91 7604843113" },
-      { name: "Jishnu Dev U K", phone: "+91 9489879319" },
-      { name: "Mukesh", phone: "+91 6379749491" },
-      { name: "Jeya Pradeepa P", phone: "+91 8754902561" },
-      { name: "Dinesh Kumaran K", phone: "+91 6381141553" },
-      { name: "Akshay N", phone: "+91 9043114526" },
-    ],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Prajin S",
+        phone: "+91 76048 43113",
+        photoUrl: "/coordinators/prajin-s.webp",
+        gender: "male",
+        role: "Dramatics",
+      },
+      {
+        name: "Dinesh Kumaran K",
+        phone: "+91 63811 41553",
+        photoUrl: "/coordinators/dinesh-kumaran-k.webp",
+        gender: "male",
+      },
+      {
+        name: "Hariharan M",
+        phone: "+91 86087 93848",
+        photoUrl: "/coordinators/hariharan-m.webp",
+        gender: "male",
+      },
+      {
+        name: "Dharshini P",
+        phone: "+91 72002 38292",
+        photoUrl: "/coordinators/dharshini-p.webp",
+        gender: "female",
+      },
+      {
+        name: "Janani G M",
+        phone: "+91 94880 55950",
+        photoUrl: "/coordinators/janani-gm.webp",
+        gender: "female",
+      },
+      {
+        name: "Nishalee R",
+        phone: "+91 76048 85492",
+        photoUrl: "/coordinators/nishalee-r.webp",
+        gender: "female",
+      },
+    ]),
     feeInr: 531,
   },
 
@@ -398,7 +563,20 @@ export const eventsData: EventItem[] = [
       "Clarity of concept explanation",
     ],
     rulebooks: [{ label: "Face Painting Rulebook", url: "/rulebooks/face-painting.pdf" }],
-    coordinators: [],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Vennila P",
+        phone: "+91 93846 74727",
+        photoUrl: "/coordinators/vennila-p.webp",
+        gender: "female",
+      },
+      {
+        name: "Manasha S",
+        phone: "+91 80986 60322",
+        photoUrl: "/coordinators/manasha-s.webp",
+        gender: "female",
+      },
+    ]),
     feeInr: 531,
   },
   {
@@ -429,10 +607,20 @@ export const eventsData: EventItem[] = [
       "Relevance of the 3-photo sequence to the given phrase",
     ],
     rulebooks: [{ label: "3 Pic Story Rulebook", url: "/rulebooks/3-pic-story.pdf" }],
-    coordinators: [
-      { name: "Rakshith Manimaran", phone: "+91 63835 99511" },
-      { name: "Hariraghavi", phone: "+91 90807 56927" },
-    ],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Rakshith Manimaran",
+        phone: "+91 63835 99511",
+        photoUrl: "/coordinators/rakshith-manimaran.webp",
+        gender: "male",
+      },
+      {
+        name: "Hariraghavi S",
+        phone: "+91 90807 56927",
+        photoUrl: "/coordinators/hariraghavi-s.webp",
+        gender: "female",
+      },
+    ]),
     feeInr: 531,
   },
   {
@@ -491,7 +679,20 @@ export const eventsData: EventItem[] = [
       "Overall impression",
     ],
     rulebooks: [{ label: "Wall Painting Rulebook", url: "/rulebooks/wall-painting.pdf" }],
-    coordinators: [],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Shravandhika J",
+        phone: "+91 87785 75681",
+        photoUrl: "/coordinators/shravandhika-j.webp",
+        gender: "female",
+      },
+      {
+        name: "Nagarani P B",
+        phone: "+91 99426 58398",
+        photoUrl: "/coordinators/nagarani-pb.webp",
+        gender: "female",
+      },
+    ]),
     feeInr: 531,
   },
   {
@@ -522,10 +723,20 @@ export const eventsData: EventItem[] = [
       "Technical quality (focus, exposure, lighting, sharpness)",
     ],
     rulebooks: [{ label: "Symmetry Rulebook", url: "/rulebooks/symmetry.pdf" }],
-    coordinators: [
-      { name: "Abilash Sankar", phone: "+91 86081 68706" },
-      { name: "Sundar Srinath K", phone: "+91 63794 75654" },
-    ],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Sundar Srinath K",
+        phone: "+91 63794 75654",
+        photoUrl: "/coordinators/sundar-srinath-k.webp",
+        gender: "male",
+      },
+      {
+        name: "Abilash S",
+        phone: "+91 86081 68706",
+        photoUrl: "/coordinators/abilash-s.webp",
+        gender: "male",
+      },
+    ]),
     feeInr: 531,
   },
   {
@@ -558,7 +769,14 @@ export const eventsData: EventItem[] = [
       "Editing",
     ],
     rulebooks: [{ label: "Frame by Frame Rulebook", url: "/rulebooks/frame-by-frame.pdf" }],
-    coordinators: [],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Harivardhan S",
+        phone: "+91 78100 64759",
+        photoUrl: "/coordinators/harivardhan-s.webp",
+        gender: "male",
+      },
+    ]),
     feeInr: 531,
   },
   {
@@ -591,7 +809,14 @@ export const eventsData: EventItem[] = [
       "Time management & presentation",
     ],
     rulebooks: [{ label: "Paper Dressing Rulebook", url: "/rulebooks/paper-dressing.pdf" }],
-    coordinators: [],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Mohammed Sameer",
+        phone: "+91 63857 74085",
+        photoUrl: "/coordinators/mohammed-sameer.webp",
+        gender: "male",
+      },
+    ]),
     feeInr: 531,
   },
 
@@ -654,7 +879,20 @@ export const eventsData: EventItem[] = [
     rulebooks: [
       { label: "சொற்போர் (Speech Rulebook)", url: "/rulebooks/tamil-sorpor-speech.pdf" },
     ],
-    coordinators: [],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "அறிவானந்தபாண்டியன் அ",
+        phone: "+91 93458 98941",
+        photoUrl: "/coordinators/arivananthapandian-a.webp",
+        gender: "male",
+      },
+      {
+        name: "Venu Prasath M",
+        phone: "+91 93608 81431",
+        photoUrl: "/coordinators/venu-prasath-m.webp",
+        gender: "male",
+      },
+    ]),
     feeInr: 531,
   },
   {
@@ -708,7 +946,22 @@ export const eventsData: EventItem[] = [
       { label: "நற்றமிழ் நவில் (Pure Tamil Dialogue)", url: "/rulebooks/tamil-natramil-navil.pdf" },
       { label: "தமிழோடு விளையாடு (Tamil Quiz)", url: "/rulebooks/tamil-tamilodu-vilayadu.pdf" },
     ],
-    coordinators: [],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Kayalvizhi M",
+        phone: "+91 89460 81164",
+        photoUrl: "/coordinators/kayalvizhi-m.webp",
+        gender: "female",
+        role: "கவிப்போமா",
+      },
+      {
+        name: "Gopika R",
+        phone: "+91 93443 69361",
+        photoUrl: "/coordinators/gopika-r.webp",
+        gender: "female",
+        role: "தமிழோடு விளையாடு",
+      },
+    ]),
     feeInr: 531,
   },
 
@@ -738,7 +991,14 @@ export const eventsData: EventItem[] = [
     rulebooks: [
       { label: "Think Like Eleven Rulebook", url: "/rulebooks/think-like-eleven.pdf" },
     ],
-    coordinators: [],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Rithiyga S",
+        phone: "+91 86374 66092",
+        photoUrl: "/coordinators/rithiyga-s.webp",
+        gender: "female",
+      },
+    ]),
     feeInr: 531,
   },
   {
@@ -764,7 +1024,14 @@ export const eventsData: EventItem[] = [
       "Special rounds include Double or Nothing, Jackpot X, and Final X; mobile phones are prohibited.",
     ],
     rulebooks: [{ label: "Connect X Rulebook", url: "/rulebooks/connect-x.pdf" }],
-    coordinators: [],
+    coordinators: withCoordinatorPhonePolicy([
+      {
+        name: "Prakatheswar A",
+        phone: "+91 77088 64433",
+        photoUrl: "/coordinators/prakatheswar-a.webp",
+        gender: "male",
+      },
+    ]),
     feeInr: 531,
   },
 ];

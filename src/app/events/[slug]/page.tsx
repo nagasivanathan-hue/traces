@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -382,16 +383,41 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
               </h2>
               {event.coordinators.length > 0 ? (
                 <ul className="mt-4 space-y-3 text-sm">
-                  {event.coordinators.map((coord) => (
-                    <li key={coord.phone} className="space-y-0.5">
-                      <p className="font-bold text-[var(--text)]">{coord.name}</p>
-                      <a
-                        href={`tel:${coord.phone.replace(/\s+/g, "")}`}
-                        className="inline-flex items-center gap-1.5 text-[var(--blue-text)] hover:underline"
-                      >
-                        <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{coord.phone}</span>
-                      </a>
+                  {event.coordinators.map((coord, idx) => (
+                    <li
+                      key={`${coord.name}-${idx}`}
+                      className="flex items-center gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-card)]/60 p-2.5"
+                    >
+                      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full border border-[var(--border-strong)]/40 bg-[var(--raised)]">
+                        {coord.photoUrl ? (
+                          <Image
+                            src={coord.photoUrl}
+                            alt={coord.name}
+                            fill
+                            sizes="56px"
+                            className="object-cover object-top"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-[var(--gold)]">
+                            <Users className="h-5 w-5" aria-hidden="true" />
+                          </div>
+                        )}
+                      </div>
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="truncate font-bold text-[var(--text)]">{coord.name}</p>
+                        {coord.role ? (
+                          <p className="text-xs text-[var(--text-muted)]">{coord.role}</p>
+                        ) : null}
+                        {coord.phone ? (
+                          <a
+                            href={`tel:${coord.phone.replace(/\s+/g, "")}`}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--blue-text)] hover:underline"
+                          >
+                            <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{coord.phone}</span>
+                          </a>
+                        ) : null}
+                      </div>
                     </li>
                   ))}
                 </ul>

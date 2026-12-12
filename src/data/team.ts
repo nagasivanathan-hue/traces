@@ -5,6 +5,7 @@ export interface OrganiserMember {
   group?: "Faculty Coordinators" | "Students in Charge";
   department?: string;
   photoUrl?: string;
+  phone?: string;
   instagramHandle?: string;
 }
 
@@ -32,5 +33,13 @@ export const teamData: OrganiserMember[] = [
     name: "Jishnu Dev U K",
     role: "Student Coordinator", // TODO(owner): confirm exact spelling & designation
     group: "Students in Charge",
+  },
+  {
+    id: "student-kiran-kishore",
+    name: "K. Kiran Kishore",
+    role: "Student Coordinator · TRACES",
+    group: "Students in Charge",
+    photoUrl: "/coordinators/kiran-kishore.webp",
+    phone: "+91 63798 53363",
   },
 ];
