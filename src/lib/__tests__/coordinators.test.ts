@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { eventsData, withCoordinatorPhonePolicy } from "@/data/events";
+import { eventsData, sortEventsByTitle, withCoordinatorPhonePolicy } from "@/data/events";
 import { teamData } from "@/data/team";
 
 describe("Event coordinator photos & phone visibility policy", () => {
@@ -54,5 +54,28 @@ describe("Event coordinator photos & phone visibility policy", () => {
         expect(fs.existsSync(filePath), `Missing team photo: ${filePath}`).toBe(true);
       }
     }
+  });
+
+  it("sorts competition coordinator events alphabetically by title", () => {
+    const sorted = sortEventsByTitle(eventsData.filter((e) => e.coordinators.length > 0));
+    const titles = sorted.map((e) => e.title);
+    expect(titles).toEqual([
+      "3 Pic Story",
+      "Connect X",
+      "DYNAMIX",
+      "Face Painting",
+      "Frame by Frame",
+      "GROOVEX",
+      "One Man Show",
+      "Paper Dressing",
+      "Symmetry",
+      "TALETRIX",
+      "TARANG",
+      "Think Like Eleven",
+      "UNVOICED",
+      "Wall Painting",
+      "கவியரங்கம்",
+      "மண் வாசனை",
+    ]);
   });
 });

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Phone, Users } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
-import { withCoordinatorPhonePolicy } from "@/data/events";
+import { sortEventsByTitle, withCoordinatorPhonePolicy } from "@/data/events";
 import type { OrganiserMember } from "@/data/team";
 import type { PublicEventItem, PublicStaffProfile } from "@/lib/public-data";
 
@@ -52,7 +52,7 @@ export function TeamCarouselClient({
           photoUrl: f.photoUrl,
         }));
 
-  const eventCoordinators = events.flatMap((ev) => {
+  const eventCoordinators = sortEventsByTitle(events).flatMap((ev) => {
     if (ev.coordinators.length > 0) {
       return withCoordinatorPhonePolicy(ev.coordinators).map((c, idx) => ({
         id: `${ev.slug}-${idx}`,

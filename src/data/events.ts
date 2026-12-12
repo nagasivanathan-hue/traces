@@ -1036,6 +1036,12 @@ export const eventsData: EventItem[] = [
   },
 ];
 
+export function sortEventsByTitle<T extends Pick<EventItem, "title">>(events: readonly T[]): T[] {
+  return [...events].sort((a, b) =>
+    a.title.localeCompare(b.title, "en", { sensitivity: "base", numeric: true })
+  );
+}
+
 export function getEventsCountByCategory(): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const ev of eventsData) {
