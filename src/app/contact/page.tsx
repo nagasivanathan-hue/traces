@@ -157,10 +157,20 @@ export default function ContactPage() {
                 {students.map((member) => (
                   <li
                     key={member.id}
-                    className="rounded-[var(--radius-md)] bg-[var(--bg-alt)] px-4 py-3"
+                    className="flex items-center gap-3 rounded-[var(--radius-md)] bg-[var(--bg-alt)] px-4 py-3"
                   >
-                    <p className="font-bold text-[var(--text)]">{member.name}</p>
-                    <p className="text-xs text-[var(--text-muted)]">{member.role}</p>
+                    {member.photoUrl ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={member.photoUrl}
+                        alt={member.name}
+                        className="h-11 w-11 shrink-0 rounded-full border border-[var(--border-strong)]/40 object-cover object-top"
+                      />
+                    ) : null}
+                    <div>
+                      <p className="font-bold text-[var(--text)]">{member.name}</p>
+                      <p className="text-xs text-[var(--text-muted)]">{member.role}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
