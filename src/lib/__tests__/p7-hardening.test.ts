@@ -11,11 +11,11 @@ describe("P7 Deadline, Non-IST Timezone, SEO Offer & DPDP Retention Hardening", 
     vi.unstubAllEnvs();
   });
 
-  it("enforces exact 10 Jan 2027 23:59:59 IST registration cutoff regardless of system TZ", () => {
-    // 23:59:58 IST = 18:29:58 UTC on 2027-01-10
-    const oneSecondBefore = new Date("2027-01-10T18:29:58Z");
-    // 00:00:01 IST (Jan 11) = 18:30:01 UTC on 2027-01-10
-    const oneSecondAfter = new Date("2027-01-10T18:30:01Z");
+  it("enforces exact 15 Jan 2027 23:59:59 IST registration cutoff regardless of system TZ", () => {
+    // 23:59:58 IST = 18:29:58 UTC on 2027-01-15
+    const oneSecondBefore = new Date("2027-01-15T18:29:58Z");
+    // 00:00:01 IST (Jan 16) = 18:30:01 UTC on 2027-01-15
+    const oneSecondAfter = new Date("2027-01-15T18:30:01Z");
 
     expect(isRegistrationClosed(oneSecondBefore)).toBe(false);
     expect(isRegistrationClosed(oneSecondAfter)).toBe(true);
@@ -42,7 +42,7 @@ describe("P7 Deadline, Non-IST Timezone, SEO Offer & DPDP Retention Hardening", 
 
   it("builds Festival & Event JSON-LD with pricing.ts Offer and dynamic deadline availability", () => {
     const beforeDeadline = new Date("2027-01-05T10:00:00+05:30");
-    const afterDeadline = new Date("2027-01-15T10:00:00+05:30");
+    const afterDeadline = new Date("2027-01-16T10:00:00+05:30");
 
     const openFest = buildFestivalEventJsonLd(beforeDeadline);
     expect(openFest.offers).toMatchObject({

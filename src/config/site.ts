@@ -68,8 +68,8 @@ export const siteConfig = {
     note: buildFeeShortLine(process.env.GST_INCLUSIVE === "true"),
   },
   registrationDeadline: {
-    iso: "2027-01-10T23:59:59+05:30",
-    display: "JAN 10, 2027",
+    iso: "2027-01-15T23:59:59+05:30",
+    display: "JAN 15, 2027",
     overrideClosed: false as boolean | undefined,
   },
   urls: {

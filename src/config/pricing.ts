@@ -150,7 +150,7 @@ export function buildFeeFaqAnswer(gstInclusive = false): string {
   const rows = buildFeeScheduleRows();
   const tableSummary = rows.map((r) => `${r.label}: ${r.totalFormatted}`).join(" · ");
   const gstNote = gstInclusive ? " (inclusive of GST)" : "";
-  return `The registration fee is ${base}${gstNote}, which covers up to ${INCLUDED_EVENTS} events. Each additional event beyond four costs ${extra}. Tiered schedule — ${tableSummary}. Pay once, online, before 10 January 2027.`;
+  return `The registration fee is ${base}${gstNote}, which covers up to ${INCLUDED_EVENTS} events. Each additional event beyond four costs ${extra}. Tiered schedule — ${tableSummary}. Pay once, online, before 15 January 2027.`;
 }
 
 export interface FeeScheduleRow {

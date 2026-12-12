@@ -32,19 +32,19 @@ describe("siteConfig & helpers", () => {
   });
 
   it("evaluates registration deadline accurately in IST and UTC equivalents", () => {
-    expect(isRegistrationClosed(new Date("2027-01-10T23:59:59+05:30"))).toBe(false);
-    expect(isRegistrationClosed(new Date("2027-01-11T00:00:00+05:30"))).toBe(true);
-    // Equivalent UTC instant for 2027-01-10 23:59:59 IST is 18:29:59Z
-    expect(isRegistrationClosed(new Date("2027-01-10T18:29:59Z"))).toBe(false);
-    expect(isRegistrationClosed(new Date("2027-01-10T18:30:00Z"))).toBe(true);
+    expect(isRegistrationClosed(new Date("2027-01-15T23:59:59+05:30"))).toBe(false);
+    expect(isRegistrationClosed(new Date("2027-01-16T00:00:00+05:30"))).toBe(true);
+    // Equivalent UTC instant for 2027-01-15 23:59:59 IST is 18:29:59Z
+    expect(isRegistrationClosed(new Date("2027-01-15T18:29:59Z"))).toBe(false);
+    expect(isRegistrationClosed(new Date("2027-01-15T18:30:00Z"))).toBe(true);
   });
 
   it("responds to mocked system clock across the registration deadline", () => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date("2027-01-10T18:00:00Z"));
+    vi.setSystemTime(new Date("2027-01-15T18:00:00Z"));
     expect(isRegistrationClosed()).toBe(false);
 
-    vi.setSystemTime(new Date("2027-01-10T19:00:00Z"));
+    vi.setSystemTime(new Date("2027-01-15T19:00:00Z"));
     expect(isRegistrationClosed()).toBe(true);
   });
 
