@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { RotateCcw } from "lucide-react";
-import { Mascot } from "@/components/graphics";
+import { HandPrint } from "@/components/graphics";
 import { Button } from "@/components/ui";
 
 export default function ErrorBoundary({
@@ -19,8 +19,8 @@ export default function ErrorBoundary({
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-6 py-16">
       <div className="max-w-md rounded-[var(--radius-lg)] border border-[var(--red)]/45 bg-[var(--surface-card)] p-8 text-center shadow-[var(--shadow-3)]">
-        <div className="mx-auto mb-4 flex justify-center">
-          <Mascot variant="expr-4" size="md" decorative />
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--raised)] text-[var(--red)]">
+          <HandPrint className="h-8 w-8" />
         </div>
         <h1 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
           Something smudged on this page

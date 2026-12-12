@@ -7,10 +7,8 @@ export function MaintenanceScreen() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[var(--bg)] px-4 py-16">
       <Card className="max-w-xl p-8 text-center sm:p-10">
-        <div className="mx-auto mb-5 inline-block rounded-[var(--radius-md)] bg-[var(--ivory)] px-5 py-2">
-          <div className="w-40">
-            <TracesWordmark textured={false} />
-          </div>
+        <div className="mx-auto mb-5 inline-block w-40">
+          <TracesWordmark textured={false} />
         </div>
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--raised)] text-[var(--magenta-text)]">
           <HandPrint className="h-8 w-8" />

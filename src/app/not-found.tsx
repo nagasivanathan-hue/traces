@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { FolkBorder, Mascot, TracesWordmark } from "@/components/graphics";
+import { FolkBorder, HandPrint, TracesWordmark } from "@/components/graphics";
 
 export default function NotFound() {
   return (
@@ -13,13 +13,11 @@ export default function NotFound() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-xl rounded-[var(--radius-lg)] border border-[var(--border-strong)]/40 bg-[var(--surface-card)] p-8 text-center shadow-[var(--shadow-3)] sm:p-12">
-        <div className="mx-auto mb-6 inline-block rounded-[var(--radius-md)] bg-[var(--ivory)] px-5 py-2.5">
-          <div className="w-40">
-            <TracesWordmark sizes="160px" />
-          </div>
+        <div className="mx-auto mb-6 inline-block w-40">
+          <TracesWordmark sizes="160px" />
         </div>
-        <div className="mx-auto mb-4 flex justify-center">
-          <Mascot variant="expr-4" size="md" decorative />
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--raised)] text-[var(--gold)]">
+          <HandPrint className="h-8 w-8" />
         </div>
         <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-widest text-[var(--aqua)] uppercase">
           Error 404

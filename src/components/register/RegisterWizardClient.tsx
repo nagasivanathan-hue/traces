@@ -14,7 +14,6 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { Mascot } from "@/components/graphics";
 import { Badge, Card, Chip, Input, useToast } from "@/components/ui";
 import {
   BASE_FEE_PAISE,
@@ -906,14 +905,11 @@ export function RegisterWizardClient({
 
       {step === 4 && confirmation ? (
         <Card accentVar="var(--teal)" className="space-y-6 p-6 sm:p-8">
-          <div className="flex flex-wrap items-center gap-4">
-            <Mascot variant="expr-3" size="sm" decorative />
-            <div className="flex items-center gap-2 text-[var(--aqua)]">
-              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-              <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
-                Registration Confirmed!
-              </h2>
-            </div>
+          <div className="flex items-center gap-2 text-[var(--aqua)]">
+            <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
+              Registration Confirmed!
+            </h2>
           </div>
 
           <div className="rounded-[var(--radius-md)] border border-[var(--blue)]/25 bg-[var(--blue-tint)] p-5">

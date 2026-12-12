@@ -84,7 +84,7 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
             aria-label={`${siteConfig.name} 2027 Home`}
             className="flex min-w-0 shrink items-center gap-2 rounded-[var(--radius-md)] px-1 py-1 transition-colors"
           >
-            <div className="w-[104px] max-w-full rounded-[var(--radius-sm)] bg-[var(--ivory)] px-2 py-1 sm:w-28">
+            <div className="w-[104px] max-w-full sm:w-28">
               <TracesWordmark priority textured={false} sizes="112px" label={`${siteConfig.name} 2027`} />
             </div>
             <span className="hidden rounded-[var(--radius-pill)] border border-[var(--border-strong)]/50 bg-[var(--raised)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--ivory)] sm:inline-block">

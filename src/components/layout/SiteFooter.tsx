@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
-import { FolkBorder, InstagramIcon, Mascot, TracesWordmark } from "@/components/graphics";
+import { FolkBorder, InstagramIcon, TracesWordmark } from "@/components/graphics";
 import { ReplayIntroButton } from "@/components/home/ReplayIntroButton";
 import { CopyButton, EmailAddress, Marquee } from "@/components/ui";
 import { getVerifiedAccreditations, siteConfig } from "@/config/site";
@@ -46,16 +46,13 @@ export function SiteFooter({
       <div className="relative z-10 mx-auto max-w-6xl px-4 py-12 sm:px-8 sm:py-16">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="min-w-0 md:col-span-5">
-            <div className="flex items-center gap-3">
-              <Mascot variant="head" size="sm" decorative />
-              <div className="w-40">
-                <TracesWordmark
-                  variant="reversed"
-                  textured={false}
-                  sizes="160px"
-                  label={`${siteConfig.name} 2027`}
-                />
-              </div>
+            <div className="w-40">
+              <TracesWordmark
+                variant="reversed"
+                textured={false}
+                sizes="160px"
+                label={`${siteConfig.name} 2027`}
+              />
             </div>
             <p className="mt-4 text-sm font-bold text-[var(--ivory)]">
               {siteConfig.presentedBy}

@@ -54,7 +54,7 @@ test.describe("P6 — TRACES LION Theme, Mascot & Ruined-Temple Intro", () => {
     expect(ogRes.headers()["content-type"]).toContain("image/png");
   });
 
-  test("cream logo shelf, mascot variants, and amber paw-trace rules render without broken media", async ({
+  test("transparent logo renders without white/cream wrapper, character mascot is removed, and no broken media", async ({
     page,
   }) => {
     await page.goto("/");
@@ -64,18 +64,25 @@ test.describe("P6 — TRACES LION Theme, Mascot & Ruined-Temple Intro", () => {
     // --cream (#F6E7C8) = rgb(246, 231, 200)
     expect(bg).toBe("rgb(246, 231, 200)");
 
-    // Hero mascot crest + footer head mascot present without broken <img> elements
+    // Hero & footer wordmarks sit directly on transparent containers (no white/cream box)
+    const heroLogoParentBg = await page
+      .locator("main img[alt='TRACES']")
+      .first()
+      .evaluate((el) => getComputedStyle(el.parentElement!).backgroundColor);
+    expect(heroLogoParentBg).toBe("rgba(0, 0, 0, 0)");
+
+    // Character mascot is removed across pages
     const mascotCount = await page.locator("[data-mascot-variant]").count();
-    expect(mascotCount).toBeGreaterThanOrEqual(2);
+    expect(mascotCount).toBe(0);
     const brokenImgs = await page.evaluate(() =>
       Array.from(document.images).filter((img) => img.complete && img.naturalWidth === 0).length
     );
     expect(brokenImgs).toBe(0);
 
-    // 404 renders lion mascot + "This trace has faded" copy
+    // 404 renders "This trace has faded" copy without character mascot
     await page.goto("/this-route-should-not-exist-p6");
     await expect(page.getByRole("heading", { name: /This trace has faded/i })).toBeVisible();
-    await expect(page.locator("[data-mascot-variant='expr-4']")).toBeVisible();
+    expect(await page.locator("[data-mascot-variant]").count()).toBe(0);
   });
 
   test("ruined-temple intro plays via ?replay=1, counts down 05->01, keeps audio OFF default, skips cleanly, and suppresses under reduced motion", async ({

@@ -3,7 +3,6 @@
 import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, ChevronUp, Minus, Sparkles, Trophy } from "lucide-react";
-import { Mascot } from "@/components/graphics";
 import { Badge, Card, EmptyState, Input } from "@/components/ui";
 import type { RankedCollegeStanding } from "@/lib/leaderboard";
 
@@ -83,7 +82,9 @@ export function LeaderboardClient({ standings }: { standings: RankedCollegeStand
       {leader ? (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-md)] border border-[var(--amber)]/35 bg-[var(--raised)] px-5 py-4">
           <div className="flex items-center gap-4">
-            <Mascot variant="expr-2" size="sm" decorative />
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--amber)]/15 text-[var(--gold)]">
+              <Trophy className="h-5 w-5" aria-hidden="true" />
+            </div>
             <div>
               <p className="font-mono text-[11px] font-bold tracking-wider text-[var(--gold)] uppercase">
                 Current Overall Leader

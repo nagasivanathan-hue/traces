@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { mascotConfig } from "@/config/mascot";
 import { cn } from "@/lib/cn";
 
 export interface TracesWordmarkProps {
@@ -13,29 +12,21 @@ export interface TracesWordmarkProps {
 }
 
 /**
- * Official TRACES wordmark.
- * Defaults to /public/brand/traces-logo.png (BRAND_WORDMARK='poster').
- * Uses /public/brand/traces-wordmark-lion.png when brandWordmark='lion' and the owner cutout is supplied.
+ * Official transparent TRACES wordmark (/public/brand/traces-logo.png).
  */
 export function TracesWordmark({
   variant = "color",
-  brandWordmark = "poster",
   className,
   label = "TRACES",
   priority = false,
   sizes = "(max-width: 640px) 92vw, (max-width: 1024px) 640px, 768px",
 }: TracesWordmarkProps) {
-  const useLionAsset = brandWordmark === "lion" && mascotConfig.wordmarkLion.available;
-  const src = useLionAsset ? mascotConfig.wordmarkLion.src : "/brand/traces-logo.png";
-  const width = useLionAsset ? mascotConfig.wordmarkLion.width : 1024;
-  const height = useLionAsset ? mascotConfig.wordmarkLion.height : 341;
-
   return (
     <Image
-      src={src}
+      src="/brand/traces-logo.png"
       alt={label}
-      width={width}
-      height={height}
+      width={1024}
+      height={341}
       priority={priority}
       sizes={sizes}
       className={cn(

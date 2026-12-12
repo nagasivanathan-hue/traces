@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Script from "next/script";
-import { Calendar, Lock, LogOut, MapPin, Search } from "lucide-react";
-import { Mascot } from "@/components/graphics";
+import { AlertCircle, Calendar, Lock, LogOut, MapPin, Search } from "lucide-react";
 import { DigitalPassCard, type DigitalPassData } from "@/components/pass/DigitalPassCard";
 import { Badge, Card, Input, useToast } from "@/components/ui";
 
@@ -183,8 +182,8 @@ export function LookupClient({
       ) : null}
 
       {errorMsg ? (
-        <Card accentVar="var(--crimson)" className="flex items-center gap-4 p-5">
-          <Mascot variant="expr-5" size="sm" decorative />
+        <Card accentVar="var(--crimson)" className="flex items-center gap-3 p-5">
+          <AlertCircle className="h-5 w-5 shrink-0 text-[var(--red)]" aria-hidden="true" />
           <p className="text-sm font-semibold text-[var(--red)]">{errorMsg}</p>
         </Card>
       ) : null}

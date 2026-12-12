@@ -1,10 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { Sparkles, Volume2, VolumeX, X } from "lucide-react";
-import { Mascot } from "@/components/graphics";
-import { mascotConfig } from "@/config/mascot";
 import { siteConfig } from "@/config/site";
 import { LION_PALETTE } from "@/lib/contrast";
 import { INTRO_STORAGE_KEY } from "./introUtils";
@@ -178,18 +175,6 @@ export function CinematicIntroOverlay({
         exiting ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      {/* Layer 1: Temple Stone Hall Backdrop (owner scene.webp when supplied, else architectural parallax silhouette) */}
-      {mascotConfig.intro.sceneAvailable ? (
-        <Image
-          src={mascotConfig.intro.sceneSrc}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="pointer-events-none object-cover opacity-50"
-        />
-      ) : null}
-
       {/* Layer 2: Temple radial amber glow & shafts of warm light */}
       <div
         aria-hidden="true"
@@ -242,22 +227,6 @@ export function CinematicIntroOverlay({
           <rect x="242" y="255" width="156" height="65" fill="var(--raised)" />
           <rect x="268" y="215" width="104" height="40" fill="var(--raised)" />
         </svg>
-        {mascotConfig.intro.lionThroneAvailable ? (
-          <div className="pointer-events-none absolute bottom-0 left-1/2 h-[48vh] max-h-[400px] w-64 -translate-x-1/2 opacity-90">
-            <Image
-              src={mascotConfig.intro.lionThroneSrc}
-              alt=""
-              fill
-              priority
-              sizes="256px"
-              className="object-contain object-bottom drop-shadow-[0_14px_32px_rgba(227,154,45,0.4)]"
-            />
-          </div>
-        ) : (
-          <div className="absolute bottom-24 opacity-45">
-            <Mascot variant="full" size="hero" decorative />
-          </div>
-        )}
       </div>
 
       {/* Top Bar: Sound OFF default + Skip Intro */}

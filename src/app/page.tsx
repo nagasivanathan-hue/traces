@@ -21,7 +21,6 @@ import {
   BrushStroke,
   FolkBorder,
   InstagramIcon,
-  Mascot,
   PaintBlob,
   TornEdge,
   TracesWordmark,
@@ -238,19 +237,10 @@ export default async function HomePage() {
               {siteConfig.presentedBy} Presents
             </p>
 
-            <div className="mt-4 flex w-full max-w-4xl flex-col items-center justify-center gap-5 md:flex-row">
+            <div className="mt-4 flex w-full max-w-4xl flex-col items-center justify-center gap-5">
               <HeroIntro>
-                <div className="flex flex-col items-center gap-5 sm:flex-row">
-                  <Mascot
-                    variant="full"
-                    size="hero"
-                    decorative
-                    priority
-                    className="shrink-0"
-                  />
-                  <div className="w-full max-w-2xl rounded-[var(--radius-xl)] bg-[var(--ivory)]/95 px-6 py-4 shadow-[var(--glow-magenta)] sm:px-9 sm:py-5">
-                    <TracesWordmark priority brandWordmark={flags.brandWordmark} />
-                  </div>
+                <div className="w-full max-w-2xl px-2 drop-shadow-[0_10px_28px_rgba(255,45,155,0.22)]">
+                  <TracesWordmark priority brandWordmark={flags.brandWordmark} />
                 </div>
               </HeroIntro>
             </div>
