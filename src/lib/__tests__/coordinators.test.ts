@@ -56,11 +56,10 @@ describe("Event coordinator photos & phone visibility policy", () => {
     }
   });
 
-  it("sorts competition coordinator events alphabetically by title", () => {
+  it("sorts competition coordinator events alphabetically by title with numbers last", () => {
     const sorted = sortEventsByTitle(eventsData.filter((e) => e.coordinators.length > 0));
     const titles = sorted.map((e) => e.title);
     expect(titles).toEqual([
-      "3 Pic Story",
       "Connect X",
       "DYNAMIX",
       "Face Painting",
@@ -76,6 +75,7 @@ describe("Event coordinator photos & phone visibility policy", () => {
       "Wall Painting",
       "கவியரங்கம்",
       "மண் வாசனை",
+      "3 Pic Story",
     ]);
   });
 });

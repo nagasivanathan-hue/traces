@@ -1037,9 +1037,13 @@ export const eventsData: EventItem[] = [
 ];
 
 export function sortEventsByTitle<T extends Pick<EventItem, "title">>(events: readonly T[]): T[] {
-  return [...events].sort((a, b) =>
-    a.title.localeCompare(b.title, "en", { sensitivity: "base", numeric: true })
-  );
+  const startsWithDigit = (title: string) => /^\d/.test(title.trim());
+  return [...events].sort((a, b) => {
+    const aNum = startsWithDigit(a.title);
+    const bNum = startsWithDigit(b.title);
+    if (aNum !== bNum) return aNum ? 1 : -1;
+    return a.title.localeCompare(b.title, "en", { sensitivity: "base", numeric: true });
+  });
 }
 
 export function getEventsCountByCategory(): Record<string, number> {
