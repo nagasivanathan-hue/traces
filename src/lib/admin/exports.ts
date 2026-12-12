@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import QRCode from "qrcode";
 import { siteConfig } from "@/config/site";
+import { DESIGN_PALETTE } from "@/lib/contrast";
 import { RasterCanvas } from "./png-raster";
 
 export interface AdminParticipantCardPayload {
@@ -105,7 +106,7 @@ export async function renderParticipantIdCardPdf(
     errorCorrectionLevel: "Q",
     margin: 2,
     width: 220,
-    color: { dark: "#141A3C", light: "#FFFFFF" },
+    color: { dark: DESIGN_PALETTE.ink, light: DESIGN_PALETTE.white },
   });
   const embeddedQr = await doc.embedPng(qrPng);
   page.drawRectangle({ x: 422, y: 120, width: 150, height: 150, color: rgb(1, 1, 1) });
@@ -123,25 +124,25 @@ export async function renderParticipantIdCardPdf(
 }
 
 export function renderParticipantIdCardPng(card: AdminParticipantCardPayload): Buffer {
-  const canvas = new RasterCanvas(880, 500, "#FBF9F4");
-  canvas.fillRect(0, 0, 880, 20, "#1D2DBA");
-  canvas.fillRect(0, 20, 880, 6, "#F4B81E");
-  canvas.fillRect(0, 26, 880, 92, "#F3EFE6");
+  const canvas = new RasterCanvas(880, 500, DESIGN_PALETTE.cream);
+  canvas.fillRect(0, 0, 880, 20, DESIGN_PALETTE.maroon);
+  canvas.fillRect(0, 20, 880, 6, DESIGN_PALETTE.gold);
+  canvas.fillRect(0, 26, 880, 92, DESIGN_PALETTE.paper);
 
-  canvas.drawText(`${siteConfig.name} 2027 - OFFICIAL PARTICIPANT PASS`, 32, 52, 3, "#141A3C");
-  canvas.drawText(`${siteConfig.dates.displayShort} - ${siteConfig.venue}`, 32, 86, 2, "#5B607A");
+  canvas.drawText(`${siteConfig.name} 2027 - OFFICIAL PARTICIPANT PASS`, 32, 52, 3, DESIGN_PALETTE.ink);
+  canvas.drawText(`${siteConfig.dates.displayShort} - ${siteConfig.venue}`, 32, 86, 2, DESIGN_PALETTE.muted);
 
-  canvas.drawText(card.publicId, 32, 152, 4, "#C0126F");
-  canvas.drawText(card.fullName, 32, 206, 3, "#141A3C");
-  canvas.drawText(card.collegeName.slice(0, 38), 32, 248, 2, "#5B607A");
+  canvas.drawText(card.publicId, 32, 152, 4, DESIGN_PALETTE.maroonBright);
+  canvas.drawText(card.fullName, 32, 206, 3, DESIGN_PALETTE.ink);
+  canvas.drawText(card.collegeName.slice(0, 38), 32, 248, 2, DESIGN_PALETTE.muted);
   canvas.drawText(
     `STATUS: ${card.paymentStatus.toUpperCase()} (${card.entitlement === "all_events" ? "LEGACY" : "TIERED"})`,
     32,
     290,
     2,
-    "#1D2DBA"
+    DESIGN_PALETTE.maroon
   );
-  canvas.drawText(`EVENTS: ${card.eventTitles.length}`, 32, 328, 2, "#141A3C");
+  canvas.drawText(`EVENTS: ${card.eventTitles.length}`, 32, 328, 2, DESIGN_PALETTE.ink);
 
   canvas.drawQrMatrix(card.qrValue, 610, 145, 230);
   return canvas.toPngBuffer();
@@ -203,16 +204,16 @@ export function renderAdminSummaryPng(options: {
   lines: string[];
 }): Buffer {
   const height = Math.max(360, 180 + options.lines.slice(0, 14).length * 28);
-  const canvas = new RasterCanvas(960, height, "#FBF9F4");
-  canvas.fillRect(0, 0, 960, 18, "#1D2DBA");
-  canvas.fillRect(0, 18, 960, 6, "#F4B81E");
-  canvas.fillRect(0, 24, 960, 86, "#F3EFE6");
-  canvas.drawText(options.title.slice(0, 44), 28, 44, 3, "#141A3C");
-  canvas.drawText(options.subtitle.slice(0, 68), 28, 78, 2, "#5B607A");
+  const canvas = new RasterCanvas(960, height, DESIGN_PALETTE.cream);
+  canvas.fillRect(0, 0, 960, 18, DESIGN_PALETTE.maroon);
+  canvas.fillRect(0, 18, 960, 6, DESIGN_PALETTE.gold);
+  canvas.fillRect(0, 24, 960, 86, DESIGN_PALETTE.paper);
+  canvas.drawText(options.title.slice(0, 44), 28, 44, 3, DESIGN_PALETTE.ink);
+  canvas.drawText(options.subtitle.slice(0, 68), 28, 78, 2, DESIGN_PALETTE.muted);
 
   let y = 136;
   for (const line of options.lines.slice(0, 14)) {
-    canvas.drawText(line.slice(0, 72), 28, y, 2, "#141A3C");
+    canvas.drawText(line.slice(0, 72), 28, y, 2, DESIGN_PALETTE.ink);
     y += 28;
   }
   return canvas.toPngBuffer();

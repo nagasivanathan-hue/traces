@@ -297,8 +297,19 @@ export async function loadPublicFaqs(gstInclusive = false): Promise<FaqEntry[]> 
 
 async function _loadPublicFaqs(gstInclusive = false): Promise<FaqEntry[]> {
   const canonicalById: Record<string, string> = {
+    eligibility: [
+      `${siteConfig.name} is a ${siteConfig.subtitle.toLowerCase()}`,
+      siteConfig.faqPolicies.openAcrossIndia.verified
+        ? ` ${siteConfig.faqPolicies.openAcrossIndia.statement}.`
+        : " hosted for visiting college contingents.",
+      siteConfig.faqPolicies.collegeIdRequired.verified
+        ? ` ${siteConfig.faqPolicies.collegeIdRequired.statement}`
+        : " Institutional verification and reporting instructions will be confirmed in official organiser notices.",
+    ].join(""),
     fee: buildFeeFaqAnswer(gstInclusive),
-    "when-where": `${siteConfig.name} takes place on ${siteConfig.dates.display} at ${siteConfig.venueFull}. Day 1 registration check-in opens at 08:30 AM at the College Entrance.`,
+    "when-where": siteConfig.faqPolicies.checkInTimePlace.verified
+      ? `${siteConfig.name} takes place on ${siteConfig.dates.display} at ${siteConfig.venueFull}. Day 1 registration check-in opens at ${siteConfig.faqPolicies.checkInTimePlace.time} at ${siteConfig.faqPolicies.checkInTimePlace.place}.`
+      : `${siteConfig.name} takes place on ${siteConfig.dates.display} at ${siteConfig.venueFull}. Gate check-in timing and desk location will be confirmed by ${siteConfig.presentedBy}.`,
     "how-to-register": `Use the official Register link or scan the registration QR code on this site before ${siteConfig.registrationDeadline.display}.`,
     deadline: `Registrations close on ${siteConfig.registrationDeadline.display} (end of day IST).`,
     enquiries: `For enquiries, call ${siteConfig.contact.enquiryPhone.display}, email ${siteConfig.contact.email}, or message ${siteConfig.contact.instagram.handle} on Instagram.`,

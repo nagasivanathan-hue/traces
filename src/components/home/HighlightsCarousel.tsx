@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { Badge, Card } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 
@@ -69,11 +69,11 @@ export function HighlightsCarousel({
     {
       id: "other-events",
       eyebrow: `${counts["other-competitions"] ?? 0} Competitions`,
-      title: "Quizzing & Strategy",
+      title: "Other Competitions",
       description:
-        "Think Like Eleven and Connect X auction quiz rounds testing quick recall, strategy, and calm under pressure.",
+        "Think Like Eleven and Connect X quiz rounds testing quick recall, teamwork, and calm under pressure.",
       href: "/events/other-competitions",
-      ctaLabel: "Explore Strategy Events",
+      ctaLabel: "Explore Other Competitions",
       accentVar: "var(--purple)",
     },
     {
@@ -99,13 +99,65 @@ export function HighlightsCarousel({
   ];
 
   const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hoveringOrFocused, setHoveringOrFocused] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const interactedRef = useRef(false);
   const current = slides[index] ?? slides[0]!;
 
-  const prev = () => setIndex((i) => (i - 1 + slides.length) % slides.length);
-  const next = () => setIndex((i) => (i + 1) % slides.length);
+  const goTo = (nextIdx: number, announce = true) => {
+    const safeIdx = ((nextIdx % slides.length) + slides.length) % slides.length;
+    setIndex(safeIdx);
+    if (announce) {
+      interactedRef.current = true;
+      const target = slides[safeIdx];
+      if (target) {
+        setAnnouncement(`Slide ${safeIdx + 1} of ${slides.length}: ${target.title}`);
+      }
+    }
+  };
+
+  const prev = () => goTo(index - 1, true);
+  const next = () => goTo(index + 1, true);
+
+  useEffect(() => {
+    if (paused || hoveringOrFocused) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setIndex((i) => (i + 1) % slides.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [paused, hoveringOrFocused, slides.length]);
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Festival highlights"
+      onMouseEnter={() => setHoveringOrFocused(true)}
+      onMouseLeave={() => setHoveringOrFocused(false)}
+      onFocusCapture={() => setHoveringOrFocused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setHoveringOrFocused(false);
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          prev();
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          next();
+        }
+      }}
+      className="mx-auto max-w-4xl"
+    >
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
       <div className="flex items-center gap-3 sm:gap-5">
         <button
           type="button"
@@ -136,7 +188,7 @@ export function HighlightsCarousel({
             <div className="pt-2">
               <Link
                 href={current.href}
-                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-ember px-5 py-2 text-sm font-extrabold text-[var(--night)] shadow-ember transition-colors hover:brightness-105"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--maroon)] px-5 py-2 text-sm font-extrabold text-[var(--cream)] shadow-[var(--shadow-1)] transition-colors hover:bg-[var(--maroon-bright)]"
               >
                 <span>{current.ctaLabel}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -155,28 +207,50 @@ export function HighlightsCarousel({
         </button>
       </div>
 
-      {/* Dot indicators (44px accessible hit target around visual pill) */}
-      <div className="mt-4 flex flex-wrap justify-center gap-1" role="tablist" aria-label="Highlights slides">
-        {slides.map((s, idx) => (
-          <button
-            key={s.id}
-            type="button"
-            role="tab"
-            aria-selected={idx === index}
-            aria-label={`Highlight ${idx + 1}: ${s.title}`}
-            onClick={() => setIndex(idx)}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:outline-offset-2"
-          >
-            <span
-              aria-hidden="true"
-              className={`block h-2.5 rounded-full transition-all ${
-                idx === index
-                  ? "w-8 bg-[var(--amber)]"
-                  : "w-2.5 bg-[var(--stone)]/45 hover:bg-[var(--gold)]/70"
-              }`}
-            />
-          </button>
-        ))}
+      {/* Controls & Dot indicators (44px accessible hit targets) */}
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          aria-pressed={paused}
+          aria-label={paused ? "Resume highlights rotation" : "Pause highlights rotation"}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/40 bg-[var(--surface-card)] px-3.5 py-1.5 text-xs font-bold text-[var(--text)] hover:border-[var(--amber)] hover:text-[var(--gold)]"
+        >
+          {paused ? (
+            <>
+              <Play className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Play</span>
+            </>
+          ) : (
+            <>
+              <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Pause</span>
+            </>
+          )}
+        </button>
+
+        <div className="flex flex-wrap justify-center gap-1" role="tablist" aria-label="Highlights slides">
+          {slides.map((s, idx) => (
+            <button
+              key={s.id}
+              type="button"
+              role="tab"
+              aria-selected={idx === index}
+              aria-label={`Highlight ${idx + 1}: ${s.title}`}
+              onClick={() => goTo(idx, true)}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:outline-offset-2"
+            >
+              <span
+                aria-hidden="true"
+                className={`block h-2.5 rounded-full transition-all ${
+                  idx === index
+                    ? "w-8 bg-[var(--amber)]"
+                    : "w-2.5 bg-[var(--stone)]/45 hover:bg-[var(--gold)]/70"
+                }`}
+              />
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

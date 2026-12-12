@@ -26,7 +26,7 @@ export function Chip({
         ? "border-[var(--blue)] bg-[var(--blue)] text-[var(--cream)] font-bold"
         : tone === "accent"
           ? "border-[var(--magenta)] bg-[var(--magenta)] text-[var(--night)] font-bold"
-          : "border-[var(--border-strong)]/60 bg-[var(--raised)] text-[var(--soft)] hover:border-[var(--aqua)] hover:text-[var(--ivory)]";
+          : "border-[var(--border-strong)]/60 bg-[var(--raised)] text-[var(--sand)] hover:border-[var(--aqua)] hover:text-[var(--cream)]";
 
   if (onRemove) {
     return (

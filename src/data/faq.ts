@@ -34,7 +34,15 @@ export const faqData: FaqEntry[] = [
     id: "eligibility",
     category: "Eligibility",
     question: "Who can participate in TRACES 2027?",
-    answer: `${siteConfig.name} is a ${siteConfig.subtitle.toLowerCase()} open to college students across India. Valid college ID cards must be carried for check-in and participation.`,
+    answer: [
+      `${siteConfig.name} is a ${siteConfig.subtitle.toLowerCase()}`,
+      siteConfig.faqPolicies.openAcrossIndia.verified
+        ? ` ${siteConfig.faqPolicies.openAcrossIndia.statement}.`
+        : " hosted for visiting college contingents.",
+      siteConfig.faqPolicies.collegeIdRequired.verified
+        ? ` ${siteConfig.faqPolicies.collegeIdRequired.statement}`
+        : " Institutional verification and reporting instructions will be confirmed in official organiser notices.",
+    ].join(""),
   },
   {
     id: "fee",
@@ -46,7 +54,9 @@ export const faqData: FaqEntry[] = [
     id: "when-where",
     category: "Schedule",
     question: "When and where is TRACES 2027 held?",
-    answer: `${siteConfig.name} takes place on ${siteConfig.dates.display} at ${siteConfig.venueFull}. Day 1 registration check-in opens at 08:30 AM at the College Entrance.`,
+    answer: siteConfig.faqPolicies.checkInTimePlace.verified
+      ? `${siteConfig.name} takes place on ${siteConfig.dates.display} at ${siteConfig.venueFull}. Day 1 registration check-in opens at ${siteConfig.faqPolicies.checkInTimePlace.time} at ${siteConfig.faqPolicies.checkInTimePlace.place}.`
+      : `${siteConfig.name} takes place on ${siteConfig.dates.display} at ${siteConfig.venueFull}. Gate check-in timing and desk location will be confirmed by ${siteConfig.presentedBy}.`,
   },
   {
     id: "how-to-register",

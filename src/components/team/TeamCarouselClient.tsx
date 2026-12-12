@@ -116,13 +116,40 @@ export function TeamCarouselClient({
 
   const [groupIndex, setGroupIndex] = useState(0);
   const [showAll, setShowAll] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
 
   const activeGroup = groups[groupIndex] ?? groups[0]!;
-  const prev = () => setGroupIndex((i) => (i - 1 + groups.length) % groups.length);
-  const next = () => setGroupIndex((i) => (i + 1) % groups.length);
+  const selectGroup = (nextIdx: number) => {
+    const safeIdx = ((nextIdx % groups.length) + groups.length) % groups.length;
+    setGroupIndex(safeIdx);
+    const nextGroup = groups[safeIdx];
+    if (nextGroup) {
+      setAnnouncement(`Showing group ${safeIdx + 1} of ${groups.length}: ${nextGroup.title}`);
+    }
+  };
+  const prev = () => selectGroup(groupIndex - 1);
+  const next = () => selectGroup(groupIndex + 1);
 
   return (
-    <div className="space-y-8">
+    <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Organising team directory"
+      onKeyDown={(e) => {
+        if (showAll) return;
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          prev();
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          next();
+        }
+      }}
+      className="space-y-8"
+    >
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
       {/* Group Selector Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-xl)] border border-[var(--border-subtle)] bg-[var(--bg-alt)] p-4 text-[var(--text)] shadow-[var(--shadow-1)] sm:px-6">
         <div className="flex items-center gap-3">

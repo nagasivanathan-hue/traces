@@ -1,5 +1,6 @@
 import zlib from "node:zlib";
 import QRCode from "qrcode";
+import { DESIGN_PALETTE } from "@/lib/contrast";
 
 // Compact 5x7 bitmap glyphs (each row is 5 bits wide, MSB left)
 const FONT_5X7: Record<string, number[]> = {
@@ -78,7 +79,7 @@ export class RasterCanvas {
   readonly height: number;
   private readonly rgba: Uint8Array;
 
-  constructor(width: number, height: number, fillHex = "#FBF9F4") {
+  constructor(width: number, height: number, fillHex = DESIGN_PALETTE.cream) {
     this.width = width;
     this.height = height;
     this.rgba = new Uint8Array(width * height * 4);
@@ -142,7 +143,7 @@ export class RasterCanvas {
     const cellSize = Math.max(2, Math.floor(targetSize / totalModules));
     const boxSize = cellSize * totalModules;
 
-    this.fillRect(x, y, boxSize, boxSize, "#FFFFFF");
+    this.fillRect(x, y, boxSize, boxSize, DESIGN_PALETTE.white);
     for (let row = 0; row < count; row += 1) {
       for (let col = 0; col < count; col += 1) {
         if (qr.modules.get(row, col)) {
@@ -151,7 +152,7 @@ export class RasterCanvas {
             y + (row + quiet) * cellSize,
             cellSize,
             cellSize,
-            "#141A3C"
+            DESIGN_PALETTE.ink
           );
         }
       }

@@ -26,6 +26,32 @@ export interface AccreditationConfig {
   verified: boolean;
 }
 
+export const DEFAULT_REGISTRATION_DEADLINE_AT = "2027-01-15T23:59:59+05:30";
+
+export function formatDeadlineDisplayIst(iso: string): string {
+  try {
+    const dt = new Date(iso);
+    if (Number.isNaN(dt.getTime())) return "JAN 15, 2027";
+    const formatted = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Kolkata",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }).format(dt);
+    return formatted.toUpperCase();
+  } catch {
+    return "JAN 15, 2027";
+  }
+}
+
+export function resolveRegistrationDeadlineIso(): string {
+  const raw = process.env.REGISTRATION_DEADLINE_AT?.trim();
+  if (raw && !Number.isNaN(Date.parse(raw))) {
+    return raw;
+  }
+  return DEFAULT_REGISTRATION_DEADLINE_AT;
+}
+
 /** Strip query/tracking params from any social URL before rendering. */
 export function cleanSocialUrl(rawUrl: string): string {
   try {
@@ -67,10 +93,31 @@ export const siteConfig = {
     display: "₹531",
     note: buildFeeShortLine(process.env.GST_INCLUSIVE === "true"),
   },
+  // TODO(owner): confirm against the printed poster (which reads JAN 10, 2027)
   registrationDeadline: {
-    iso: "2027-01-15T23:59:59+05:30",
-    display: "JAN 15, 2027",
+    get iso(): string {
+      return resolveRegistrationDeadlineIso();
+    },
+    get display(): string {
+      return formatDeadlineDisplayIst(resolveRegistrationDeadlineIso());
+    },
     overrideClosed: false as boolean | undefined,
+  },
+  faqPolicies: {
+    // TODO(owner): flip verified=true only after official organiser confirmation
+    openAcrossIndia: {
+      verified: false,
+      statement: "open to college students across India",
+    },
+    collegeIdRequired: {
+      verified: false,
+      statement: "Valid college ID cards must be carried for check-in and participation.",
+    },
+    checkInTimePlace: {
+      verified: false,
+      time: "08:30 AM",
+      place: "the College Entrance",
+    },
   },
   urls: {
     site:
@@ -240,6 +287,14 @@ export const siteConfig = {
     },
   ] satisfies AccreditationConfig[],
 } as const;
+
+export function formatCategoryList(): string {
+  const names = siteConfig.categories.map((cat) => cat.name);
+  if (names.length === 0) return "";
+  if (names.length === 1) return names[0]!;
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
 
 export function getVerifiedAccreditations(): AccreditationConfig[] {
   return siteConfig.accreditations.filter((item) => item.verified);

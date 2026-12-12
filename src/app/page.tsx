@@ -45,7 +45,13 @@ import {
   Ticket,
 } from "@/components/ui";
 import { buildFeeShortLine } from "@/config/pricing";
-import { getVerifiedAccreditations, isRegistrationClosed, siteConfig } from "@/config/site";
+import {
+  formatCategoryList,
+  getVerifiedAccreditations,
+  isRegistrationClosed,
+  siteConfig,
+} from "@/config/site";
+import { getEnv } from "@/lib/env";
 import { getFeatureFlags } from "@/lib/flags";
 import { computeLiveScheduleWindows } from "@/lib/live-mode";
 import {
@@ -91,6 +97,8 @@ export const metadata: Metadata = buildPageMetadata({
 
 export default async function HomePage() {
   const flags = getFeatureFlags();
+  const env = getEnv();
+  const minColleges = env.PARTICIPANTS_SECTION_MIN;
   const now = new Date();
   const closed = isRegistrationClosed(now);
   const daysLeftToDeadline = Math.max(
@@ -389,10 +397,9 @@ export default async function HomePage() {
             </h2>
             <p className="prose-longform mx-auto mt-5 text-base leading-relaxed text-[var(--ink)]/85 sm:text-lg">
               Hosted at {siteConfig.college} (Since {siteConfig.since}), {siteConfig.name} is a{" "}
-              {siteConfig.subtitle.toLowerCase()} uniting student talent from across the nation in
-              music, dance, theatre, fine arts, literary competitions, and strategy
-              events—celebrating creativity, ethics, and vibrant campus culture across 23 &amp; 24
-              January 2027.
+              {siteConfig.subtitle.toLowerCase()} uniting student talent across{" "}
+              {formatCategoryList()}—celebrating creativity, ethics, and vibrant campus culture
+              across {siteConfig.dates.display}.
             </p>
 
             <div className="mt-8 grid gap-3 sm:grid-cols-4">
@@ -612,14 +619,34 @@ export default async function HomePage() {
                 initialDataUrl={regQrDataUrl}
                 className="w-full max-w-xs"
               />
-              <QRCard
-                value={siteConfig.urls.rulebook}
-                caption="SCAN FOR RULEBOOK"
-                ctaLabel="Download Rulebook"
-                emptyLabel="Combined rulebook PDF awaiting upload — browse Events for individual PDF rulebooks."
-                initialDataUrl={rulebookQrDataUrl}
-                className="w-full max-w-xs"
-              />
+              {siteConfig.urls.rulebook ? (
+                <QRCard
+                  value={siteConfig.urls.rulebook}
+                  caption="SCAN FOR RULEBOOK"
+                  ctaLabel="Download Rulebook"
+                  initialDataUrl={rulebookQrDataUrl}
+                  className="w-full max-w-xs"
+                />
+              ) : (
+                <Card
+                  accentVar="var(--amber)"
+                  className="flex w-full max-w-xs flex-col items-center justify-center gap-3 p-5 text-center"
+                >
+                  <p className="font-[family-name:var(--font-display)] text-sm font-extrabold tracking-wider text-[var(--gold)] uppercase">
+                    Per-Event Rulebooks (PDF)
+                  </p>
+                  <p className="text-xs leading-relaxed text-[var(--soft)]">
+                    Individual rulebooks and judging criteria are available on each competition page.
+                  </p>
+                  <Link
+                    href="/events"
+                    className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--amber)] px-4 py-2 text-xs font-bold text-[var(--gold)] hover:bg-[var(--raised)]"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Browse Event Rulebooks</span>
+                  </Link>
+                </Card>
+              )}
             </div>
           </div>
         </section>
@@ -648,7 +675,7 @@ export default async function HomePage() {
               </Link>
             </div>
 
-            {participatingColleges.length > 0 ? (
+            {participatingColleges.length >= minColleges ? (
               <ul className="mt-6 flex flex-wrap gap-2.5">
                 {participatingColleges.map((col) => (
                   <li key={col.id}>
@@ -661,8 +688,7 @@ export default async function HomePage() {
               </ul>
             ) : (
               <p className="mt-4 text-sm text-[var(--soft)]">
-                Approved visiting colleges appear here as registrations and contingent entries are
-                verified.
+                Colleges appear here as registrations open.
               </p>
             )}
           </div>

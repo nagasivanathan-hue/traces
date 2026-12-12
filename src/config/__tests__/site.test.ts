@@ -3,6 +3,7 @@ import { getFeatureFlags } from "@/lib/flags";
 import { resetEnvCache } from "@/lib/env";
 import {
   cleanSocialUrl,
+  formatCategoryList,
   getVerifiedAccreditations,
   isRegistrationClosed,
   siteConfig,
@@ -13,6 +14,8 @@ describe("siteConfig & helpers", () => {
     vi.useRealTimers();
     delete process.env.MAINTENANCE_MODE;
     delete process.env.REGISTRATION_DEADLINE_OVERRIDE;
+    delete process.env.REGISTRATION_DEADLINE_AT;
+    delete process.env.PARTICIPANTS_SECTION_MIN;
     resetEnvCache();
   });
 
@@ -66,5 +69,24 @@ describe("siteConfig & helpers", () => {
 
     process.env.REGISTRATION_DEADLINE_OVERRIDE = "auto";
     expect(isRegistrationClosed()).toBe(true);
+  });
+
+  it("reads single REGISTRATION_DEADLINE_AT override consistently in IST and generates category copy dynamically", () => {
+    process.env.REGISTRATION_DEADLINE_AT = "2027-01-10T23:59:59+05:30";
+    resetEnvCache();
+    expect(siteConfig.registrationDeadline.iso).toBe("2027-01-10T23:59:59+05:30");
+    expect(siteConfig.registrationDeadline.display).toBe("JAN 10, 2027");
+    expect(isRegistrationClosed(new Date("2027-01-10T18:29:59Z"))).toBe(false);
+    expect(isRegistrationClosed(new Date("2027-01-10T18:30:00Z"))).toBe(true);
+
+    const catCopy = formatCategoryList();
+    expect(catCopy).toContain("Music & Dance");
+    expect(catCopy).toContain("Other Competitions");
+    expect(catCopy.toLowerCase()).not.toContain("strategy");
+
+    // Unverified FAQ policies stay gated until owner confirms
+    expect(siteConfig.faqPolicies.openAcrossIndia.verified).toBe(false);
+    expect(siteConfig.faqPolicies.collegeIdRequired.verified).toBe(false);
+    expect(siteConfig.faqPolicies.checkInTimePlace.verified).toBe(false);
   });
 });

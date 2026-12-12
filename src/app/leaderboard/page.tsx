@@ -5,6 +5,7 @@ import { LeaderboardClient } from "@/components/leaderboard/LeaderboardClient";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge } from "@/components/ui";
 import { siteConfig } from "@/config/site";
+import { getEnv } from "@/lib/env";
 import { loadLeaderboardPayload } from "@/lib/leaderboard";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
@@ -17,6 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
 export const dynamic = "force-dynamic";
 
 export default async function LeaderboardPage() {
+  const env = getEnv();
   const { standings, lastPublishedAtIst } = await loadLeaderboardPayload();
 
   return (
@@ -54,7 +56,10 @@ export default async function LeaderboardPage() {
             </Link>
           </div>
 
-          <LeaderboardClient standings={standings} />
+          <LeaderboardClient
+            standings={standings}
+            minColleges={env.PARTICIPANTS_SECTION_MIN}
+          />
         </div>
       </main>
     </>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { FaqClient } from "@/components/faq/FaqClient";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { Badge, Card, EmailAddress } from "@/components/ui";
+import { Badge, Card, CopyButton, EmailAddress } from "@/components/ui";
 import { buildFeeShortLine } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 import { getFeatureFlags } from "@/lib/flags";
@@ -61,6 +61,7 @@ export default async function FaqPage() {
               <span className="inline-flex items-center gap-2 font-semibold text-[var(--text)]">
                 <Mail className="h-4 w-4 text-[var(--magenta-text)]" aria-hidden="true" />
                 <EmailAddress subject={`${siteConfig.name} 2027 Enquiry`} />
+                <CopyButton value={siteConfig.contact.email} label="official email" />
               </span>
               {siteConfig.contact.whatsapp.enabled ? (
                 <a

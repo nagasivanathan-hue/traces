@@ -27,7 +27,7 @@ export function FeeScheduleTable() {
           {rows.map((row) => (
             <tr key={row.count}>
               <td className="px-4 py-2 font-semibold text-[var(--text)]">{row.label}</td>
-              <td className="px-4 py-2 text-right font-[family-name:var(--font-mono)] font-bold text-[var(--gold)]">
+              <td className="px-4 py-2 text-right font-[family-name:var(--font-mono)] font-bold text-[var(--blue-text)]">
                 {row.totalFormatted}
               </td>
             </tr>

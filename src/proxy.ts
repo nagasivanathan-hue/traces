@@ -16,7 +16,10 @@ function hasLookupSessionCookie(request: NextRequest): boolean {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const isAdminApi = pathname.startsWith("/api/admin");
+  const isAdminApi =
+    pathname.startsWith("/api/admin") ||
+    pathname.startsWith("/api/scanner");
+  const isDashboardApi = pathname.startsWith("/api/dashboard");
   const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
   const isCollegeDashboard =
     pathname === "/college-dashboard" || pathname.startsWith("/college-dashboard/");
@@ -31,6 +34,25 @@ export function proxy(request: NextRequest) {
     if (!hasStaffSession) {
       return NextResponse.json(
         { error: "Admin authentication required.", code: "UNAUTHENTICATED" },
+        {
+          status: 401,
+          headers: {
+            "Cache-Control": "no-store",
+            "X-Robots-Tag": "noindex, nofollow, noarchive",
+          },
+        }
+      );
+    }
+    const res = NextResponse.next();
+    res.headers.set("Cache-Control", "no-store");
+    res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+    return res;
+  }
+
+  if (isDashboardApi) {
+    if (!hasParticipantSession) {
+      return NextResponse.json(
+        { error: "Authentication required." },
         {
           status: 401,
           headers: {
@@ -104,6 +126,8 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/api/admin/:path*",
+    "/api/scanner/:path*",
+    "/api/dashboard/:path*",
     {
       source:
         "/((?!api|_next/static|_next/image|favicon.ico|favicon.svg|favicon-16x16.png|favicon-32x32.png|apple-touch-icon.png|manifest.webmanifest|icons/|brand/|rulebooks/).*)",

@@ -38,7 +38,13 @@ function RankChangeBadge({ delta }: { delta: number | null }) {
   );
 }
 
-export function LeaderboardClient({ standings }: { standings: RankedCollegeStanding[] }) {
+export function LeaderboardClient({
+  standings,
+  minColleges = 5,
+}: {
+  standings: RankedCollegeStanding[];
+  minColleges?: number;
+}) {
   const [query, setQuery] = useState("");
   const [expandedCollegeKey, setExpandedCollegeKey] = useState<string | null>(null);
 
@@ -48,17 +54,21 @@ export function LeaderboardClient({ standings }: { standings: RankedCollegeStand
     return standings.filter((row) => row.college.toLowerCase().includes(q));
   }, [standings, query]);
 
-  if (standings.length === 0) {
+  if (standings.length === 0 || standings.length < minColleges) {
     return (
       <EmptyState
         icon={<Trophy className="h-6 w-6" aria-hidden="true" />}
-        title="Overall college standings coming soon"
-        description="Official points and college rankings will appear here once rounds conclude on 23 & 24 January 2027 and results are approved by event judges."
+        title={
+          standings.length === 0
+            ? "Overall college standings coming soon"
+            : "Colleges appear here as registrations open"
+        }
+        description="Official points and college rankings will appear here once rounds conclude on 23 & 24 January 2027 and approved standings are published."
         action={
           <div className="flex flex-wrap justify-center gap-3">
             <Link
               href="/events"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--blue)] px-5 py-2 text-sm font-semibold text-[var(--cream)]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--maroon)] px-5 py-2 text-sm font-semibold text-[var(--cream)] hover:bg-[var(--maroon-bright)]"
             >
               <span>Browse 22 Competitions</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

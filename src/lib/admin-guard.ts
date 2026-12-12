@@ -77,7 +77,13 @@ export async function requireAdminApiUser(options?: {
     return {
       response: NextResponse.json(
         { error: evaluation.error, code: evaluation.code },
-        { status: evaluation.status }
+        {
+          status: evaluation.status,
+          headers: {
+            "Cache-Control": "no-store",
+            "X-Robots-Tag": "noindex, nofollow, noarchive",
+          },
+        }
       ),
     };
   }

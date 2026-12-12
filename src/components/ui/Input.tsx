@@ -40,7 +40,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          "min-h-11 w-full rounded-[var(--radius-md)] border bg-[var(--raised)] px-4 py-2.5 text-base text-[var(--ivory)] caret-[var(--gold)] placeholder:text-[var(--dim)]",
+          "min-h-11 w-full rounded-[var(--radius-md)] border bg-[var(--raised)] px-4 py-2.5 text-base text-[var(--cream)] caret-[var(--gold)] placeholder:text-[var(--stone)]",
           "transition-colors duration-[var(--dur-1)]",
           "disabled:cursor-not-allowed disabled:bg-[var(--surface)] disabled:opacity-60",
           error

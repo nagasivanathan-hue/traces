@@ -54,6 +54,14 @@ const envSchema = z.object({
   ENABLE_INTRO: defaultTrueFlag,
   ENABLE_PWA: booleanFlag,
   MAINTENANCE_MODE: booleanFlag,
+  REGISTRATION_DEADLINE_AT: z
+    .string()
+    .optional()
+    .default("2027-01-15T23:59:59+05:30")
+    .refine((v) => !Number.isNaN(Date.parse(v)), {
+      message: "REGISTRATION_DEADLINE_AT must be a valid ISO 8601 timestamp.",
+    }),
+  PARTICIPANTS_SECTION_MIN: z.coerce.number().int().min(1).max(100).default(5),
   REGISTRATION_DEADLINE_OVERRIDE: z.enum(["auto", "open", "closed"]).default("auto"),
   BRAND_WORDMARK: z.enum(["poster", "lion"]).default("poster"),
   NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM: booleanFlag,
@@ -116,6 +124,8 @@ export function getEnv(): AppEnv {
     ENABLE_INTRO: process.env.ENABLE_INTRO || undefined,
     ENABLE_PWA: process.env.ENABLE_PWA || undefined,
     MAINTENANCE_MODE: process.env.MAINTENANCE_MODE || undefined,
+    REGISTRATION_DEADLINE_AT: process.env.REGISTRATION_DEADLINE_AT || undefined,
+    PARTICIPANTS_SECTION_MIN: process.env.PARTICIPANTS_SECTION_MIN || undefined,
     REGISTRATION_DEADLINE_OVERRIDE: process.env.REGISTRATION_DEADLINE_OVERRIDE || undefined,
     BRAND_WORDMARK: process.env.BRAND_WORDMARK || undefined,
     NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM: process.env.NEXT_PUBLIC_ENABLE_DESIGN_SYSTEM || undefined,

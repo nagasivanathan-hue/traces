@@ -52,6 +52,7 @@ test.describe("Audit Verification — SEO, Viewport, Nonce CSP, Contacts & Timez
     // Assets & OG endpoints return 200
     for (const assetPath of [
       "/opengraph-image",
+      "/events/opengraph-image",
       "/events/music-and-dance/opengraph-image",
       "/manifest.webmanifest",
       "/favicon.svg",
@@ -168,5 +169,28 @@ test.describe("Audit Verification — SEO, Viewport, Nonce CSP, Contacts & Timez
       await page.goto("/schedule");
       await expect(page.getByText("Registration & Check-in")).toBeVisible();
     });
+  });
+
+  test("HighlightsCarousel supports pause/resume toggle and keyboard ArrowRight navigation", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      sessionStorage.setItem("traces27_intro_seen_v1", "1");
+    });
+    await page.goto("/");
+    const region = page.getByRole("region", { name: "Festival highlights" });
+    await expect(region).toBeVisible();
+
+    const pauseBtn = region.getByRole("button", { name: /Pause highlights rotation/i });
+    await pauseBtn.click();
+    await expect(region.getByRole("button", { name: /Resume highlights rotation/i })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+
+    const nextBtn = region.getByRole("button", { name: /Next highlight/i });
+    await nextBtn.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(region).toContainText("2 / 7");
   });
 });

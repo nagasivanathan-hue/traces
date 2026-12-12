@@ -14,7 +14,7 @@ import {
   Ticket,
 } from "lucide-react";
 import { InstagramIcon } from "@/components/graphics";
-import { Card, EmailAddress } from "@/components/ui";
+import { Card, CopyButton, EmailAddress } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 import { faqData } from "@/data/faq";
 import { visitData } from "@/data/visit";
@@ -239,6 +239,7 @@ export function HospitalityTabsClient() {
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 text-[var(--magenta-text)]" aria-hidden="true" />
                 <EmailAddress className="font-bold text-[var(--text)] underline" />
+                <CopyButton value={siteConfig.contact.email} label="official email" />
               </li>
               <li className="flex items-center gap-2.5">
                 <InstagramIcon className="h-4 w-4 text-[var(--violet-text)]" />

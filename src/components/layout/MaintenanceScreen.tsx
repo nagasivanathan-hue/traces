@@ -1,6 +1,6 @@
 import { Mail, Phone } from "lucide-react";
 import { HandPrint, TracesWordmark } from "@/components/graphics";
-import { Badge, Card, EmailAddress } from "@/components/ui";
+import { Badge, Card, CopyButton, EmailAddress } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 
 export function MaintenanceScreen() {
@@ -32,6 +32,7 @@ export function MaintenanceScreen() {
           <span className="inline-flex items-center gap-2">
             <Mail className="h-4 w-4 text-[var(--magenta-text)]" aria-hidden="true" />
             <EmailAddress />
+            <CopyButton value={siteConfig.contact.email} label="official email" />
           </span>
         </div>
       </Card>

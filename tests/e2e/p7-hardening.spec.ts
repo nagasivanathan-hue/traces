@@ -149,4 +149,40 @@ test.describe("P7 — Hardening, DPDP Privacy, Health & Launch Readiness", () =>
       expect(axe.violations, `Axe violations on ${r}`).toEqual([]);
     }
   });
+
+  test("unauthenticated requests to private portals, scanner, and exports fail closed with no-store & noindex", async ({
+    request,
+  }) => {
+    for (const privatePage of [
+      "/admin",
+      "/admin/scanner",
+      "/dashboard",
+      "/dashboard/pass",
+      "/college-dashboard",
+    ]) {
+      const res = await request.get(privatePage, { maxRedirects: 0 });
+      expect(res.status(), `Expected 307 redirect on ${privatePage}`).toBe(307);
+      expect(res.headers()["location"]).toContain("/login?next=");
+      expect(res.headers()["cache-control"]).toContain("no-store");
+    }
+
+    for (const [method, endpoint] of [
+      ["GET", "/api/admin/participants"],
+      ["GET", "/api/admin/exports/card?participantId=TRACESTONE_27_12345678"],
+      ["GET", "/api/admin/exports/report"],
+      ["GET", "/api/scanner/roster"],
+      ["POST", "/api/scanner/verify"],
+      ["PATCH", "/api/dashboard/profile"],
+    ] as const) {
+      const res =
+        method === "GET"
+          ? await request.get(endpoint)
+          : method === "POST"
+            ? await request.post(endpoint, { data: {} })
+            : await request.patch(endpoint, { data: {} });
+      expect(res.status(), `Expected 401 on ${method} ${endpoint}`).toBe(401);
+      expect(res.headers()["cache-control"]).toContain("no-store");
+      expect(res.headers()["x-robots-tag"]).toContain("noindex");
+    }
+  });
 });

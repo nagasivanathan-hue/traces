@@ -106,8 +106,10 @@ export function CinematicIntroOverlay({
     }));
 
     let raf = 0;
-    const draw = () => {
-      if (!document.hidden) {
+    let lastTick = 0;
+    const draw = (ts: number) => {
+      if (!document.hidden && ts - lastTick >= 48) {
+        lastTick = ts;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (const p of embers) {
           p.x += p.vx;
@@ -125,9 +127,12 @@ export function CinematicIntroOverlay({
       }
       raf = requestAnimationFrame(draw);
     };
-    raf = requestAnimationFrame(draw);
+    const startTimer = window.setTimeout(() => {
+      raf = requestAnimationFrame(draw);
+    }, 250);
 
     return () => {
+      window.clearTimeout(startTimer);
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
     };
