@@ -1,19 +1,16 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
 import { FolkBorder, InstagramIcon, TracesWordmark } from "@/components/graphics";
-import { ReplayIntroButton } from "@/components/home/ReplayIntroButton";
 import { CopyButton, EmailAddress, Marquee } from "@/components/ui";
 import { getVerifiedAccreditations, siteConfig } from "@/config/site";
 import { teamData } from "@/data/team";
 
 export interface SiteFooterProps {
   enableRegistration?: boolean;
-  introEnabled?: boolean;
 }
 
 export function SiteFooter({
   enableRegistration = false,
-  introEnabled = false,
 }: SiteFooterProps) {
   const verifiedAccreditations = getVerifiedAccreditations();
   const students = teamData.filter((m) => m.group === "Students in Charge");
@@ -299,7 +296,6 @@ export function SiteFooter({
             © 2027 {siteConfig.presentedBy}, {siteConfig.college}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-4">
-            <ReplayIntroButton introEnabled={introEnabled} />
             <p>
               {siteConfig.name} — {siteConfig.tagline}
             </p>

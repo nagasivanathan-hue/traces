@@ -85,27 +85,15 @@ test.describe("P6 — TRACES LION Theme, Mascot & Ruined-Temple Intro", () => {
     expect(await page.locator("[data-mascot-variant]").count()).toBe(0);
   });
 
-  test("ruined-temple intro plays via ?replay=1, counts down 05->01, keeps audio OFF default, skips cleanly, and suppresses under reduced motion", async ({
+  test("fullscreen cinematic intro overlay and replay trigger are removed across visits", async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/?replay=1");
-    const introDialog = page.getByRole("dialog", { name: /TRACES 2027 Cinematic Intro/i });
-    await expect(introDialog).toBeVisible();
-
-    const soundBtn = introDialog.getByRole("button", { name: /Sound Off/i });
-    await expect(soundBtn).toHaveAttribute("aria-pressed", "false");
-
-    const skipBtn = introDialog.getByRole("button", { name: /Skip Intro/i });
-    await expect(skipBtn).toBeVisible();
-    await skipBtn.click();
-    await expect(introDialog).toHaveCount(0, { timeout: 2500 });
+    await expect(page.getByRole("dialog", { name: /TRACES 2027 Cinematic Intro/i })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Replay intro/i })).toHaveCount(0);
 
     await page.goto("/");
-    await expect(page.getByRole("dialog", { name: /TRACES 2027 Cinematic Intro/i })).toHaveCount(0);
-
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/?replay=1");
     await expect(page.getByRole("dialog", { name: /TRACES 2027 Cinematic Intro/i })).toHaveCount(0);
   });
 

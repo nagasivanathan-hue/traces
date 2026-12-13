@@ -24,5 +24,9 @@ describe("HandprintLoader", () => {
     });
     expect(status.className).toContain("opacity-100");
     expect(status).toHaveAttribute("aria-live", "polite");
+    expect(status.querySelector(".animate-orbit-cw")).toBeTruthy();
+    expect(status.querySelector(".animate-orbit-ccw")).toBeTruthy();
+    expect(status.querySelectorAll(".animate-eq-bar")).toHaveLength(4);
+    expect(screen.getByText("Loading TRACES 2027…").className).toContain("sr-only");
   });
 });

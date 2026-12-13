@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { HandPrint } from "@/components/graphics";
 import { cn } from "@/lib/cn";
 
 export interface HandprintLoaderProps {
@@ -10,10 +9,17 @@ export interface HandprintLoaderProps {
   className?: string;
 }
 
+const EQ_BARS = [
+  { color: "bg-[var(--maroon-bright)]", delay: "0ms" },
+  { color: "bg-[var(--amber)]", delay: "140ms" },
+  { color: "bg-[var(--gold)]", delay: "280ms" },
+  { color: "bg-[var(--cream)]", delay: "420ms" },
+];
+
 /**
- * Branded handprint stamp loader that waits delayMs (default 500ms) before becoming
- * visible to eliminate fast-navigation flicker, respects prefers-reduced-motion,
- * and exposes status semantics for assistive technologies.
+ * Kinetic festival loader capsule (orbital dual-ring crest + staggered equalizer wave).
+ * Waits delayMs (default 500ms) before appearing to eliminate fast-navigation flicker,
+ * respects prefers-reduced-motion, and exposes polite status semantics.
  */
 export function HandprintLoader({
   delayMs = 500,
@@ -39,13 +45,51 @@ export function HandprintLoader({
       )}
     >
       {visible ? (
-        <div className="flex flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--border-strong)]/40 bg-[var(--surface-card)] px-6 py-5 shadow-[var(--glow-magenta)]">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--raised)] text-[var(--gold)] motion-safe:animate-pulse">
-            <HandPrint className="h-8 w-8" />
+        <div className="inline-flex items-center gap-3.5 rounded-[var(--radius-pill)] border border-[var(--amber)]/45 bg-[var(--surface)]/95 px-4 py-2.5 shadow-[var(--shadow-2)] backdrop-blur-md">
+          {/* Dual Counter-Rotating Orbital Crest */}
+          <div className="relative flex h-8 w-8 shrink-0 items-center justify-center" aria-hidden="true">
+            <svg viewBox="0 0 36 36" className="animate-orbit-cw absolute inset-0 h-full w-full">
+              <circle
+                cx="18"
+                cy="18"
+                r="15"
+                fill="none"
+                stroke="var(--gold)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeDasharray="42 54"
+              />
+            </svg>
+            <svg viewBox="0 0 36 36" className="animate-orbit-ccw absolute inset-0 h-full w-full">
+              <circle
+                cx="18"
+                cy="18"
+                r="10"
+                fill="none"
+                stroke="var(--maroon-bright)"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeDasharray="24 40"
+              />
+            </svg>
+            <span className="h-2 w-2 rotate-45 bg-[var(--gold)]" />
           </div>
-          <p className="text-xs font-bold tracking-wider text-[var(--ivory)] uppercase">
-            {label}
-          </p>
+
+          {/* Staggered Rhythm Equalizer Bars */}
+          <div className="flex h-5 items-end gap-1" aria-hidden="true">
+            {EQ_BARS.map((bar, idx) => (
+              <span
+                key={idx}
+                style={{ animationDelay: bar.delay }}
+                className={cn("animate-eq-bar h-full w-1 rounded-full", bar.color)}
+              />
+            ))}
+          </div>
+
+          <span className="font-[family-name:var(--font-mono)] text-[11px] font-bold tracking-[0.2em] text-[var(--cream)] uppercase">
+            TRACES &apos;27
+          </span>
+          <span className="sr-only">{label}</span>
         </div>
       ) : (
         <span className="sr-only">{label}</span>

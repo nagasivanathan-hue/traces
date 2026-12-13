@@ -51,7 +51,7 @@ const envSchema = z.object({
   ENABLE_MY_TRACE: defaultTrueFlag,
   ENABLE_I18N_TA: booleanFlag,
   ENABLE_NIGHT_THEME: booleanFlag,
-  ENABLE_INTRO: defaultTrueFlag,
+  ENABLE_INTRO: booleanFlag,
   ENABLE_PWA: booleanFlag,
   MAINTENANCE_MODE: booleanFlag,
   REGISTRATION_DEADLINE_AT: z

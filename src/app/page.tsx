@@ -27,7 +27,6 @@ import {
 } from "@/components/graphics";
 import { FeeScheduleTable } from "@/components/faq/FeeScheduleTable";
 import { AddFestivalCalendarButton } from "@/components/home/AddFestivalCalendarButton";
-import { CinematicIntroGate } from "@/components/home/CinematicIntroGate";
 import { HeroIntro } from "@/components/home/HeroIntro";
 import { HighlightsCarousel } from "@/components/home/HighlightsCarousel";
 import { LiveFestModeStrip } from "@/components/home/LiveFestModeStrip";
@@ -149,7 +148,6 @@ export default async function HomePage() {
       <JsonLd data={buildOrganizationJsonLd()} />
       <JsonLd data={buildFestivalEventJsonLd()} />
 
-      <CinematicIntroGate enabled={flags.intro} />
       <PawTraceGate />
 
       <main className="relative overflow-hidden bg-[var(--bg)] text-[var(--text-body)]">
