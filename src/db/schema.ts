@@ -188,6 +188,7 @@ export const participants = pgTable(
   {
     id: serial("id").primaryKey(),
     publicId: text("public_id").unique(), // L3: TRACESTONE_27_XXXXXXXX
+    tracesId: text("traces_id").unique(), // TR27-XXXXXX issued & locked by DB trigger
     participantCode: text("participant_code").notNull().unique(), // legacy TRACES27-XXXXX or compat
     userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
     fullName: text("full_name").notNull(),
@@ -202,6 +203,12 @@ export const participants = pgTable(
     state: text("state"),
     department: text("department"),
     yearOfStudy: text("year_of_study"),
+    registerNumber: text("register_number"),
+    photoPath: text("photo_path"),
+    isActive: boolean("is_active").notNull().default(true),
+    deactivatedAt: timestamp("deactivated_at", { withTimezone: true }),
+    deactivationReason: text("deactivation_reason"),
+    verificationStatus: text("verification_status").notNull().default("unverified"), // unverified | verified
     entitlement: text("entitlement").notNull().default("tiered"), // tiered | all_events (L2 grandfathering)
     source: text("source").notNull().default("web"), // web | legacy_import
     consentVersion: text("consent_version"),
@@ -541,6 +548,7 @@ export const adminUsers = pgTable(
       onDelete: "set null",
     }),
     active: boolean("active").notNull().default(true),
+    isActive: boolean("is_active").notNull().default(true),
     mfaEnforced: boolean("mfa_enforced").notNull().default(true),
     grantedByUserId: text("granted_by_user_id").references(() => users.id, {
       onDelete: "set null",
@@ -710,3 +718,66 @@ export const deletionRequests = pgTable(
     index("deletion_requests_public_id_idx").on(t.publicId),
   ]
 );
+
+export const tracesIdRegistry = pgTable("traces_id_registry", {
+  id: text("id").primaryKey(),
+  issuedAt: timestamp("issued_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const participantQrTokens = pgTable(
+  "participant_qr_tokens",
+  {
+    id: serial("id").primaryKey(),
+    participantId: integer("participant_id")
+      .notNull()
+      .references(() => participants.id, { onDelete: "cascade" }),
+    token: text("token").notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (t) => [index("participant_qr_tokens_pid_idx").on(t.participantId)]
+);
+
+export const qrScanLog = pgTable(
+  "qr_scan_log",
+  {
+    id: serial("id").primaryKey(),
+    participantId: integer("participant_id").references(() => participants.id, {
+      onDelete: "set null",
+    }),
+    tokenFingerprint: text("token_fingerprint"),
+    tracesIdSnapshot: text("traces_id_snapshot"),
+    participantNameSnapshot: text("participant_name_snapshot"),
+    result: text("result").notNull(), // VALID | INACTIVE | PAYMENT_PENDING | REVOKED | NOT_FOUND | INVALID_FORMAT | DUPLICATE_RECENT
+    source: text("source").notNull(), // camera | manual
+    adminUserId: text("admin_user_id").references(() => users.id, { onDelete: "set null" }),
+    adminEmailSnapshot: text("admin_email_snapshot"),
+    scannedAt: timestamp("scanned_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("qr_scan_log_scanned_at_idx").on(t.scannedAt),
+    index("qr_scan_log_participant_id_idx").on(t.participantId),
+  ]
+);
+
+export const adminAuditLog = pgTable(
+  "admin_audit_log",
+  {
+    id: serial("id").primaryKey(),
+    actorUserId: text("actor_user_id").references(() => users.id, { onDelete: "set null" }),
+    actorEmail: text("actor_email"),
+    action: text("action").notNull(),
+    targetType: text("target_type").notNull(),
+    targetId: text("target_id"),
+    before: jsonb("before").$type<Record<string, unknown> | null>(),
+    after: jsonb("after").$type<Record<string, unknown> | null>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("admin_audit_log_created_at_idx").on(t.createdAt)]
+);
+
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
+  count: integer("count").notNull().default(1),
+});
