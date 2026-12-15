@@ -1,5 +1,6 @@
 export type StaffRole =
   | "super_admin"
+  | "staff"
   | "coordinator"
   | "registration_staff"
   | "judge"
@@ -27,6 +28,7 @@ export function hasAnyRole(
 export function canAccessAdminDashboard(assignments?: RoleAssignment[]): boolean {
   return hasAnyRole(assignments, [
     "super_admin",
+    "staff",
     "coordinator",
     "registration_staff",
     "judge",
@@ -45,6 +47,7 @@ export function canScanEvent(
   if (
     hasAnyRole(assignments, [
       "super_admin",
+      "staff",
       "festival_admin",
       "registration_staff",
       "registration_desk",
@@ -99,6 +102,7 @@ export function resolveCoordinatorCollege(assignments?: RoleAssignment[]): strin
 
 export type AdminRlsActorRole =
   | "super_admin"
+  | "staff"
   | "festival_admin"
   | "coordinator"
   | "event_coordinator"
@@ -114,6 +118,7 @@ export function resolveAdminRlsContext(user: {
   const priority: AdminRlsActorRole[] = [
     "super_admin",
     "festival_admin",
+    "staff",
     "coordinator",
     "event_coordinator",
     "registration_staff",

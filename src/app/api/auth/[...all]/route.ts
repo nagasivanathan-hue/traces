@@ -14,6 +14,13 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const pathname = new URL(request.url).pathname;
+  if (pathname.includes("/sign-up")) {
+    return NextResponse.json(
+      { error: "Public account registration is disabled." },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
+    );
+  }
   if (!isAuthConfigured()) {
     return NextResponse.json(
       { error: "Authentication service is not configured yet." },

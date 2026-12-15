@@ -6,6 +6,7 @@ export type RlsActorRole =
   | "anon"
   | "participant"
   | "super_admin"
+  | "staff"
   | "festival_admin"
   | "coordinator"
   | "event_coordinator"

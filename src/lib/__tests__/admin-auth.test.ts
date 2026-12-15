@@ -75,5 +75,10 @@ describe("P1 Admin Auth Allowlist, MFA & RBAC Guard", () => {
     expect(canPublishResults([{ role: "super_admin" }])).toBe(true);
     expect(canManageRoles(coord)).toBe(false);
     expect(canManageRoles([{ role: "super_admin" }])).toBe(true);
+
+    const genericStaff = [{ role: "staff" }];
+    expect(canAccessAdminDashboard(genericStaff)).toBe(true);
+    expect(canScanEvent(genericStaff, "solo-singing")).toBe(true);
+    expect(canManageRoles(genericStaff)).toBe(false);
   });
 });

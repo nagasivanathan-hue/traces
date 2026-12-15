@@ -20,18 +20,23 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/api/admin") ||
     pathname.startsWith("/api/scanner");
   const isDashboardApi = pathname.startsWith("/api/dashboard");
-  const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isAdminLoginPage = pathname === "/admin/login" || pathname === "/admin/login/";
+  const isAdminPage =
+    !isAdminLoginPage && (pathname === "/admin" || pathname.startsWith("/admin/"));
   const isCollegeDashboard =
     pathname === "/college-dashboard" || pathname.startsWith("/college-dashboard/");
   const isDashboardPage = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
-  const isPrivatePortalPage = isAdminPage || isCollegeDashboard || isDashboardPage;
+  const isPrivatePortalPage = isAdminPage || isAdminLoginPage || isCollegeDashboard || isDashboardPage;
   const isLookupPage = pathname === "/lookup" || pathname.startsWith("/lookup/");
 
   const hasStaffSession = hasAuthSessionCookie(request);
   const hasParticipantSession = hasStaffSession || hasLookupSessionCookie(request);
 
   if (isAdminApi) {
-    if (!hasStaffSession) {
+    const isPublicAdminAuthEndpoint =
+      pathname === "/api/admin/auth/login" ||
+      pathname === "/api/admin/auth/reset-password";
+    if (!hasStaffSession && !isPublicAdminAuthEndpoint) {
       return NextResponse.json(
         { error: "Admin authentication required.", code: "UNAUTHENTICATED" },
         {

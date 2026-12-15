@@ -57,6 +57,16 @@ export async function recordAuditLog(input: AuditLogInput): Promise<void> {
         ipHash,
       });
 
+      await tx.insert(schema.adminAuditLog).values({
+        actorUserId: input.actorUserId ?? null,
+        actorEmail: input.actorEmail ?? null,
+        action: input.action,
+        targetType: input.entity,
+        targetId: input.entityId ?? null,
+        before: input.before ?? null,
+        after: input.after ?? null,
+      });
+
       await tx.insert(schema.auditLogs).values({
         userId: input.actorUserId ?? null,
         action: input.action,
