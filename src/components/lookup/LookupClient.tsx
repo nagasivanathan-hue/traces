@@ -145,7 +145,7 @@ export function LookupClient({
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
                 label="Participant ID"
-                placeholder="TRACESTONE_27_12345678"
+                placeholder="e.g. TB5821 or legacy ID"
                 required
                 value={participantId}
                 onChange={(e) => setParticipantId(e.target.value)}
@@ -293,6 +293,31 @@ export function LookupClient({
           </Card>
 
           {participant.pass ? <DigitalPassCard pass={participant.pass} /> : null}
+
+          <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
+            <div>
+              <h3 className="font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--text)]">
+                Music &amp; Dance Acknowledgements
+              </h3>
+              <p className="text-xs text-[var(--text-muted)]">
+                Retrieve your private competition acknowledgement PDF using this verified session.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/acknowledgements/music"
+                className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] border border-[var(--teal)]/45 bg-[var(--teal)]/15 px-4 py-1.5 text-xs font-bold text-[var(--teal)] hover:bg-[var(--teal)]/25"
+              >
+                Music Acknowledgement
+              </Link>
+              <Link
+                href="/acknowledgements/dance"
+                className="inline-flex min-h-10 items-center rounded-[var(--radius-pill)] border border-[var(--amber)]/45 bg-[var(--amber)]/15 px-4 py-1.5 text-xs font-bold text-[var(--amber)] hover:bg-[var(--amber)]/25"
+              >
+                Dance Acknowledgement
+              </Link>
+            </div>
+          </Card>
         </div>
       ) : null}
     </div>

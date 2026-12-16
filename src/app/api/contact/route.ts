@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   }
 
   const mailtoUrl = `mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(
-    `[TRACES '27 Enquiry] ${parsed.data.subject}`
+    `[TRACES’27 Enquiry] ${parsed.data.subject}`
   )}&body=${encodeURIComponent(
     `From: ${parsed.data.name} (${parsed.data.email})\n\n${parsed.data.message}`
   )}`;
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
         from: fromEmail,
         to: [siteConfig.contact.email],
         reply_to: parsed.data.email,
-        subject: `[TRACES '27 Enquiry] ${parsed.data.subject}`,
+        subject: `[TRACES’27 Enquiry] ${parsed.data.subject}`,
         text: `From: ${parsed.data.name} <${parsed.data.email}>\n\n${parsed.data.message}`,
       }),
     });

@@ -91,11 +91,17 @@ export function HospitalityTabsClient() {
               </li>
               <li>
                 Every visiting student must present their valid college ID card along with their
-                registration confirmation and permanent TRACESTONE_27_XXXXXXXX Participant ID.
+                registration confirmation and TRACES’27 Registration ID.
               </li>
               <li>
-                Accommodation availability or hospitality desk stay notes will be published here once
-                confirmed by {siteConfig.presentedBy}.
+                Need outstation stay support? Visit our{" "}
+                <Link
+                  href="/accommodation"
+                  className="font-bold text-[var(--amber)] underline"
+                >
+                  Accommodation page
+                </Link>{" "}
+                for coordinator contact details and instructions.
               </li>
             </ul>
           </div>
@@ -111,7 +117,7 @@ export function HospitalityTabsClient() {
             </p>
             <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
               <li>
-                {siteConfig.registrationFee.note} Entry covers your selected TRACES &apos;27
+                {siteConfig.registrationFee.note} Entry covers your selected TRACES’27
                 competitions taking place on {siteConfig.dates.display}.
               </li>
               <li>

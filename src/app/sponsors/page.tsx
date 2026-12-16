@@ -8,7 +8,7 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Sponsors & Partners",
-  description: `Official sponsors, institutional partners, and sponsorship enquiries for ${siteConfig.name} 2027 at ${siteConfig.college}.`,
+  description: `Official sponsors, institutional partners, and sponsorship enquiries for ${siteConfig.name} at ${siteConfig.college}.`,
   path: "/sponsors",
 });
 
@@ -49,7 +49,7 @@ export default function SponsorsPage() {
               </h1>
               <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
                 Brands and institutions supporting student culture, creativity, and the{" "}
-                {siteConfig.prizePool} prize pool at {siteConfig.name} 2027.
+                {siteConfig.prizePool} prize pool at {siteConfig.name}.
               </p>
             </div>
 
@@ -70,7 +70,7 @@ export default function SponsorsPage() {
             <EmptyState
               icon={<Handshake className="h-6 w-6" aria-hidden="true" />}
               title="Sponsor & partner roster releasing soon"
-              description={`Confirmed partners for ${siteConfig.name} 2027 will be showcased here. Interested organisations can connect with our sponsorship team below.`}
+              description={`Confirmed partners for ${siteConfig.name} will be showcased here. Interested organisations can connect with our sponsorship team below.`}
             />
           ) : (
             <div className="space-y-10">
@@ -121,7 +121,7 @@ export default function SponsorsPage() {
 
           <Card className="bg-[var(--bg-alt)] p-6 sm:p-8">
             <h2 className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
-              Partner with {siteConfig.name} 2027
+              Partner with {siteConfig.name}
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-[var(--text-muted)] sm:text-base">
               Connect with {siteConfig.presentedBy} at {siteConfig.college} for stage
@@ -130,7 +130,7 @@ export default function SponsorsPage() {
             <div className="mt-5 flex flex-wrap gap-6 text-sm">
               <span className="inline-flex items-center gap-2 font-semibold text-[var(--text)]">
                 <Mail className="h-4 w-4 text-[var(--magenta-text)]" aria-hidden="true" />
-                <EmailAddress subject={`${siteConfig.name} 2027 Sponsorship Enquiry`} />
+                <EmailAddress subject={`${siteConfig.name} Sponsorship Enquiry`} />
               </span>
               <a
                 href={siteConfig.contact.enquiryPhone.tel}

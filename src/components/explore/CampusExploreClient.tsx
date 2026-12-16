@@ -181,7 +181,7 @@ export function CampusExploreClient({
           </div>
 
           <p className="mt-2 text-xs text-[var(--text-muted)]">
-            Select a venue pin below to view scheduled TRACES &apos;27 competitions and instructions.
+            Select a venue pin below to view scheduled TRACES’27 competitions and instructions.
             (Accurate GPS campus overlay map awaits organizer spatial data.)
           </p>
 

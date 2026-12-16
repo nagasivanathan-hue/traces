@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Proshows & Evening Stage",
-  description: `Main Stage evening highlights, DJ / Concert, and Valedictory celebrations at ${siteConfig.name} 2027 (${siteConfig.dates.display}).`,
+  description: `Main Stage evening highlights, DJ / Concert, and Valedictory celebrations at ${siteConfig.name} (${siteConfig.dates.display}).`,
   path: "/proshows",
 });
 
@@ -52,7 +52,7 @@ export default async function ProshowsPage() {
                     href={registerHref}
                     className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-ember px-6 py-2.5 text-sm font-extrabold text-[var(--night)] shadow-ember transition-colors hover:brightness-105"
                   >
-                    <span>Register for TRACES &apos;27</span>
+                    <span>Register for TRACES’27</span>
                   </Link>
                 ) : (
                   <a
@@ -61,7 +61,7 @@ export default async function ProshowsPage() {
                     rel="noopener noreferrer"
                     className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-ember px-6 py-2.5 text-sm font-extrabold text-[var(--night)] shadow-ember transition-colors hover:brightness-105"
                   >
-                    <span>Register for TRACES &apos;27</span>
+                    <span>Register for TRACES’27</span>
                   </a>
                 )
               ) : null}
@@ -116,7 +116,7 @@ export default async function ProshowsPage() {
                 <EmptyState
                   icon={<Mic2 className="h-6 w-6" aria-hidden="true" />}
                   title="Guest & artist lineup releasing soon"
-                  description="Official DJ / Concert artists and special guests for TRACES 2027 will be announced by Shristhi Cultural Association once confirmed."
+                  description="Official DJ / Concert artists and special guests for TRACES’27 will be announced by Shristhi Cultural Association once confirmed."
                 />
               ) : (
                 <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -166,7 +166,7 @@ export default async function ProshowsPage() {
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-[var(--text-muted)]">
               <li>
                 Admission to evening Main Stage celebrations is covered for verified{" "}
-                {siteConfig.name} 2027 registrants.
+                {siteConfig.name} registrants.
               </li>
               <li>
                 All participants must carry their valid college ID card and festival registration

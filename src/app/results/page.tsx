@@ -9,7 +9,7 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Live Results & Standings",
-  description: `Competition winners, category podiums, and overall trophy standings for ${siteConfig.name} 2027.`,
+  description: `Competition winners, category podiums, and overall trophy standings for ${siteConfig.name}.`,
   path: "/results",
 });
 
@@ -36,7 +36,7 @@ export default async function ResultsPage() {
               </h1>
               <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
                 Verified competition results and college leaderboard across the{" "}
-                {siteConfig.prizePool} prize pool at {siteConfig.name} 2027 (
+                {siteConfig.prizePool} prize pool at {siteConfig.name} (
                 {siteConfig.dates.display}).
               </p>
             </div>
@@ -52,7 +52,7 @@ export default async function ResultsPage() {
           {publishedEventGroups.length === 0 ? (
             <EmptyState
               icon={<Trophy className="h-6 w-6" aria-hidden="true" />}
-              title="Results will publish live during TRACES 2027"
+              title="Results will publish live during TRACES’27"
               description="Once rounds conclude on 23 & 24 January 2027 and scores are verified by event judges, category winners and approved college standings will appear here."
               action={
                 <div className="flex flex-wrap justify-center gap-3">

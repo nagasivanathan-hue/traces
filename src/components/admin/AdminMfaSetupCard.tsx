@@ -97,7 +97,7 @@ export function AdminMfaSetupCard({ email }: { email: string }) {
               Enable Two-Factor Authentication (MFA) to Unlock Admin Console
             </h2>
             <p className="mt-1 text-sm text-[var(--text-muted)]">
-              Signed in as <strong>{email}</strong>. All allowlisted TRACES &apos;27 staff
+              Signed in as <strong>{email}</strong>. All allowlisted TRACES’27 staff
               accounts must enroll a TOTP authenticator app before accessing participant records or
               administrative mutations.
             </p>

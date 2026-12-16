@@ -14,6 +14,7 @@ export { HandprintLoader, type HandprintLoaderProps } from "./HandprintLoader";
 export { Input, type InputProps } from "./Input";
 export { Marquee, type MarqueeProps } from "./Marquee";
 export { QRCard, type QRCardProps } from "./QRCard";
+export { RegistrationQrCard, type RegistrationQrCardProps } from "./RegistrationQrCard";
 export { Ribbon, type RibbonProps } from "./Ribbon";
 export { Select, type SelectOption, type SelectProps } from "./Select";
 export { Skeleton, type SkeletonProps } from "./Skeleton";

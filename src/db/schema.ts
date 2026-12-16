@@ -86,7 +86,7 @@ export const twoFactor = pgTable(
 );
 
 /* -------------------------------------------------------------------------- */
-/* TRACES '27 Domain Tables                                                   */
+/* TRACES’27 Domain Tables                                                   */
 /* -------------------------------------------------------------------------- */
 
 export const colleges = pgTable("colleges", {
@@ -99,6 +99,7 @@ export const colleges = pgTable("colleges", {
   code: text("code"),
   logoUrl: text("logo_url"),
   status: text("status").notNull().default("approved"), // approved | pending
+  active: boolean("active").notNull().default(true),
   coordinatorUserId: text("coordinator_user_id").references(() => users.id, {
     onDelete: "set null",
   }),
@@ -172,6 +173,11 @@ export const events = pgTable("events", {
   rulebookUrl: text("rulebook_url"),
   posterUrl: text("poster_url"),
   feeInr: integer("fee_inr").notNull().default(531),
+  prizeFirst: integer("prize_first"),
+  prizeSecond: integer("prize_second"),
+  prizeThird: integer("prize_third"),
+  prizeNotes: text("prize_notes"),
+  registrationClosesAt: timestamp("registration_closes_at", { withTimezone: true }),
   maxCapacity: integer("max_capacity"),
   maxParticipants: integer("max_participants"),
   registrationOpen: boolean("registration_open").notNull().default(true),
@@ -187,7 +193,8 @@ export const participants = pgTable(
   "participants",
   {
     id: serial("id").primaryKey(),
-    publicId: text("public_id").unique(), // L3: TRACESTONE_27_XXXXXXXX
+    publicId: text("public_id").unique(), // legacy TRACESTONE_27_XXXXXXXX or TB/TG/TU####
+    registrationId: text("registration_id").unique(), // ^T[BGU][0-9]{4}$ for new registrations
     tracesId: text("traces_id").unique(), // TR27-XXXXXX issued & locked by DB trigger
     participantCode: text("participant_code").notNull().unique(), // legacy TRACES27-XXXXX or compat
     userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
@@ -285,6 +292,7 @@ export const eventRegistrations = pgTable(
       .notNull()
       .references(() => events.slug, { onDelete: "cascade" }),
     teamId: integer("team_id").references(() => teams.id, { onDelete: "set null" }),
+    participationMode: text("participation_mode").notNull().default("solo"), // individual | group | solo | team
     status: text("status").notNull().default("registered"), // registered | checked_in | participated | completed | absent | disqualified
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -304,6 +312,7 @@ export const orders = pgTable(
     currency: text("currency").notNull().default("INR"),
     gateway: text("gateway").notNull().default("razorpay"),
     gatewayOrderId: text("gateway_order_id").unique(),
+    idempotencyKey: text("idempotency_key").unique(),
     status: text("status").notNull().default("created"), // created | paid | failed | expired | refunded
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     draftPayload: jsonb("draft_payload").$type<Record<string, unknown>>().notNull().default({}),
@@ -581,7 +590,7 @@ export const notifications = pgTable("notifications", {
   }),
   channel: text("channel").notNull().default("dashboard"), // email | dashboard | whatsapp
   type: text("type").notNull().default("announcement"),
-  title: text("title").notNull().default("TRACES 2027 Update"),
+  title: text("title").notNull().default("TRACES’27 Update"),
   message: text("message").notNull().default(""),
   subject: text("subject").notNull(),
   readStatus: boolean("read_status").notNull().default(false),
@@ -780,4 +789,59 @@ export const rateLimits = pgTable("rate_limits", {
   key: text("key").primaryKey(),
   windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
   count: integer("count").notNull().default(1),
+});
+
+export const clubRepresentatives = pgTable(
+  "club_representatives",
+  {
+    id: serial("id").primaryKey(),
+    club: text("club").notNull().unique(),
+    name: text("name").notNull().default("To be announced"),
+    designation: text("designation").notNull().default("Club Representative"),
+    photoUrl: text("photo_url"),
+    displayOrder: integer("display_order").notNull().default(0),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("club_representatives_order_idx").on(t.displayOrder, t.club)]
+);
+
+export const acknowledgements = pgTable(
+  "acknowledgements",
+  {
+    id: serial("id").primaryKey(),
+    participantId: integer("participant_id").references(() => participants.id, {
+      onDelete: "cascade",
+    }),
+    publicId: text("public_id").notNull(),
+    category: text("category").notNull(), // music | dance
+    storageKey: text("storage_key").notNull(),
+    originalFilename: text("original_filename"),
+    mimeType: text("mime_type").notNull().default("application/pdf"),
+    fileSizeBytes: integer("file_size_bytes"),
+    uploadedByUserId: text("uploaded_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    uploadedAt: timestamp("uploaded_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("acknowledgements_public_id_category_uidx").on(t.publicId, t.category),
+    index("acknowledgements_participant_cat_idx").on(t.participantId, t.category),
+  ]
+);
+
+export const accommodationConfig = pgTable("accommodation_config", {
+  key: text("key").primaryKey(),
+  coordinatorName: text("coordinator_name").notNull(),
+  phoneDisplay: text("phone_display").notNull(),
+  phoneE164: text("phone_e164").notNull(),
+  whatsappE164: text("whatsapp_e164").notNull(),
+  availabilityStatus: text("availability_status"),
+  roomsNote: text("rooms_note"),
+  feeNote: text("fee_note"),
+  checkinTimings: text("checkin_timings"),
+  rulesJson: jsonb("rules_json").$type<string[]>().notNull().default([]),
+  instructionsJson: jsonb("instructions_json").$type<string[]>().notNull().default([]),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

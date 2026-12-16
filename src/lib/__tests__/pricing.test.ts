@@ -2,69 +2,54 @@ import { describe, expect, it } from "vitest";
 import {
   BASE_FEE_PAISE,
   buildFeeFaqAnswer,
-  buildFeeScheduleRows,
   buildFeeShortLine,
   calculateRegistrationFeePaise,
-  EXTRA_EVENT_FEE_PAISE,
   formatInrFromPaise,
   formatIstTimestamp,
   INCLUDED_EVENTS,
   isAfterPricingCutover,
+  MAX_EVENTS_PER_PARTICIPANT,
+  REGISTRATION_FEE,
+  REGISTRATION_FEE_DISPLAY,
   validatePricingConfig,
 } from "@/config/pricing";
 
-describe("L1 & L2 registration pricing engine", () => {
+describe("Registration pricing engine (D1: flat ₹531 ONLY, max 4 events)", () => {
   it.each([
     [1, 53100, "₹531"],
     [2, 53100, "₹531"],
     [3, 53100, "₹531"],
     [4, 53100, "₹531"],
-    [5, 61000, "₹610"],
-    [6, 68900, "₹689"],
-    [7, 76800, "₹768"],
-    [8, 84700, "₹847"],
-    [9, 92600, "₹926"],
-    [10, 100500, "₹1,005"],
-  ])("computes %i event(s) = %i paise (%s)", (count, expectedPaise, expectedInr) => {
-    const res = calculateRegistrationFeePaise({ eventCount: count, entitlement: "tiered" });
+  ])("computes flat fee for %i event(s) = %i paise (%s)", (count, expectedPaise, expectedInr) => {
+    const res = calculateRegistrationFeePaise({ eventCount: count, entitlement: "flat" });
     expect(res.totalPaise).toBe(expectedPaise);
     expect(res.baseFeePaise).toBe(BASE_FEE_PAISE);
     expect(res.includedEvents).toBe(INCLUDED_EVENTS);
-    expect(res.extraEventCount).toBe(Math.max(0, count - INCLUDED_EVENTS));
-    expect(res.extraFeePaise).toBe(Math.max(0, count - INCLUDED_EVENTS) * EXTRA_EVENT_FEE_PAISE);
     expect(formatInrFromPaise(res.totalPaise)).toBe(expectedInr);
+    expect(REGISTRATION_FEE).toBe(531);
+    expect(REGISTRATION_FEE_DISPLAY).toBe("₹531 ONLY");
+    expect(MAX_EVENTS_PER_PARTICIPANT).toBe(4);
   });
 
-  it("rejects 0 events or exceeding maxEvents", () => {
+  it("rejects 0 events or exceeding 4 events", () => {
     expect(() => calculateRegistrationFeePaise({ eventCount: 0 })).toThrow();
     expect(() => calculateRegistrationFeePaise({ eventCount: -1 })).toThrow();
-    expect(() => calculateRegistrationFeePaise({ eventCount: 11, maxEvents: 10 })).toThrow();
+    expect(() => calculateRegistrationFeePaise({ eventCount: 5 })).toThrow();
   });
 
-  it("grandfathers legacy entitlement='all_events' payers at base fee for any allowed count", () => {
+  it("grandfathers legacy entitlement='all_events' payers at base fee", () => {
     const res = calculateRegistrationFeePaise({ eventCount: 8, entitlement: "all_events" });
-    expect(res.extraEventCount).toBe(0);
-    expect(res.extraFeePaise).toBe(0);
     expect(res.totalPaise).toBe(BASE_FEE_PAISE);
   });
 
-  it("generates canonical fee copy respecting GST_INCLUSIVE", () => {
-    expect(buildFeeShortLine(false)).toBe("₹531 for up to 4 events. Each additional event is just ₹79.");
+  it("generates canonical fee copy respecting GST_INCLUSIVE without ₹79 tiers", () => {
+    expect(buildFeeShortLine(false)).toBe("₹531 ONLY · Maximum 4 events per participant.");
     expect(buildFeeShortLine(true)).toBe(
-      "₹531 for up to 4 events. Each additional event is just ₹79 (inclusive of GST)."
+      "₹531 ONLY (inclusive of GST) · Maximum 4 events per participant."
     );
-    expect(buildFeeFaqAnswer(false)).toContain("4 events or fewer: ₹531");
-    expect(buildFeeFaqAnswer(false)).toContain("8 events: ₹847");
+    expect(buildFeeFaqAnswer(false)).toContain("₹531 ONLY");
+    expect(buildFeeFaqAnswer(false)).not.toContain("79");
     expect(buildFeeFaqAnswer(true)).toContain("(inclusive of GST)");
-
-    const rows = buildFeeScheduleRows();
-    expect(rows.map((row) => [row.label, row.totalFormatted])).toEqual([
-      ["4 events or fewer", "₹531"],
-      ["5 events", "₹610"],
-      ["6 events", "₹689"],
-      ["7 events", "₹768"],
-      ["8 events", "₹847"],
-    ]);
   });
 
   it("evaluates pricing cutover and formats IST timestamps accurately", () => {
@@ -78,7 +63,7 @@ describe("L1 & L2 registration pricing engine", () => {
   it("validates pricing & ID config with Zod", () => {
     const valid = validatePricingConfig({ pricingCutoverAt: "2026-12-26T00:00:00+05:30" });
     expect(valid.baseFeePaise).toBe(53100);
-    expect(valid.idDigits).toBe(8);
+    expect(valid.maxEventsPerParticipant).toBe(4);
     expect(() => validatePricingConfig({ pricingCutoverAt: "not-a-date" })).toThrow();
     expect(() => validatePricingConfig({ idDigits: 3 })).toThrow();
   });

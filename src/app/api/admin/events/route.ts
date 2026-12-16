@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -60,9 +60,15 @@ const patchEventSchema = z.object({
   rules: z.array(z.string().trim().min(1)).optional(),
   maxCapacity: z.number().int().positive().nullable().optional(),
   maxParticipants: z.number().int().positive().nullable().optional(),
+  prizeFirst: z.number().int().nonnegative().nullable().optional(),
+  prizeSecond: z.number().int().nonnegative().nullable().optional(),
+  prizeThird: z.number().int().nonnegative().nullable().optional(),
+  prizeNotes: z.string().trim().max(240).nullable().optional(),
+  registrationClosesAt: z.string().trim().max(40).nullable().optional(),
 });
 
 function revalidatePublicEventViews() {
+  revalidateTag("public-catalog", { expire: 0 });
   revalidatePath("/events");
   revalidatePath("/schedule");
   revalidatePath("/explore");
@@ -209,6 +215,20 @@ export async function PATCH(request: Request) {
           parsed.data.maxParticipants !== undefined
             ? parsed.data.maxParticipants
             : existing.maxParticipants,
+        prizeFirst:
+          parsed.data.prizeFirst !== undefined ? parsed.data.prizeFirst : existing.prizeFirst,
+        prizeSecond:
+          parsed.data.prizeSecond !== undefined ? parsed.data.prizeSecond : existing.prizeSecond,
+        prizeThird:
+          parsed.data.prizeThird !== undefined ? parsed.data.prizeThird : existing.prizeThird,
+        prizeNotes:
+          parsed.data.prizeNotes !== undefined ? parsed.data.prizeNotes : existing.prizeNotes,
+        registrationClosesAt:
+          parsed.data.registrationClosesAt !== undefined
+            ? parsed.data.registrationClosesAt
+              ? new Date(parsed.data.registrationClosesAt)
+              : null
+            : existing.registrationClosesAt,
         updatedAt: new Date(),
       })
       .where(eq(schema.events.slug, existing.slug))

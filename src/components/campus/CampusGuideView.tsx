@@ -68,7 +68,7 @@ export function CampusGuideView({ canonicalPath }: CampusGuideViewProps) {
               </h1>
               <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
                 {siteConfig.venueFull}. Stages, registration check-in, and campus help centres for{" "}
-                {siteConfig.name} 2027 ({siteConfig.dates.display}).
+                {siteConfig.name} ({siteConfig.dates.display}).
               </p>
             </div>
             <a

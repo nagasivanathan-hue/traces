@@ -32,11 +32,11 @@ async function deliverAdminResetLink(userEmail: string, resetUrl: string): Promi
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: fromEmail,
+        from: fromEmail.includes("<") ? fromEmail : `TRACES Cultural <${fromEmail}>`,
         to: [userEmail],
-        subject: "TRACES '27 Admin Password Setup / Reset",
+        subject: "TRACES’27 Admin Password Setup / Reset",
         text: [
-          "A password setup/reset link was requested for your TRACES '27 Admin account.",
+          "A password setup/reset link was requested for your TRACES’27 Admin account.",
           "",
           `Open this one-time link (valid for 60 minutes): ${resetUrl}`,
           "",
@@ -90,7 +90,7 @@ function createAuth() {
     },
     plugins: [
       twoFactor({
-        issuer: "TRACES '27 Admin",
+        issuer: "TRACES’27 Admin",
       }),
       nextCookies(),
     ],

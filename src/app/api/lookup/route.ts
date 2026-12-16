@@ -106,7 +106,8 @@ async function buildParticipantDashboardView(
 
   const completedCount = events.filter((e) => e.completionStatus === "Completed").length;
   const remainingCount = events.length - completedCount;
-  const displayId = participant.publicId || participant.participantCode;
+  const displayId =
+    participant.registrationId || participant.publicId || participant.participantCode;
   const qrPass = qrPassRows[0] ?? null;
 
   return {
@@ -120,7 +121,7 @@ async function buildParticipantDashboardView(
     packageLabel:
       participant.entitlement === "all_events"
         ? "Legacy pass (all events)"
-        : "Tiered event registration",
+        : "Standard pass (up to 4 events)",
     paymentStatus: registration?.status ?? "pending",
     counters: {
       totalEvents: events.length,
@@ -247,7 +248,9 @@ export async function POST(request: Request) {
       .from(schema.participants)
       .where(
         or(
+          eq(schema.participants.registrationId, normalizedId),
           eq(schema.participants.publicId, normalizedId),
+          eq(schema.participants.tracesId, normalizedId),
           eq(schema.participants.participantCode, normalizedId)
         )
       )

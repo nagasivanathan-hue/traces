@@ -14,7 +14,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "QR Check-In Scanner",
-    description: "Authorized event-wise QR attendance scanner for TRACES 2027 coordinators.",
+    description: "Authorized event-wise QR attendance scanner for TRACES’27 coordinators.",
     path: "/admin/scanner",
   }),
   robots: { index: false, follow: false },

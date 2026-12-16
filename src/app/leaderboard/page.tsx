@@ -11,7 +11,7 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "College Leaderboard",
-  description: `Live verified intercollegiate championship standings, tie-breaks, and append-only points history for ${siteConfig.name} 2027.`,
+  description: `Live verified intercollegiate championship standings, tie-breaks, and append-only points history for ${siteConfig.name}.`,
   path: "/leaderboard",
 });
 
@@ -39,7 +39,7 @@ export default async function LeaderboardPage() {
               </h1>
               <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
                 Verified college standings compiled strictly from published judge results via the
-                append-only points ledger across {siteConfig.name} 2027 ({siteConfig.dates.display}).
+                append-only points ledger across {siteConfig.name} ({siteConfig.dates.display}).
               </p>
               {lastPublishedAtIst ? (
                 <p className="mt-1 font-mono text-xs font-bold text-[var(--blue-text)]">

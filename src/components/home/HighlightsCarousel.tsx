@@ -24,7 +24,7 @@ export function HighlightsCarousel({
   categoryCounts?: Record<string, number>;
 }) {
   const counts = categoryCounts ?? {};
-  const registerHref = enableRegistration ? "/register" : siteConfig.urls.registration;
+  const registerHref = "/register";
   const slides: HighlightSlide[] = [
     {
       id: "music-dance",
@@ -88,12 +88,12 @@ export function HighlightsCarousel({
     },
     {
       id: "participant-pass",
-      eyebrow: "Tiered Event Registration",
-      title: "Permanent TRACES ID & Personal Schedule",
+      eyebrow: "₹531 ONLY · Max 4 Events",
+      title: "Permanent TRACES’27 ID & Personal Schedule",
       description:
-        "Register online, receive your permanent TRACESTONE_27_XXXXXXXX ID, avoid schedule clashes automatically, and verify your status via ID & DOB lookup.",
+        "Register online, receive your permanent TB/TG/TU Registration ID, get schedule clash alerts automatically, and verify your pass via ID & DOB lookup.",
       href: registerHref,
-      ctaLabel: enableRegistration ? "Register Online" : "Open Registration Form",
+      ctaLabel: "Register Online",
       accentVar: "var(--magenta)",
     },
   ];

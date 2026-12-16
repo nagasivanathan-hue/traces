@@ -8,7 +8,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "My Achievements",
-    description: "Track your competition participation, awards, and certificates at TRACES 2027.",
+    description: "Track your competition participation, awards, and certificates at TRACES’27.",
     path: "/dashboard/achievements",
   }),
   robots: { index: false, follow: false },

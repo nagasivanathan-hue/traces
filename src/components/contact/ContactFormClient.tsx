@@ -58,7 +58,7 @@ export function ContactFormClient({
         return;
       }
       if (json.delivered) {
-        pushToast("Enquiry delivered to TRACES '27 desk!", "success");
+        pushToast("Enquiry delivered to TRACES’27 desk!", "success");
         setName("");
         setEmail("");
         setSubject("");

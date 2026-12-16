@@ -6,7 +6,7 @@ export interface PawPrintProps {
 }
 
 /**
- * TRACES '27 Lion Paw Print glyph — warm amber cursor trail & click-stamp motif.
+ * TRACES’27 Lion Paw Print glyph — warm amber cursor trail & click-stamp motif.
  * Uses currentColor so parent tokens control amber/gold rendering cleanly.
  */
 export function PawPrint({ className, label }: PawPrintProps) {

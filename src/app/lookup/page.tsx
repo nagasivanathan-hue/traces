@@ -8,7 +8,7 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "Participant Lookup",
-    description: `Verify your permanent TRACES '27 Participant ID and Date of Birth for event status and pass details.`,
+    description: `Verify your permanent TRACES’27 Participant ID and Date of Birth for event status and pass details.`,
     path: "/lookup",
   }),
   robots: { index: false, follow: false },

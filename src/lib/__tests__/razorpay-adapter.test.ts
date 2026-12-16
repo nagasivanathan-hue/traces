@@ -53,14 +53,14 @@ describe("Razorpay Gateway Adapter & Registration Schemas", () => {
     expect(unconfigured.getMode()).toBe("unconfigured");
   });
 
-  it("normalizes Indian mobile numbers and accepts optional email without gender", () => {
+  it("normalizes Indian mobile numbers, rejects missing gender, and accepts optional email", () => {
     expect(normalizeIndianMobile("9876543210")).toBe("+919876543210");
     expect(normalizeIndianMobile("+91 98765 43210")).toBe("+919876543210");
     expect(normalizeIndianMobile("12345")).toBeNull();
     expect(normalizeDob("2005-08-19")).toBe("2005-08-19");
     expect(normalizeDob("1980-01-01")).toBeNull();
 
-    const parsed = createOrderPayloadSchema.safeParse({
+    const missingGender = createOrderPayloadSchema.safeParse({
       fullName: "Aarav Kumar",
       dob: "2005-08-19",
       mobile: "9876543210",
@@ -72,6 +72,21 @@ describe("Razorpay Gateway Adapter & Registration Schemas", () => {
       consentAccepted: true,
       consentVersion: "2027-v1",
     });
-    expect(parsed.success).toBe(true);
+    expect(missingGender.success).toBe(false);
+
+    const validOptionalEmail = createOrderPayloadSchema.safeParse({
+      fullName: "Aarav Kumar",
+      dob: "2005-08-19",
+      gender: "male",
+      mobile: "9876543210",
+      email: "",
+      collegeId: 1,
+      department: "B.E. CSE",
+      yearOfStudy: "3rd Year",
+      eventSlugs: ["solo-singing"],
+      consentAccepted: true,
+      consentVersion: "2027-v1",
+    });
+    expect(validOptionalEmail.success).toBe(true);
   });
 });

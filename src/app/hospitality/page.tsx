@@ -7,7 +7,7 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Hospitality & Visitor Guide",
-  description: `Arrival instructions, registration check-in, campus rules, travel directions, and helpline details for ${siteConfig.name} 2027 at ${siteConfig.venueFull}.`,
+  description: `Arrival instructions, registration check-in, campus rules, travel directions, and helpline details for ${siteConfig.name} at ${siteConfig.venueFull}.`,
   path: "/hospitality",
 });
 
@@ -29,7 +29,7 @@ export default function HospitalityPage() {
             </h1>
             <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
               Arrival timings, pass policy, campus guidelines, and official helpdesk contacts for{" "}
-              {siteConfig.name} 2027 ({siteConfig.dates.display}).
+              {siteConfig.name} ({siteConfig.dates.display}).
             </p>
           </div>
 

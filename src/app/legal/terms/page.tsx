@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Terms of Participation",
-  description: `General terms of participation for ${siteConfig.name} 2027 at ${siteConfig.college}.`,
+  description: `General terms of participation for ${siteConfig.name} at ${siteConfig.college}.`,
   path: "/legal/terms",
 });
 
@@ -27,7 +27,7 @@ export default function TermsPage() {
           <Badge tone="ink">Legal · Owner-Reviewed Template</Badge>
           <h1 className="text-display-lg mt-3 text-[var(--text)]">Terms of Participation</h1>
           <p className="mt-2 text-sm text-[var(--text-muted)]">
-            {siteConfig.name} 2027 · {siteConfig.presentedBy}, {siteConfig.college}
+            {siteConfig.name} · {siteConfig.presentedBy}, {siteConfig.college}
           </p>
         </div>
 
@@ -37,7 +37,7 @@ export default function TermsPage() {
               1. Eligibility &amp; Deadlines
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-              {siteConfig.name} 2027 is open to eligible college students as specified in the
+              {siteConfig.name} is open to eligible college students as specified in the
               official rulebook. Online registrations close on {siteConfig.registrationDeadline.display}{" "}
               (end of day IST). Registration fees follow the published schedule ({siteConfig.registrationFee.note}).
             </p>

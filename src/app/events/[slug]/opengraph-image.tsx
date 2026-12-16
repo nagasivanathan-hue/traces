@@ -2,7 +2,7 @@ import { siteConfig } from "@/config/site";
 import { eventsData } from "@/data/events";
 import { createTracesOgImage, getCategoryHex } from "@/lib/ogImage";
 
-export const alt = `${siteConfig.name} 2027 Competition`;
+export const alt = `${siteConfig.name} Competition`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -15,7 +15,7 @@ export default async function EventSlugOgImage({
   const category = siteConfig.categories.find((c) => c.slug === slug);
   if (category) {
     return createTracesOgImage({
-      badge: `${siteConfig.name} 2027 · Event Category`,
+      badge: `${siteConfig.name} · Event Category`,
       title: category.name,
       subtitle: category.tagline,
       accentHex: getCategoryHex(category.colorToken),

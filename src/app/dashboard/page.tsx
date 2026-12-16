@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "Participant Dashboard",
     description:
-      "View your TRACES 2027 registration status, competitions, timetable, and view-only verification pass.",
+      "View your TRACES’27 registration status, competitions, timetable, and view-only verification pass.",
     path: "/dashboard",
   }),
   robots: { index: false, follow: false },

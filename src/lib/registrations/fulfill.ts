@@ -2,14 +2,21 @@ import { and, eq, gt, inArray, lte, ne, sql } from "drizzle-orm";
 import {
   calculateRegistrationFeePaise,
   formatInrFromPaise,
+  MAX_EVENTS_PER_PARTICIPANT,
 } from "@/config/pricing";
 import { eventsData } from "@/data/events";
 import { withRlsContext, type RlsDb } from "@/db/rls";
 import * as schema from "@/db/schema";
-import { getEnv } from "@/lib/env";
-import { allocateUniquePublicId } from "@/lib/participant-id";
-import { signPassPayload } from "@/lib/pass";
+import {
+  evaluateEventRegistrationAvailability,
+  resolveParticipationMode,
+} from "@/lib/deadlines";
 import { sendOptionalConfirmationEmail } from "@/lib/email";
+import {
+  allocateUniqueRegistrationId,
+  type RegistrationGender,
+} from "@/lib/participant-id";
+import { signPassPayload } from "@/lib/pass";
 import type { OrderDraftPayload } from "./draft-types";
 
 export class RegistrationConflictError extends Error {
@@ -19,7 +26,10 @@ export class RegistrationConflictError extends Error {
       | "CAPACITY_FULL"
       | "AMOUNT_MISMATCH"
       | "ORDER_NOT_FOUND"
-      | "ORDER_EXPIRED",
+      | "ORDER_EXPIRED"
+      | "INVALID_COLLEGE"
+      | "MAX_EVENTS_EXCEEDED"
+      | "EVENT_REGISTRATION_CLOSED",
     message: string,
     public readonly statusCode: 400 | 404 | 409 = 409
   ) {
@@ -37,6 +47,7 @@ export async function assertNoDuplicateParticipant(
   const existing = await tx
     .select({
       id: schema.participants.id,
+      registrationId: schema.participants.registrationId,
       publicId: schema.participants.publicId,
       participantCode: schema.participants.participantCode,
     })
@@ -51,7 +62,11 @@ export async function assertNoDuplicateParticipant(
     .limit(1);
 
   if (existing.length > 0) {
-    const idDisplay = existing[0]?.publicId || existing[0]?.participantCode || "on file";
+    const idDisplay =
+      existing[0]?.registrationId ||
+      existing[0]?.publicId ||
+      existing[0]?.participantCode ||
+      "on file";
     throw new RegistrationConflictError(
       "DUPLICATE_PARTICIPANT",
       `A confirmed registration already exists for these details (${idDisplay}). Use Participant Lookup to view your pass.`,
@@ -66,7 +81,6 @@ export async function assertCapacityAvailable(
   excludeOrderId?: string
 ): Promise<void> {
   const now = new Date();
-  // Expire elapsed 15-minute reservation holds before evaluating available capacity
   await tx
     .update(schema.orders)
     .set({ status: "expired", updatedAt: now })
@@ -163,7 +177,7 @@ export interface FulfillPaidOrderResult {
 export async function fulfillPaidOrder(
   input: FulfillPaidOrderInput
 ): Promise<FulfillPaidOrderResult> {
-  const env = getEnv();
+  const now = new Date();
 
   const result = await withRlsContext({ role: "system_worker" }, async (tx, client) => {
     const lockRes = await client.query<{
@@ -195,6 +209,27 @@ export async function fulfillPaidOrder(
       throw new RegistrationConflictError("ORDER_NOT_FOUND", "Order payload incomplete.", 400);
     }
 
+    const uniqueSlugs = Array.from(new Set(draft.eventSlugs));
+    if (
+      uniqueSlugs.length !== draft.eventSlugs.length ||
+      uniqueSlugs.length > MAX_EVENTS_PER_PARTICIPANT
+    ) {
+      throw new RegistrationConflictError(
+        "MAX_EVENTS_EXCEEDED",
+        `Registrations are capped at ${MAX_EVENTS_PER_PARTICIPANT} unique competitions.`,
+        400
+      );
+    }
+
+    const validGenders: RegistrationGender[] = ["male", "female", "prefer_not_to_say"];
+    if (!draft.gender || !validGenders.includes(draft.gender)) {
+      throw new RegistrationConflictError(
+        "ORDER_NOT_FOUND",
+        "Required gender selection is missing.",
+        400
+      );
+    }
+
     if (
       typeof input.paidAmountPaise === "number" &&
       input.paidAmountPaise !== lockedOrder.amount_paise
@@ -207,8 +242,8 @@ export async function fulfillPaidOrder(
     }
 
     const expectedPricing = calculateRegistrationFeePaise({
-      eventCount: draft.eventSlugs.length,
-      maxEvents: env.MAX_EVENTS_PER_PARTICIPANT,
+      eventCount: uniqueSlugs.length,
+      maxEvents: MAX_EVENTS_PER_PARTICIPANT,
     });
     if (expectedPricing.totalPaise !== lockedOrder.amount_paise) {
       throw new RegistrationConflictError(
@@ -227,15 +262,18 @@ export async function fulfillPaidOrder(
         .limit(1);
 
       if (existingParticipant) {
-        const eventTitles = draft.eventSlugs.map(
+        const eventTitles = uniqueSlugs.map(
           (slug) => eventsData.find((e) => e.slug === slug)?.title ?? slug
         );
         return {
           alreadyFulfilled: true,
-          publicId: existingParticipant.publicId || existingParticipant.participantCode,
+          publicId:
+            existingParticipant.registrationId ||
+            existingParticipant.publicId ||
+            existingParticipant.participantCode,
           participantName: existingParticipant.fullName,
           collegeName: existingParticipant.collegeName,
-          eventSlugs: draft.eventSlugs,
+          eventSlugs: uniqueSlugs,
           eventTitles,
           amountPaise: lockedOrder.amount_paise,
           formattedAmount: formatInrFromPaise(lockedOrder.amount_paise),
@@ -246,57 +284,102 @@ export async function fulfillPaidOrder(
       }
     }
 
-    await assertNoDuplicateParticipant(tx, draft.mobile, draft.dob, draft.fullName);
-    await assertCapacityAvailable(tx, draft.eventSlugs, lockedOrder.id);
+    // Re-validate approved college inside transaction
+    if (!draft.collegeId) {
+      throw new RegistrationConflictError(
+        "INVALID_COLLEGE",
+        "Valid approved college selection is required.",
+        400
+      );
+    }
+    const [collegeRow] = await tx
+      .select({
+        id: schema.colleges.id,
+        name: schema.colleges.name,
+        status: schema.colleges.status,
+        active: schema.colleges.active,
+      })
+      .from(schema.colleges)
+      .where(eq(schema.colleges.id, draft.collegeId))
+      .limit(1);
 
-    // Resolve or create pending college
-    let resolvedCollegeId = draft.collegeId ?? null;
-    let resolvedCollegeName = draft.collegeName;
-    if (!resolvedCollegeId && draft.collegeOther) {
-      const cleanOther = draft.collegeOther.trim();
-      const [existingCollege] = await tx
-        .select({ id: schema.colleges.id, name: schema.colleges.name })
-        .from(schema.colleges)
-        .where(sql`lower(trim(coalesce(${schema.colleges.canonicalName}, ${schema.colleges.name}))) = ${cleanOther.toLowerCase()}`)
-        .limit(1);
+    if (!collegeRow || collegeRow.status !== "approved" || collegeRow.active === false) {
+      throw new RegistrationConflictError(
+        "INVALID_COLLEGE",
+        "Selected college is not on the approved colleges list.",
+        400
+      );
+    }
 
-      if (existingCollege) {
-        resolvedCollegeId = existingCollege.id;
-        resolvedCollegeName = existingCollege.name;
-      } else {
-        const [insertedCollege] = await tx
-          .insert(schema.colleges)
-          .values({
-            name: cleanOther,
-            canonicalName: cleanOther,
-            status: "pending",
-            verified: false,
-          })
-          .returning({ id: schema.colleges.id, name: schema.colleges.name });
-        resolvedCollegeId = insertedCollege?.id ?? null;
-        resolvedCollegeName = insertedCollege?.name ?? cleanOther;
+    // Re-validate per-event existence, deadlines, and team sizes inside transaction
+    const dbEvents = await tx
+      .select()
+      .from(schema.events)
+      .where(inArray(schema.events.slug, uniqueSlugs));
+    const dbEventBySlug = new Map(dbEvents.map((e) => [e.slug, e]));
+
+    for (const slug of uniqueSlugs) {
+      const dbEv = dbEventBySlug.get(slug);
+      const staticEv = eventsData.find((e) => e.slug === slug);
+      const evMode = (dbEv?.mode ?? staticEv?.mode ?? "solo") as "solo" | "team" | "both";
+      const chosenMode = resolveParticipationMode({ mode: evMode }, draft.eventModes?.[slug]);
+      const availability = evaluateEventRegistrationAvailability(
+        {
+          title: dbEv?.title ?? staticEv?.title ?? slug,
+          mode: evMode,
+          startIso: dbEv?.startsAt?.toISOString() ?? dbEv?.startIso ?? staticEv?.startIso,
+          registrationClosesAt: dbEv?.registrationClosesAt?.toISOString() ?? null,
+          registrationOpen: dbEv?.registrationOpen ?? true,
+        },
+        { chosenMode, now }
+      );
+      if (!availability.open) {
+        throw new RegistrationConflictError(
+          "EVENT_REGISTRATION_CLOSED",
+          availability.reason ?? `Registration closed for ${dbEv?.title ?? slug}.`,
+          409
+        );
+      }
+      if (chosenMode === "group") {
+        const minSize = dbEv?.minTeamSize ?? staticEv?.teamSize.min ?? 1;
+        const maxSize = dbEv?.maxTeamSize ?? staticEv?.teamSize.max ?? 15;
+        const teamCount = 1 + (draft.teamMembers?.length ?? 0);
+        if (teamCount < minSize || teamCount > maxSize) {
+          throw new RegistrationConflictError(
+            "ORDER_NOT_FOUND",
+            `${dbEv?.title ?? slug} requires ${minSize}–${maxSize} participants.`,
+            400
+          );
+        }
       }
     }
 
-    // Allocate permanent L3 CSPRNG ID with SQLSTATE 23505 collision retry
+    await assertNoDuplicateParticipant(tx, draft.mobile, draft.dob, draft.fullName);
+    await assertCapacityAvailable(tx, uniqueSlugs, lockedOrder.id);
+
+    // Allocate permanent TB/TG/TU + 4 digits ID with SQLSTATE 23505 collision retry (10 attempts)
     let participant: typeof schema.participants.$inferSelect | undefined;
-    for (let attempt = 0; attempt < 8; attempt += 1) {
-      const publicId = await allocateUniquePublicId(tx, env.ID_DIGITS);
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      const regId = await allocateUniqueRegistrationId(tx, draft.gender, 10);
       try {
         const [inserted] = await tx
           .insert(schema.participants)
           .values({
-            publicId,
-            participantCode: publicId,
+            registrationId: regId,
+            publicId: regId,
+            participantCode: regId,
             fullName: draft.fullName,
             dob: draft.dob,
+            gender: draft.gender,
             email: draft.email || null,
             phone: draft.mobile,
-            collegeId: resolvedCollegeId,
-            collegeName: resolvedCollegeName,
+            collegeId: collegeRow.id,
+            collegeName: collegeRow.name,
             department: draft.department,
             yearOfStudy: draft.yearOfStudy,
-            entitlement: "tiered",
+            registerNumber: draft.registerNumber || null,
+            photoPath: draft.photoPath || null,
+            entitlement: "flat",
             source: "web",
             consentVersion: draft.consentVersion,
             consentAt: new Date(),
@@ -306,23 +389,23 @@ export async function fulfillPaidOrder(
         break;
       } catch (err) {
         const pgCode = (err as { code?: string }).code;
-        if (pgCode === "23505" && attempt < 7) continue;
+        if (pgCode === "23505" && attempt < 9) continue;
         throw err;
       }
     }
 
-    if (!participant || !participant.publicId) {
-      throw new Error("Unable to persist participant with unique ID.");
+    if (!participant || !participant.registrationId) {
+      throw new Error("Unable to persist participant with unique Registration ID.");
     }
 
     const totalInr = Math.round(lockedOrder.amount_paise / 100);
     const [reg] = await tx
       .insert(schema.registrations)
       .values({
-        regCode: participant.publicId,
+        regCode: participant.registrationId,
         leaderParticipantId: participant.id,
-        primaryEventSlug: draft.eventSlugs[0] ?? null,
-        selectedEventSlugs: draft.eventSlugs,
+        primaryEventSlug: uniqueSlugs[0] ?? null,
+        selectedEventSlugs: uniqueSlugs,
         teamName: draft.teamName || null,
         status: "paid",
         totalFeeInr: totalInr,
@@ -334,13 +417,13 @@ export async function fulfillPaidOrder(
     }
 
     let createdTeamId: number | null = null;
-    if (draft.teamMembers && draft.teamMembers.length > 0 && draft.eventSlugs[0]) {
+    if (draft.teamMembers && draft.teamMembers.length > 0 && uniqueSlugs[0]) {
       const [team] = await tx
         .insert(schema.teams)
         .values({
-          teamCode: `TEAM-${participant.publicId}`,
+          teamCode: `TEAM-${participant.registrationId}`,
           teamName: draft.teamName?.trim() || `${participant.fullName}'s Team`,
-          eventSlug: draft.eventSlugs[0],
+          eventSlug: uniqueSlugs[0],
           leaderParticipantId: participant.id,
         })
         .returning();
@@ -354,21 +437,27 @@ export async function fulfillPaidOrder(
             fullName: member.fullName,
             email: "",
             phone: member.mobile,
-            collegeName: member.collegeName || resolvedCollegeName,
+            collegeName: member.collegeName || collegeRow.name,
             roleLabel: "Member",
           });
         }
       }
     }
 
-    for (const slug of draft.eventSlugs) {
+    for (const slug of uniqueSlugs) {
+      const dbEv = dbEventBySlug.get(slug);
+      const staticEv = eventsData.find((e) => e.slug === slug);
+      const evMode = (dbEv?.mode ?? staticEv?.mode ?? "solo") as "solo" | "team" | "both";
+      const chosenMode = resolveParticipationMode({ mode: evMode }, draft.eventModes?.[slug]);
       await tx
         .insert(schema.eventRegistrations)
         .values({
           registrationId: reg.id,
           participantId: participant.id,
+          eventId: dbEv?.id ?? null,
           eventSlug: slug,
           teamId: createdTeamId,
+          participationMode: chosenMode,
           status: "registered",
         })
         .onConflictDoNothing();
@@ -398,11 +487,15 @@ export async function fulfillPaidOrder(
       ipHash: input.ipHash ?? null,
     });
 
-    if (process.env.PASS_SIGNING_SECRET || process.env.BETTER_AUTH_SECRET || process.env.NODE_ENV !== "production") {
-      const passCode = `PASS-${participant.publicId}`;
+    if (
+      process.env.PASS_SIGNING_SECRET ||
+      process.env.BETTER_AUTH_SECRET ||
+      process.env.NODE_ENV !== "production"
+    ) {
+      const passCode = `PASS-${participant.registrationId}`;
       const signedPayload = signPassPayload({
         passCode,
-        regCode: participant.publicId,
+        regCode: participant.registrationId,
         holderName: participant.fullName,
         issuedAt: new Date().toISOString(),
       });
@@ -430,31 +523,26 @@ export async function fulfillPaidOrder(
     await tx.insert(schema.auditLog).values({
       action: "registration_payment_confirmed",
       entity: "participants",
-      entityId: participant.publicId,
+      entityId: participant.registrationId,
       afterJson: {
         gatewayOrderId: input.gatewayOrderId,
         gatewayPaymentId: input.gatewayPaymentId,
         amountPaise: lockedOrder.amount_paise,
-        eventSlugs: draft.eventSlugs,
+        eventSlugs: uniqueSlugs,
       },
       ipHash: input.ipHash ?? null,
     });
 
-    const dbTitleRows = await tx
-      .select({ slug: schema.events.slug, title: schema.events.title })
-      .from(schema.events)
-      .where(inArray(schema.events.slug, draft.eventSlugs));
-    const dbTitleMap = new Map(dbTitleRows.map((r) => [r.slug, r.title]));
-    const eventTitles = draft.eventSlugs.map(
-      (slug) => dbTitleMap.get(slug) ?? eventsData.find((e) => e.slug === slug)?.title ?? slug
+    const eventTitles = uniqueSlugs.map(
+      (slug) => dbEventBySlug.get(slug)?.title ?? eventsData.find((e) => e.slug === slug)?.title ?? slug
     );
 
     return {
       alreadyFulfilled: false,
-      publicId: participant.publicId,
+      publicId: participant.registrationId,
       participantName: participant.fullName,
       collegeName: participant.collegeName,
-      eventSlugs: draft.eventSlugs,
+      eventSlugs: uniqueSlugs,
       eventTitles,
       amountPaise: lockedOrder.amount_paise,
       formattedAmount: formatInrFromPaise(lockedOrder.amount_paise),

@@ -1,12 +1,20 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
-import { calculateRegistrationFeePaise, formatInrFromPaise } from "@/config/pricing";
+import { and, eq, gt } from "drizzle-orm";
+import {
+  calculateRegistrationFeePaise,
+  formatInrFromPaise,
+  MAX_EVENTS_PER_PARTICIPANT,
+} from "@/config/pricing";
 import { isRegistrationClosed, siteConfig } from "@/config/site";
 import { isDatabaseConfigured } from "@/db";
 import { withRlsContext } from "@/db/rls";
 import * as schema from "@/db/schema";
 import { extractClientIpHash, hashIpAddress } from "@/lib/audit";
+import {
+  evaluateEventRegistrationAvailability,
+  resolveParticipationMode,
+} from "@/lib/deadlines";
 import { getEnv } from "@/lib/env";
 import { verifyTurnstileToken } from "@/lib/lookup";
 import { getPaymentGateway } from "@/lib/payments/razorpay";
@@ -53,7 +61,8 @@ export async function POST(request: Request) {
     }
   }
 
-  if (isRegistrationClosed()) {
+  const now = new Date();
+  if (isRegistrationClosed(now)) {
     return NextResponse.json(
       {
         error: `Registrations closed on ${siteConfig.registrationDeadline.display} (IST).`,
@@ -88,6 +97,7 @@ export async function POST(request: Request) {
       { status: 400, headers: { "Cache-Control": "no-store" } }
     );
   }
+
   const normalizedMobile = normalizeIndianMobile(data.mobile);
   const normalizedDob = normalizeDob(data.dob);
   if (!normalizedMobile || !normalizedDob) {
@@ -95,10 +105,16 @@ export async function POST(request: Request) {
   }
 
   const uniqueSlugs = Array.from(new Set(data.eventSlugs));
-  if (uniqueSlugs.length < 1 || uniqueSlugs.length > env.MAX_EVENTS_PER_PARTICIPANT) {
+  if (uniqueSlugs.length !== data.eventSlugs.length) {
+    return NextResponse.json(
+      { error: "Each competition can only be selected once." },
+      { status: 400 }
+    );
+  }
+  if (uniqueSlugs.length < 1 || uniqueSlugs.length > MAX_EVENTS_PER_PARTICIPANT) {
     return NextResponse.json(
       {
-        error: `Select between 1 and ${env.MAX_EVENTS_PER_PARTICIPANT} competitions.`,
+        error: `Select between 1 and ${MAX_EVENTS_PER_PARTICIPANT} competitions.`,
       },
       { status: 400 }
     );
@@ -110,52 +126,57 @@ export async function POST(request: Request) {
     .filter((e): e is (typeof availableEvents)[number] => Boolean(e));
 
   if (selectedEvents.length !== uniqueSlugs.length) {
-    return NextResponse.json({ error: "One or more selected competitions are invalid." }, { status: 400 });
-  }
-
-  const closedEvent = selectedEvents.find((e) => e.registrationOpen === false);
-  if (closedEvent) {
     return NextResponse.json(
-      { error: `Registration is currently closed for ${closedEvent.title}.` },
-      { status: 409 }
+      { error: "One or more selected competitions are invalid." },
+      { status: 400 }
     );
   }
 
-  // Block time-clashing competitions server-side
-  const conflicts = analyzeScheduleConflicts(selectedEvents, 15);
-  if (conflicts.overlaps.length > 0) {
-    return NextResponse.json(
-      {
-        error: "Selected events overlap in timing. Remove conflicting competitions to continue.",
-        code: "SCHEDULE_CONFLICT",
-      },
-      { status: 409 }
-    );
-  }
-
-  // Validate team count when a team event is included
-  const primaryTeamEvent = selectedEvents.find((e) => e.mode === "team" || e.teamSize.max > 1);
-  if (primaryTeamEvent && primaryTeamEvent.mode === "team") {
-    const teamCount = 1 + data.teamMembers.length;
-    if (
-      teamCount < primaryTeamEvent.teamSize.min ||
-      teamCount > primaryTeamEvent.teamSize.max
-    ) {
+  // Server-clock per-event deadline & availability check
+  for (const ev of selectedEvents) {
+    const chosenMode = resolveParticipationMode(ev, data.eventModes?.[ev.slug]);
+    const availability = evaluateEventRegistrationAvailability(ev, {
+      chosenMode,
+      now,
+    });
+    if (!availability.open) {
       return NextResponse.json(
         {
-          error: `${primaryTeamEvent.title} requires ${primaryTeamEvent.teamSize.min}–${primaryTeamEvent.teamSize.max} total participants.`,
+          error: availability.reason ?? `Registration is closed for ${ev.title}.`,
+          code: "EVENT_REGISTRATION_CLOSED",
+          closedEventSlug: ev.slug,
+        },
+        { status: 409 }
+      );
+    }
+  }
+
+  // Schedule clashes are warned on UI, never silently blocked
+  const conflicts = analyzeScheduleConflicts(selectedEvents, 15);
+  const scheduleWarnings = conflicts.conflicts.map((c) => c.message);
+
+  // Validate team count when a team event (or hybrid chosen as group) is included
+  const groupEvents = selectedEvents.filter((ev) => {
+    const chosenMode = resolveParticipationMode(ev, data.eventModes?.[ev.slug]);
+    return chosenMode === "group";
+  });
+  for (const groupEv of groupEvents) {
+    const teamCount = 1 + data.teamMembers.length;
+    if (teamCount < groupEv.teamSize.min || teamCount > groupEv.teamSize.max) {
+      return NextResponse.json(
+        {
+          error: `${groupEv.title} requires ${groupEv.teamSize.min}–${groupEv.teamSize.max} total participants (including leader).`,
         },
         { status: 400 }
       );
     }
   }
 
-  // Strict server-side fee recomputation (L1)
+  // Strict server-side flat fee recomputation (D1: ₹531 ONLY)
   const pricing = calculateRegistrationFeePaise({
     eventCount: uniqueSlugs.length,
-    maxEvents: env.MAX_EVENTS_PER_PARTICIPANT,
+    maxEvents: MAX_EVENTS_PER_PARTICIPANT,
   });
-
   const formattedTotal = formatInrFromPaise(pricing.totalPaise);
 
   if (!isDatabaseConfigured()) {
@@ -165,6 +186,31 @@ export async function POST(request: Request) {
         code: "DB_UNCONFIGURED",
       },
       { status: 503 }
+    );
+  }
+
+  // Validate approved & active college before gateway/order creation
+  const approvedCollege = await withRlsContext({ role: "anon" }, async (tx) => {
+    const [row] = await tx
+      .select({
+        id: schema.colleges.id,
+        status: schema.colleges.status,
+        active: schema.colleges.active,
+      })
+      .from(schema.colleges)
+      .where(eq(schema.colleges.id, data.collegeId))
+      .limit(1);
+    return row ?? null;
+  });
+
+  if (!approvedCollege || approvedCollege.status !== "approved" || approvedCollege.active === false) {
+    return NextResponse.json(
+      {
+        error:
+          "Selected college is not on the approved colleges list. Contact the helpline if your college isn't listed.",
+        code: "INVALID_COLLEGE",
+      },
+      { status: 400 }
     );
   }
 
@@ -183,45 +229,85 @@ export async function POST(request: Request) {
   }
 
   try {
-    const ipHash = await extractClientIpHash();
+    const ipHashExtracted = await extractClientIpHash();
     const created = await withRlsContext({ role: "system_worker" }, async (tx) => {
+      // Idempotency check against double-click/refresh duplicate orders
+      if (data.idempotencyKey) {
+        const [existingOrder] = await tx
+          .select()
+          .from(schema.orders)
+          .where(
+            and(
+              eq(schema.orders.idempotencyKey, data.idempotencyKey),
+              eq(schema.orders.status, "created"),
+              gt(schema.orders.expiresAt, now)
+            )
+          )
+          .limit(1);
+        if (existingOrder?.gatewayOrderId) {
+          return {
+            orderId: existingOrder.id,
+            gatewayOrderId: existingOrder.gatewayOrderId,
+            gatewayKeyId: gateway.getPublicKeyId(),
+            mode: gateway.getMode(),
+            amountPaise: existingOrder.amountPaise,
+            basePaise: existingOrder.amountPaise,
+            extraPaise: 0,
+            formattedTotal: formatInrFromPaise(existingOrder.amountPaise),
+            currency: "INR" as const,
+            expiresAt: existingOrder.expiresAt.toISOString(),
+            scheduleWarnings,
+          };
+        }
+      }
+
       await assertNoDuplicateParticipant(tx, normalizedMobile, normalizedDob, data.fullName);
       await assertCapacityAvailable(tx, uniqueSlugs);
 
-      let collegeName = data.collegeOther?.trim() || "";
-      let resolvedCollegeId: number | null = data.collegeId ?? null;
-      if (resolvedCollegeId) {
-        const [colRow] = await tx
-          .select({ id: schema.colleges.id, name: schema.colleges.name })
-          .from(schema.colleges)
-          .where(eq(schema.colleges.id, resolvedCollegeId))
-          .limit(1);
-        if (!colRow) {
-          resolvedCollegeId = null;
-        } else {
-          collegeName = colRow.name;
-        }
+      // Strict approved & active college verification
+      const [colRow] = await tx
+        .select({
+          id: schema.colleges.id,
+          name: schema.colleges.name,
+          status: schema.colleges.status,
+          active: schema.colleges.active,
+        })
+        .from(schema.colleges)
+        .where(eq(schema.colleges.id, data.collegeId))
+        .limit(1);
+
+      if (!colRow || colRow.status !== "approved" || colRow.active === false) {
+        throw new RegistrationConflictError(
+          "INVALID_COLLEGE",
+          "Selected college is not on the approved colleges list. Contact the helpline if your college isn't listed.",
+          400
+        );
       }
-      if (!collegeName) {
-        throw new RegistrationConflictError("ORDER_NOT_FOUND", "Valid college selection required.", 400);
+
+      const resolvedEventModes: Record<string, "individual" | "group"> = {};
+      for (const ev of selectedEvents) {
+        resolvedEventModes[ev.slug] = resolveParticipationMode(ev, data.eventModes?.[ev.slug]);
       }
 
       const draftPayload: OrderDraftPayload = {
         fullName: data.fullName.trim(),
         dob: normalizedDob,
         mobile: normalizedMobile,
+        gender: data.gender,
         email: data.email?.trim() ? data.email.trim().toLowerCase() : null,
-        collegeId: resolvedCollegeId,
-        collegeOther: resolvedCollegeId ? null : collegeName,
-        collegeName,
+        collegeId: colRow.id,
+        collegeName: colRow.name,
         department: data.department.trim(),
         yearOfStudy: data.yearOfStudy.trim(),
+        registerNumber: data.registerNumber?.trim() || null,
+        photoPath: data.photoPath?.trim() || null,
         eventSlugs: uniqueSlugs,
+        eventModes: resolvedEventModes,
         teamName: data.teamName?.trim() || null,
         teamMembers: data.teamMembers.map((m) => ({
           fullName: m.fullName.trim(),
           mobile: normalizeIndianMobile(m.mobile) ?? m.mobile.trim(),
-          collegeName: m.collegeName?.trim() || collegeName,
+          collegeName: m.collegeName?.trim() || colRow.name,
         })),
         consentVersion: data.consentVersion,
       };
@@ -246,6 +332,7 @@ export async function POST(request: Request) {
           currency: "INR",
           gateway: gateway.name,
           gatewayOrderId: gatewayOrder.gatewayOrderId,
+          idempotencyKey: data.idempotencyKey ?? null,
           status: "created",
           expiresAt,
           draftPayload: draftPayload as unknown as Record<string, unknown>,
@@ -261,7 +348,7 @@ export async function POST(request: Request) {
           eventCount: uniqueSlugs.length,
           mode: gateway.getMode(),
         },
-        ipHash,
+        ipHash: ipHashExtracted,
       });
 
       return {
@@ -271,10 +358,11 @@ export async function POST(request: Request) {
         mode: gateway.getMode(),
         amountPaise: pricing.totalPaise,
         basePaise: pricing.baseFeePaise,
-        extraPaise: pricing.extraFeePaise,
+        extraPaise: 0,
         formattedTotal,
         currency: "INR" as const,
         expiresAt: expiresAt.toISOString(),
+        scheduleWarnings,
       };
     });
 

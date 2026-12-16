@@ -13,7 +13,7 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Contact & Coordinators",
-  description: `Official TRACES 2027 helpline, email (${siteConfig.contact.email}), Instagram (${siteConfig.contact.instagram.handle}), and student & faculty coordinator directory.`,
+  description: `Official TRACES’27 helpline, email (${siteConfig.contact.email}), Instagram (${siteConfig.contact.instagram.handle}), and student & faculty coordinator directory.`,
   path: "/contact",
 });
 
@@ -35,7 +35,7 @@ export default function ContactPage() {
           <div className="max-w-3xl">
             <Badge tone="blue">Official Desk</Badge>
             <h1 className="text-display-lg mt-4 text-[var(--text)]">
-              Contact {siteConfig.name} 2027
+              Contact {siteConfig.name}
             </h1>
             <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
               Reach out to {siteConfig.presentedBy} at {siteConfig.college} for registration support,
@@ -81,7 +81,7 @@ export default function ContactPage() {
                 For college contingents, sponsorship proposals, and rulebook clarifications.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--text)]">
-                <EmailAddress subject={`${siteConfig.name} 2027 Enquiry`} />
+                <EmailAddress subject={`${siteConfig.name} Enquiry`} />
                 <CopyButton value={siteConfig.contact.email} label="official email" />
               </div>
             </Card>

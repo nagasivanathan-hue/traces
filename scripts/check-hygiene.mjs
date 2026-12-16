@@ -71,7 +71,7 @@ for (const dir of SCAN_DIRS) {
       (/\r?\n/.test(content) ? content.split(/\r?\n/)[0].trim().replace(/['";]/g, "") === "use client" : false)
     ) {
       for (const mod of CLIENT_FORBIDDEN_IMPORTS) {
-        if (content.includes(`"${mod}`) || content.includes(`'${mod}`)) {
+        if (content.includes(`"${mod}"`) || content.includes(`'${mod}'`) || content.includes(`"${mod}/`) || content.includes(`'${mod}/`)) {
           errors.push(`Client module ${rel} imports server-only module "${mod}"`);
         }
       }

@@ -8,7 +8,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "My Profile",
-    description: "View and update your TRACES 2027 participant profile details.",
+    description: "View and update your TRACES’27 participant profile details.",
     path: "/dashboard/profile",
   }),
   robots: { index: false, follow: false },

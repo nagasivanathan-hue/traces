@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: ExploreVenuePageProps): Promi
     title: venue.name,
     description:
       venue.description ||
-      `${venue.name} at ${siteConfig.venueFull} — scheduled competitions and directions for ${siteConfig.name} 2027.`,
+      `${venue.name} at ${siteConfig.venueFull} — scheduled competitions and directions for ${siteConfig.name}.`,
     path: `/explore/${venue.slug}`,
   });
 }

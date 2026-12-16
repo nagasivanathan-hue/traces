@@ -1,6 +1,12 @@
 import crypto from "node:crypto";
 import { getEnv } from "@/lib/env";
-import { isValidParticipantCode, isValidPublicId, normalizeParticipantCode } from "@/lib/participant-id";
+import {
+  isValidParticipantCode,
+  isValidPublicId,
+  isValidRegistrationId,
+  isValidTracesId,
+  normalizeParticipantCode,
+} from "@/lib/participant-id";
 
 export const LOOKUP_COOKIE_NAME = "traces27_lookup_session";
 export const LOOKUP_MAX_FAILURES = 5;
@@ -21,7 +27,12 @@ function resolveLookupCookieSecret(): string {
 export function isValidLookupParticipantId(raw: string): boolean {
   const norm = normalizeParticipantCode(raw);
   const digits = getEnv().ID_DIGITS;
-  return isValidPublicId(norm, digits) || isValidParticipantCode(norm);
+  return (
+    isValidRegistrationId(norm) ||
+    isValidTracesId(norm) ||
+    isValidPublicId(norm, digits) ||
+    isValidParticipantCode(norm)
+  );
 }
 
 /**

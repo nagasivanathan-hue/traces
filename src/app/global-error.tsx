@@ -24,7 +24,7 @@ export default function GlobalError({
           }}
           className="max-w-md rounded-2xl border p-8 text-center shadow-lg"
         >
-          <h1 className="text-2xl font-bold">Unable to load TRACES 2027</h1>
+          <h1 className="text-2xl font-bold">Unable to load TRACES’27</h1>
           <p style={{ color: NIGHT_PALETTE.soft }} className="mt-2 text-sm">
             Please try reloading the page.
           </p>

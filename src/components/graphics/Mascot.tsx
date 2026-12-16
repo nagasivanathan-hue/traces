@@ -25,7 +25,7 @@ const SIZE_CLASSES: Record<NonNullable<MascotProps["size"]>, string> = {
 };
 
 /**
- * TRACES '27 Lion Mascot component.
+ * TRACES’27 Lion Mascot component.
  * Renders transparent owner WebP/SVG cutouts via next/image once uploaded,
  * and falls back cleanly to a warm TRACES LION crest placeholder (no 404s)
  * until /public/mascot/* assets are delivered.

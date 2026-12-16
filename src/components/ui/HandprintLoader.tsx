@@ -23,7 +23,7 @@ const EQ_BARS = [
  */
 export function HandprintLoader({
   delayMs = 500,
-  label = "Loading TRACES 2027…",
+  label = "Loading TRACES’27…",
   className,
 }: HandprintLoaderProps) {
   const [visible, setVisible] = useState(delayMs <= 0);
@@ -87,7 +87,7 @@ export function HandprintLoader({
           </div>
 
           <span className="font-[family-name:var(--font-mono)] text-[11px] font-bold tracking-[0.2em] text-[var(--cream)] uppercase">
-            TRACES &apos;27
+            TRACES’27
           </span>
           <span className="sr-only">{label}</span>
         </div>

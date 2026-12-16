@@ -10,7 +10,7 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "Portal & Staff Sign In",
-    description: `Participant ID + DOB portal link and authorised Organiser / Coordinator sign-in for ${siteConfig.name} 2027.`,
+    description: `Participant ID + DOB portal link and authorised Organiser / Coordinator sign-in for ${siteConfig.name}.`,
     path: "/login",
   }),
   robots: { index: false, follow: false },

@@ -22,6 +22,10 @@ export async function sendOptionalConfirmationEmail(
     return { sent: false, reason: "provider_not_configured" };
   }
 
+  const senderHeader = fromEmail.includes("<")
+    ? fromEmail
+    : `${siteConfig.orgName} <${fromEmail}>`;
+
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -29,18 +33,19 @@ export async function sendOptionalConfirmationEmail(
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: fromEmail,
+      from: senderHeader,
       to: [input.to],
-      subject: `${siteConfig.name} '27 Registration Confirmed — ${input.publicId}`,
+      subject: `${siteConfig.name} Registration Confirmed — ${input.publicId}`,
       text: [
         `Hello ${input.fullName},`,
         "",
-        `Your registration for ${siteConfig.name} '27 (${siteConfig.dates.display} at ${siteConfig.venueFull}) is confirmed.`,
+        `Your registration for ${siteConfig.name} (${siteConfig.dates.display} at ${siteConfig.venueFull}) is confirmed.`,
         `Participant ID: ${input.publicId}`,
         `Amount Paid: ${input.formattedAmount}`,
         `Payment Reference: ${input.gatewayPaymentId}`,
         `Events: ${input.eventTitles.join(", ")}`,
         "",
+        `Issued by ${siteConfig.orgName} (${siteConfig.presentedBy}, ${siteConfig.college}).`,
         `Verify anytime at ${siteConfig.urls.site.replace(/\/$/, "")}/lookup using your Participant ID and Date of Birth.`,
       ].join("\n"),
     }),

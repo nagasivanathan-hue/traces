@@ -39,7 +39,7 @@ export async function GET(request: Request) {
           countByCol.set(p.collegeName, (countByCol.get(p.collegeName) ?? 0) + 1);
         }
         return {
-          title: "TRACES '27 — College-Wise Participation Report",
+          title: "TRACES’27 — College-Wise Participation Report",
           headers: ["College Name", "City", "Status", "Participants"],
           rows: cols.map((c) => [
             c.name,
@@ -60,7 +60,7 @@ export async function GET(request: Request) {
           countBySlug.set(r.eventSlug, (countBySlug.get(r.eventSlug) ?? 0) + 1);
         }
         return {
-          title: "TRACES '27 — Event-Wise Participation Report",
+          title: "TRACES’27 — Event-Wise Participation Report",
           headers: ["Slug", "Event Title", "Day", "Venue", "Status", "Participants"],
           rows: evs.map((e) => [
             e.slug,
@@ -79,7 +79,7 @@ export async function GET(request: Request) {
           .from(schema.payments)
           .orderBy(desc(schema.payments.createdAt));
         return {
-          title: "TRACES '27 — Registration & Payment Report",
+          title: "TRACES’27 — Registration & Payment Report",
           headers: ["Payment ID", "Provider", "Amount", "Status", "Gateway Ref", "Created (IST)"],
           rows: pays.map((p) => [
             String(p.id),
@@ -98,7 +98,7 @@ export async function GET(request: Request) {
       ]);
       const regByLeader = new Map(regs.map((r) => [r.leaderParticipantId, r]));
       return {
-        title: "TRACES '27 — Participant Master List",
+        title: "TRACES’27 — Participant Master List",
         headers: ["Participant ID", "Full Name", "Mobile", "College", "Package", "Status"],
         rows: parts.map((p) => {
           const r = regByLeader.get(p.id);

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail, MessageCircle, Phone } from "lucide-react";
-import { FolkBorder, InstagramIcon, TracesWordmark } from "@/components/graphics";
+import { BrandWordmark, FolkBorder, InstagramIcon, TceLogo, TracesWordmark } from "@/components/graphics";
 import { CopyButton, EmailAddress, Marquee } from "@/components/ui";
+import { BRAND } from "@/config/brand";
 import { getVerifiedAccreditations, siteConfig } from "@/config/site";
 import { teamData } from "@/data/team";
 
@@ -38,21 +39,25 @@ export function SiteFooter({
             fontWeight="900"
             letterSpacing="-4"
           >
-            TRACES &apos;27
+            {BRAND.name}
           </text>
         </svg>
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-12">
           <div className="grid gap-6 md:grid-cols-12 md:gap-10">
             <div className="min-w-0 md:col-span-5">
-              <div className="w-40">
-                <TracesWordmark
-                  variant="reversed"
-                  textured={false}
-                  sizes="(max-width: 640px) 160px, 160px"
-                  label={`${siteConfig.name} 2027`}
-                />
+              <div className="flex flex-wrap items-center gap-3">
+                <TceLogo size="md" />
+                <div className="w-36">
+                  <TracesWordmark
+                    variant="reversed"
+                    textured={false}
+                    sizes="(max-width: 640px) 144px, 144px"
+                    label={BRAND.name}
+                  />
+                </div>
               </div>
+              <BrandWordmark as="p" size="md" tone="gold" className="mt-2" />
               <p className="mt-4 text-sm font-bold text-[var(--cream)]">
                 {siteConfig.presentedBy}
               </p>
@@ -65,24 +70,12 @@ export function SiteFooter({
               </p>
 
               <div className="mt-4">
-                {enableRegistration ? (
-                  <Link
-                    href="/register"
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--cream)] px-4 py-2 text-xs font-extrabold text-[var(--ink)] shadow-[var(--shadow-1)] transition-colors hover:bg-[var(--gold)]"
-                  >
-                    <span>Register Now</span>
-                  </Link>
-                ) : (
-                  <a
-                    href={siteConfig.urls.registration}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--cream)] px-4 py-2 text-xs font-extrabold text-[var(--ink)] shadow-[var(--shadow-1)] transition-colors hover:bg-[var(--gold)]"
-                  >
-                    <span>Register Now</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
-                )}
+                <Link
+                  href="/register"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--cream)] px-4 py-2 text-xs font-extrabold text-[var(--ink)] shadow-[var(--shadow-1)] transition-colors hover:bg-[var(--gold)]"
+                >
+                  <span>Register Now</span>
+                </Link>
               </div>
 
             <div className="mt-5 flex flex-wrap gap-2">
@@ -138,6 +131,11 @@ export function SiteFooter({
                 <li>
                   <Link href="/hospitality" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
                     Hospitality
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/accommodation" className="text-[var(--ivory)]/80 hover:text-[var(--gold)] hover:underline">
+                    Accommodation
                   </Link>
                 </li>
                 <li>
@@ -293,7 +291,7 @@ export function SiteFooter({
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--ivory)]/15 pt-6 text-xs text-[var(--ivory)]/75">
           <p>
-            © 2027 {siteConfig.presentedBy}, {siteConfig.college}. All rights reserved.
+            © 2027 {BRAND.org} ({siteConfig.presentedBy}, {siteConfig.college}). All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <p>

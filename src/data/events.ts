@@ -88,6 +88,11 @@ export interface EventItem {
   rulebooks?: EventRulebookLink[];
   coordinators: EventCoordinator[];
   feeInr?: number;
+  prizeFirst?: number | null;
+  prizeSecond?: number | null;
+  prizeThird?: number | null;
+  prizeNotes?: string | null;
+  registrationClosesAt?: string | null;
   statusOverride?: EventLifecycleStatus;
 }
 
@@ -192,7 +197,7 @@ export const eventsData: EventItem[] = [
       "Stage Utilization & Formations (15%)",
       "Energy & Overall Impact (15%)",
     ],
-    rulebooks: [{ label: "Dance Events Rulebook", url: "/rulebooks/dance-events.pdf" }],
+    rulebooks: [{ label: "DYNAMIX Rulebook", url: "/rulebooks/dynamix.pdf" }],
     coordinators: withCoordinatorPhonePolicy([
       {
         name: "Madhumithaa P",
@@ -273,7 +278,7 @@ export const eventsData: EventItem[] = [
       "Stage Utilization & Formations (15%)",
       "Energy & Overall Impact (15%)",
     ],
-    rulebooks: [{ label: "Dance Events Rulebook", url: "/rulebooks/dance-events.pdf" }],
+    rulebooks: [{ label: "TARANG Rulebook", url: "/rulebooks/tarang.pdf" }],
     coordinators: withCoordinatorPhonePolicy([
       {
         name: "Janarthanan G",
@@ -327,7 +332,7 @@ export const eventsData: EventItem[] = [
       "Creativity & Expression (15%)",
       "Stage Presence (15%)",
     ],
-    rulebooks: [{ label: "Dance Events Rulebook", url: "/rulebooks/dance-events.pdf" }],
+    rulebooks: [{ label: "GROOVEX Rulebook", url: "/rulebooks/groovex.pdf" }],
     coordinators: withCoordinatorPhonePolicy([
       {
         name: "Venkateshwaran G S",

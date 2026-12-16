@@ -24,6 +24,10 @@ import { withRlsContext } from "@/db/rls";
 import * as schema from "@/db/schema";
 import { evaluateAdminAccess } from "@/lib/admin-guard";
 import { getSessionUser, isAuthConfigured } from "@/lib/auth";
+import {
+  getRegistrationIdCapacityReport,
+  type RegistrationIdCapacityReport,
+} from "@/lib/participant-id";
 import { canManageRoles, resolveAdminRlsContext } from "@/lib/rbac";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -69,6 +73,11 @@ export default async function AdminPage() {
     registrationOpen: true,
     isPublished: true,
     maxParticipants: null,
+    prizeFirst: null,
+    prizeSecond: null,
+    prizeThird: null,
+    prizeNotes: null,
+    registrationClosesAt: null,
   }));
   let resultsSummary: AdminResultRow[] = [];
   let collegeRows: AdminCollegeRow[] = [];
@@ -86,10 +95,19 @@ export default async function AdminPage() {
     failed: 0,
     revenueDisplay: "₹0",
   };
+  let idCapacityReport: RegistrationIdCapacityReport = {
+    prefixes: [
+      { prefix: "TB", issued: 0, capacity: 9000, utilizationPct: 0, warning: false },
+      { prefix: "TG", issued: 0, capacity: 9000, utilizationPct: 0, warning: false },
+      { prefix: "TU", issued: 0, capacity: 9000, utilizationPct: 0, warning: false },
+    ],
+    anyWarning: false,
+    thresholdPct: 80,
+  };
 
   if (authReady && hasStaffRole && !mfaRequiredPending) {
     const rlsCtx = resolveAdminRlsContext(adminEval.user);
-    const [pRows, rRows, attRows, resRows, payRows, colRows, dbEvRows, evRegRows, auditRows, pcRows] =
+    const [pRows, rRows, attRows, resRows, payRows, colRows, dbEvRows, evRegRows, auditRows, pcRows, capReport] =
       await withRlsContext(rlsCtx, (tx) =>
         Promise.all([
           tx.select().from(schema.participants),
@@ -102,8 +120,10 @@ export default async function AdminPage() {
           tx.select().from(schema.eventRegistrations),
           tx.select().from(schema.auditLog).orderBy(desc(schema.auditLog.createdAt)).limit(50),
           tx.select().from(schema.pointsConfig).orderBy(asc(schema.pointsConfig.position)),
+          getRegistrationIdCapacityReport(tx),
         ])
       );
+    idCapacityReport = capReport;
     if (pcRows.length > 0) {
       pointsConfigRows = pcRows.map((t) => ({
         position: t.position,
@@ -135,6 +155,11 @@ export default async function AdminPage() {
         registrationOpen: ev.registrationOpen,
         isPublished: ev.isPublished,
         maxParticipants: ev.maxParticipants ?? null,
+        prizeFirst: ev.prizeFirst ?? null,
+        prizeSecond: ev.prizeSecond ?? null,
+        prizeThird: ev.prizeThird ?? null,
+        prizeNotes: ev.prizeNotes ?? null,
+        registrationClosesAt: ev.registrationClosesAt?.toISOString() ?? null,
       }));
     }
 
@@ -189,6 +214,7 @@ export default async function AdminPage() {
       name: c.name,
       city: c.city,
       status: c.status,
+      active: c.active,
     }));
 
     auditEntries = auditRows.map((a) => ({
@@ -285,18 +311,33 @@ export default async function AdminPage() {
         ) : mfaRequiredPending ? (
           <AdminMfaSetupCard email={adminEval.user.email} />
         ) : (
-          <AdminDashboardClient
-            metrics={metrics}
-            participants={participantsSummary}
-            events={eventsSummary}
-            results={resultsSummary}
-            colleges={collegeRows}
-            auditEntries={auditEntries}
-            perEventCounts={perEventCounts}
-            paymentStats={paymentStats}
-            pointsConfig={pointsConfigRows}
-            isSuperAdmin={canManageRoles(user?.adminRoles)}
-          />
+          <div className="space-y-6">
+            {idCapacityReport.anyWarning ? (
+              <Card accentVar="var(--crimson)" className="border-[var(--rose)] bg-[var(--crimson-tint)] p-4">
+                <p className="font-bold text-[var(--rose)]">
+                  ID Prefix Capacity Alert (≥{idCapacityReport.thresholdPct}% of 9,000)
+                </p>
+                <p className="mt-1 text-xs text-[var(--ivory)]">
+                  {idCapacityReport.prefixes
+                    .filter((p) => p.warning)
+                    .map((p) => `${p.prefix}: ${p.issued}/${p.capacity} (${p.utilizationPct}%)`)
+                    .join(" · ")}
+                </p>
+              </Card>
+            ) : null}
+            <AdminDashboardClient
+              metrics={metrics}
+              participants={participantsSummary}
+              events={eventsSummary}
+              results={resultsSummary}
+              colleges={collegeRows}
+              auditEntries={auditEntries}
+              perEventCounts={perEventCounts}
+              paymentStats={paymentStats}
+              pointsConfig={pointsConfigRows}
+              isSuperAdmin={canManageRoles(user?.adminRoles)}
+            />
+          </div>
         )}
       </div>
     </main>

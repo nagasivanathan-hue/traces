@@ -52,6 +52,11 @@ export interface AdminEventSummary {
   registrationOpen: boolean;
   isPublished: boolean;
   maxParticipants: number | null;
+  prizeFirst?: number | null;
+  prizeSecond?: number | null;
+  prizeThird?: number | null;
+  prizeNotes?: string | null;
+  registrationClosesAt?: string | null;
 }
 
 export interface AdminResultRow {
@@ -135,6 +140,11 @@ export function AdminDashboardClient({
   const [editVenue, setEditVenue] = useState("");
   const [editTime, setEditTime] = useState("");
   const [editMax, setEditMax] = useState("");
+  const [editPrizeFirst, setEditPrizeFirst] = useState("");
+  const [editPrizeSecond, setEditPrizeSecond] = useState("");
+  const [editPrizeThird, setEditPrizeThird] = useState("");
+  const [editPrizeNotes, setEditPrizeNotes] = useState("");
+  const [editClosesAt, setEditClosesAt] = useState("");
 
   // Announcement form state
   const [annTitle, setAnnTitle] = useState("");
@@ -284,6 +294,11 @@ export function AdminDashboardClient({
       registrationOpen: boolean;
       isPublished: boolean;
       maxParticipants: number | null;
+      prizeFirst: number | null;
+      prizeSecond: number | null;
+      prizeThird: number | null;
+      prizeNotes: string | null;
+      registrationClosesAt: string | null;
     }>
   ) => {
     const res = await fetch("/api/admin/events", {
@@ -906,11 +921,22 @@ export function AdminDashboardClient({
                                     setEditMax(
                                       ev.maxParticipants != null ? String(ev.maxParticipants) : ""
                                     );
+                                    setEditPrizeFirst(
+                                      ev.prizeFirst != null ? String(ev.prizeFirst) : ""
+                                    );
+                                    setEditPrizeSecond(
+                                      ev.prizeSecond != null ? String(ev.prizeSecond) : ""
+                                    );
+                                    setEditPrizeThird(
+                                      ev.prizeThird != null ? String(ev.prizeThird) : ""
+                                    );
+                                    setEditPrizeNotes(ev.prizeNotes ?? "");
+                                    setEditClosesAt(ev.registrationClosesAt ?? "");
                                   }
                                 }}
                                 className="min-h-9 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/25 bg-[var(--bg)] px-3 py-1 text-xs font-bold text-[var(--blue-text)]"
                               >
-                                {isEditing ? "Cancel" : "Edit Venue/Time"}
+                                {isEditing ? "Cancel" : "Edit Details & Prizes"}
                               </button>
                               <select
                                 aria-label={`Status for ${ev.title}`}
@@ -963,7 +989,39 @@ export function AdminDashboardClient({
                                 value={editMax}
                                 onChange={(e) => setEditMax(e.target.value)}
                               />
-                              <div className="flex items-end">
+                              <Input
+                                label="Close Override (ISO)"
+                                placeholder="2027-01-23T09:45:00+05:30"
+                                value={editClosesAt}
+                                onChange={(e) => setEditClosesAt(e.target.value)}
+                              />
+                              <Input
+                                label="1st Prize (₹)"
+                                type="number"
+                                min={0}
+                                value={editPrizeFirst}
+                                onChange={(e) => setEditPrizeFirst(e.target.value)}
+                              />
+                              <Input
+                                label="2nd Prize (₹)"
+                                type="number"
+                                min={0}
+                                value={editPrizeSecond}
+                                onChange={(e) => setEditPrizeSecond(e.target.value)}
+                              />
+                              <Input
+                                label="3rd Prize (₹)"
+                                type="number"
+                                min={0}
+                                value={editPrizeThird}
+                                onChange={(e) => setEditPrizeThird(e.target.value)}
+                              />
+                              <Input
+                                label="Prize Notes (Optional)"
+                                value={editPrizeNotes}
+                                onChange={(e) => setEditPrizeNotes(e.target.value)}
+                              />
+                              <div className="flex items-end sm:col-span-4">
                                 <button
                                   type="button"
                                   onClick={() =>
@@ -973,9 +1031,20 @@ export function AdminDashboardClient({
                                       maxParticipants: editMax.trim()
                                         ? Number(editMax.trim())
                                         : null,
+                                      prizeFirst: editPrizeFirst.trim()
+                                        ? Number(editPrizeFirst.trim())
+                                        : null,
+                                      prizeSecond: editPrizeSecond.trim()
+                                        ? Number(editPrizeSecond.trim())
+                                        : null,
+                                      prizeThird: editPrizeThird.trim()
+                                        ? Number(editPrizeThird.trim())
+                                        : null,
+                                      prizeNotes: editPrizeNotes.trim() || null,
+                                      registrationClosesAt: editClosesAt.trim() || null,
                                     })
                                   }
-                                  className="min-h-11 w-full rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-xs font-bold text-[var(--cream)]"
+                                  className="min-h-11 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2 text-xs font-bold text-[var(--cream)]"
                                 >
                                   Save Changes
                                 </button>

@@ -8,7 +8,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "My Personal Schedule",
-    description: "Personalized Day 1 & Day 2 timetable and conflict checker for TRACES 2027.",
+    description: "Personalized Day 1 & Day 2 timetable and conflict checker for TRACES’27.",
     path: "/dashboard/schedule",
   }),
   robots: { index: false, follow: false },

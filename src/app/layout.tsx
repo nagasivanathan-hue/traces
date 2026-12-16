@@ -6,6 +6,7 @@ import {
   JetBrains_Mono,
   Kaushan_Script,
   Noto_Sans_Tamil,
+  Playfair_Display,
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
@@ -20,6 +21,8 @@ import { ToastProvider } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 import { NIGHT_PALETTE } from "@/lib/contrast";
 import { getFeatureFlags } from "@/lib/flags";
+import { computePrizePoolSummary } from "@/lib/prizes";
+import { loadPublicEvents } from "@/lib/public-data";
 import "@/styles/globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -63,6 +66,15 @@ const notoTamil = Noto_Sans_Tamil({
   preload: false,
 });
 
+const brandItalic = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  style: ["italic"],
+  variable: "--font-brand-italic",
+  display: "swap",
+  preload: false,
+});
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
@@ -70,14 +82,14 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-const defaultTitle = `${siteConfig.name} 2027 — ${siteConfig.descriptor}`;
+const defaultTitle = `${siteConfig.name} — ${siteConfig.descriptor}`;
 const defaultDescription = `${siteConfig.presentedBy} presents ${siteConfig.name} — ${siteConfig.subtitle} at ${siteConfig.venue} on ${siteConfig.dates.display}. ${siteConfig.tagline}.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.urls.site),
   title: {
     default: defaultTitle,
-    template: `%s | ${siteConfig.name} 2027`,
+    template: `%s | ${siteConfig.name}`,
   },
   description: defaultDescription,
   alternates: {
@@ -96,7 +108,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    siteName: `${siteConfig.name} 2027`,
+    siteName: siteConfig.name,
     title: defaultTitle,
     description: defaultDescription,
     url: "/",
@@ -115,11 +127,13 @@ export default async function RootLayout({
 }>) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const flags = getFeatureFlags();
+  const publicEvents = await loadPublicEvents().catch(() => []);
+  const prizeSummary = computePrizePoolSummary(publicEvents);
 
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${jakarta.variable} ${kaushan.variable} ${jetbrains.variable} ${notoTamil.variable}`}
+      className={`${bricolage.variable} ${jakarta.variable} ${kaushan.variable} ${jetbrains.variable} ${notoTamil.variable} ${brandItalic.variable}`}
     >
       <head>
         <style nonce={nonce}>{`html,body{background-color:${NIGHT_PALETTE.night};color:${NIGHT_PALETTE.ivory};}`}</style>
@@ -138,12 +152,18 @@ export default async function RootLayout({
             </div>
           ) : (
             <>
-              <SiteHeader enableRegistration={flags.newRegistration} />
+              <SiteHeader
+                enableRegistration={flags.newRegistration}
+                prizeBannerText={prizeSummary.displayLabel}
+              />
               <div id="main-content" tabIndex={-1} className="outline-none">
                 {children}
               </div>
               <SiteFooter enableRegistration={flags.newRegistration} />
-              <FloatingFestUtilities enableRegistration={flags.newRegistration} />
+              <FloatingFestUtilities
+                enableRegistration={flags.newRegistration}
+                events={publicEvents}
+              />
             </>
           )}
         </ToastProvider>

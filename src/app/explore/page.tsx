@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Explore Campus & Venues",
-  description: `Interactive campus directory for ${siteConfig.venueFull} during ${siteConfig.name} 2027 — auditoriums, seminar halls, check-in desks, and visitor facilities.`,
+  description: `Interactive campus directory for ${siteConfig.venueFull} during ${siteConfig.name} — auditoriums, seminar halls, check-in desks, and visitor facilities.`,
   path: "/explore",
 });
 

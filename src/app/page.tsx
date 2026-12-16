@@ -18,14 +18,15 @@ import {
   Users,
 } from "lucide-react";
 import {
+  BrandWordmark,
   BrushStroke,
   FolkBorder,
   InstagramIcon,
   PaintBlob,
+  TceLogo,
   TornEdge,
   TracesWordmark,
 } from "@/components/graphics";
-import { FeeScheduleTable } from "@/components/faq/FeeScheduleTable";
 import { AddFestivalCalendarButton } from "@/components/home/AddFestivalCalendarButton";
 import { HeroIntro } from "@/components/home/HeroIntro";
 import { HighlightsCarousel } from "@/components/home/HighlightsCarousel";
@@ -40,6 +41,7 @@ import {
   Countdown,
   EmailAddress,
   QRCard,
+  RegistrationQrCard,
   Ribbon,
   Ticket,
 } from "@/components/ui";
@@ -53,6 +55,7 @@ import {
 import { getEnv } from "@/lib/env";
 import { getFeatureFlags } from "@/lib/flags";
 import { computeLiveScheduleWindows } from "@/lib/live-mode";
+import { computePrizePoolSummary } from "@/lib/prizes";
 import {
   loadParticipatingColleges,
   loadPublicEvents,
@@ -88,7 +91,7 @@ const HERO_EMBERS = [
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: `${siteConfig.name} 2027 — ${siteConfig.descriptor}`,
+  title: `${siteConfig.name} — ${siteConfig.descriptor}`,
   description: `${siteConfig.presentedBy} presents ${siteConfig.name} — ${siteConfig.subtitle} at ${siteConfig.venue} on ${siteConfig.dates.display}. ${siteConfig.tagline}.`,
   path: "/",
   useDefaultTitle: true,
@@ -117,6 +120,7 @@ export default async function HomePage() {
   const liveWindow = flags.liveMode
     ? computeLiveScheduleWindows(publicSchedules, now)
     : null;
+  const prizeSummary = computePrizePoolSummary(publicEvents);
 
   const categoryCounts: Record<string, number> = {};
   for (const cat of siteConfig.categories) {
@@ -132,16 +136,11 @@ export default async function HomePage() {
     width: 180,
     color: { dark: DESIGN_PALETTE.ink, light: DESIGN_PALETTE.white },
   };
-  const registerHref = flags.newRegistration ? "/register" : siteConfig.urls.registration;
-  const registerQrTarget = flags.newRegistration
-    ? `${siteConfig.urls.site}/register`
-    : siteConfig.urls.registration;
-  const [regQrDataUrl, rulebookQrDataUrl] = await Promise.all([
-    QRCode.toDataURL(registerQrTarget, qrOpts),
-    siteConfig.urls.rulebook
-      ? QRCode.toDataURL(siteConfig.urls.rulebook, qrOpts)
-      : Promise.resolve(null),
-  ]);
+  const registerHref = "/register";
+  const registerQrTarget = siteConfig.urls.qrRegistration;
+  const rulebookQrDataUrl = siteConfig.urls.rulebook
+    ? await QRCode.toDataURL(siteConfig.urls.rulebook, qrOpts)
+    : null;
 
   return (
     <>
@@ -228,8 +227,8 @@ export default async function HomePage() {
 
             <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center">
             {/* Ivory Institutional Logo Shelf Pill */}
-            <div className="ivory-surface flex flex-wrap items-center justify-center gap-2 rounded-[var(--radius-pill)] border border-[var(--ivory)]/40 bg-[var(--ivory)] px-4 py-1.5 text-xs font-bold text-[var(--ink)] shadow-[var(--shadow-1)]">
-              <span>{siteConfig.college}</span>
+            <div className="ivory-surface flex flex-wrap items-center justify-center gap-3 rounded-[var(--radius-pill)] border border-[var(--ivory)]/40 bg-[var(--ivory)] px-4 py-1.5 text-xs font-bold text-[var(--ink)] shadow-[var(--shadow-1)]">
+              <TceLogo size="sm" surface="plain" priority />
               <span aria-hidden="true">·</span>
               <span className="rounded-[var(--radius-pill)] bg-[var(--gold)] px-2 py-0.5 font-mono text-[11px] font-extrabold text-[var(--night)]">
                 Since {siteConfig.since}
@@ -240,7 +239,7 @@ export default async function HomePage() {
             </p>
 
             <p className="mt-4 text-xs font-extrabold tracking-[0.22em] text-[var(--blue-text)] uppercase sm:text-sm">
-              {siteConfig.presentedBy} Presents
+              {siteConfig.presentedBy} Presents <BrandWordmark size="sm" tone="gold" className="ml-1 normal-case tracking-normal" />
             </p>
 
             <div className="mt-4 flex w-full max-w-4xl flex-col items-center justify-center gap-5">
@@ -275,7 +274,9 @@ export default async function HomePage() {
               </div>
               <Ticket className="max-w-full">
                 <span className="font-[family-name:var(--font-display)] text-base font-extrabold text-[var(--night)]">
-                  {siteConfig.prizePool} PRIZE POOL
+                  {prizeSummary.totalInr > 0
+                    ? `${prizeSummary.shortLabel} PRIZE POOL`
+                    : "PRIZES TO BE ANNOUNCED"}
                 </span>
               </Ticket>
             </div>
@@ -308,27 +309,14 @@ export default async function HomePage() {
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               {!closed ? (
-                flags.newRegistration ? (
-                  <Link
-                    href={registerHref}
-                    style={{ backgroundImage: "var(--gradient-hot)" }}
-                    className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-pill)] px-7 py-3 text-base font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5"
-                  >
-                    <span>Register Now</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                ) : (
-                  <a
-                    href={registerHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ backgroundImage: "var(--gradient-hot)" }}
-                    className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-pill)] px-7 py-3 text-base font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5"
-                  >
-                    <span>Register Now</span>
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                )
+                <Link
+                  href={registerHref}
+                  style={{ backgroundImage: "var(--gradient-hot)" }}
+                  className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-pill)] px-7 py-3 text-base font-extrabold text-[var(--night)] shadow-[var(--glow-magenta)] transition-transform hover:-translate-y-0.5"
+                >
+                  <span>Register Now</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               ) : null}
               <Link
                 href="/events"
@@ -420,10 +408,14 @@ export default async function HomePage() {
                 <p className="mt-0.5 text-xs font-semibold text-[var(--ink)]/75">Competitions</p>
               </div>
               <div className="rounded-[var(--radius-md)] border border-[var(--ink)]/15 bg-[var(--cream)] p-4">
-                <p className="font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--ink)]">
-                  {siteConfig.prizePool}
+                <p className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+                  {prizeSummary.totalInr > 0 ? prizeSummary.shortLabel : "To be announced"}
                 </p>
-                <p className="mt-0.5 text-xs font-semibold text-[var(--ink)]/75">Total Prize Pool</p>
+                <p className="mt-0.5 text-xs font-semibold text-[var(--ink)]/75">
+                  {prizeSummary.totalInr > 0 && !prizeSummary.isComplete
+                    ? "Prize Pool Announced So Far"
+                    : "Total Prize Pool"}
+                </p>
               </div>
             </div>
 
@@ -610,11 +602,9 @@ export default async function HomePage() {
             </div>
 
             <div className="mt-10 grid justify-items-center gap-6 sm:grid-cols-2">
-              <QRCard
+              <RegistrationQrCard
                 value={registerQrTarget}
                 caption="SCAN TO REGISTER"
-                ctaLabel={closed ? "Registration Portal" : "Open Registration"}
-                initialDataUrl={regQrDataUrl}
                 className="w-full max-w-xs"
               />
               {siteConfig.urls.rulebook ? (
@@ -790,19 +780,7 @@ export default async function HomePage() {
               </h2>
               <div className="mt-6">
                 <Accordion
-                  items={publicFaqs.slice(0, 4).map((item) =>
-                    item.id === "fee"
-                      ? {
-                          ...item,
-                          answer: (
-                            <div className="space-y-3">
-                              <p>{item.answer}</p>
-                              <FeeScheduleTable />
-                            </div>
-                          ),
-                        }
-                      : item
-                  )}
+                  items={publicFaqs.slice(0, 4)}
                   allowMultiple
                   defaultOpenIds={publicFaqs.slice(0, 4).map((item) => item.id)}
                 />

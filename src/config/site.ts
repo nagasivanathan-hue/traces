@@ -1,4 +1,9 @@
-import { buildFeeShortLine } from "./pricing";
+import { BRAND } from "./brand";
+import {
+  buildFeeShortLine,
+  getConfiguredRegistrationFeeInr,
+  REGISTRATION_FEE_DISPLAY,
+} from "./pricing";
 
 export interface CategoryConfig {
   id: string;
@@ -26,7 +31,10 @@ export interface AccreditationConfig {
   verified: boolean;
 }
 
-export const DEFAULT_REGISTRATION_DEADLINE_AT = "2027-01-15T23:59:59+05:30";
+export const REGISTRATION_GLOBAL_DEADLINE_IST = "2027-01-15T23:59:59+05:30";
+export const DEFAULT_REGISTRATION_DEADLINE_AT = REGISTRATION_GLOBAL_DEADLINE_IST;
+export const QR_REGISTRATION_URL =
+  process.env.NEXT_PUBLIC_QR_REGISTRATION_URL?.trim() || "https://goi.to/8jfcm75d";
 
 export function formatDeadlineDisplayIst(iso: string): string {
   try {
@@ -45,7 +53,9 @@ export function formatDeadlineDisplayIst(iso: string): string {
 }
 
 export function resolveRegistrationDeadlineIso(): string {
-  const raw = process.env.REGISTRATION_DEADLINE_AT?.trim();
+  const raw =
+    process.env.REGISTRATION_GLOBAL_DEADLINE_IST?.trim() ||
+    process.env.REGISTRATION_DEADLINE_AT?.trim();
   if (raw && !Number.isNaN(Date.parse(raw))) {
     return raw;
   }
@@ -65,15 +75,16 @@ export function cleanSocialUrl(rawUrl: string): string {
 }
 
 export const siteConfig = {
-  name: "TRACES",
+  name: BRAND.name,
+  shortName: BRAND.shortName,
+  orgName: BRAND.org,
   descriptor: "A National Level Cultural Fest",
   subtitle: "Two-Day Intercollegiate Cultural Festival",
   tagline: "Celebrate Culture, Create Memories",
   secondaryTagline: "Where Creativity Takes Flight",
-  // TODO(owner): logo reads "SHRISHTI" — confirm spelling
-  presentedBy: "Shristhi Cultural Association",
-  college: "Thiagarajar College of Engineering",
-  collegeShort: "TCE",
+  presentedBy: BRAND.association,
+  college: BRAND.college,
+  collegeShort: BRAND.collegeShort,
   since: 1957,
   motto: "where quality and ethics matter",
   timezone: "Asia/Kolkata",
@@ -87,13 +98,12 @@ export const siteConfig = {
   },
   venue: "TCE, Madurai",
   venueFull: "Thiagarajar College of Engineering, Madurai, Tamil Nadu",
-  prizePool: "₹1,00,000+",
+  prizePool: "Prize details to be announced",
   registrationFee: {
-    amountInr: 531,
-    display: "₹531",
+    amountInr: getConfiguredRegistrationFeeInr(),
+    display: REGISTRATION_FEE_DISPLAY,
     note: buildFeeShortLine(process.env.GST_INCLUSIVE === "true"),
   },
-  // TODO(owner): confirm against the printed poster (which reads JAN 10, 2027)
   registrationDeadline: {
     get iso(): string {
       return resolveRegistrationDeadlineIso();
@@ -104,7 +114,6 @@ export const siteConfig = {
     overrideClosed: false as boolean | undefined,
   },
   faqPolicies: {
-    // TODO(owner): flip verified=true only after official organiser confirmation
     openAcrossIndia: {
       verified: false,
       statement: "open to college students across India",
@@ -126,11 +135,12 @@ export const siteConfig = {
         ? `https://${process.env.VERCEL_URL}`
         : "https://traces-2027.vercel.app"),
     registration:
-      process.env.NEXT_PUBLIC_REGISTRATION_URL || "https://forms.gle/A482mAVn6yXdbnBt6",
+      process.env.NEXT_PUBLIC_REGISTRATION_URL || QR_REGISTRATION_URL,
+    qrRegistration: QR_REGISTRATION_URL,
     rulebook: process.env.NEXT_PUBLIC_RULEBOOK_URL?.trim() || null,
   },
   logos: {
-    tce: "/brand/tce-logo.svg",
+    tce: "/brand/tce-logo.png",
     shristhi: "/brand/shristhi-logo.svg",
   },
   contact: {

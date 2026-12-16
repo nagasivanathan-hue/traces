@@ -151,7 +151,7 @@ export function AdminLoginClient({
               ? "Reset Staff Password"
               : view === "reset"
                 ? "Set New Staff Password"
-                : "TRACES '27 Admin Sign In"}
+                : "TRACES’27 Admin Sign In"}
         </h2>
         <p className="text-xs text-[var(--text-muted)]">
           Idle timeout 30 min · Max session 12 hours · No public registration.

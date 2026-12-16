@@ -9,7 +9,7 @@ import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Refund & Cancellation Policy",
-  description: `Official registration fee refund and cancellation policy for ${siteConfig.name} 2027 at ${siteConfig.college}.`,
+  description: `Official registration fee refund and cancellation policy for ${siteConfig.name} at ${siteConfig.college}.`,
   path: "/legal/refund",
 });
 
@@ -33,7 +33,7 @@ export default function RefundPolicyPage() {
             Refund &amp; Cancellation Policy
           </h1>
           <p className="mt-2 text-sm text-[var(--text-muted)]">
-            {siteConfig.name} 2027 · {siteConfig.presentedBy}, {siteConfig.college}
+            {siteConfig.name} · {siteConfig.presentedBy}, {siteConfig.college}
           </p>
         </div>
 
@@ -79,7 +79,7 @@ export default function RefundPolicyPage() {
             <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
               For payment reconciliation or refund queries, contact{" "}
               <EmailAddress
-                subject={`${siteConfig.name} 2027 Payment / Refund Query`}
+                subject={`${siteConfig.name} Payment / Refund Query`}
                 className="font-semibold text-[var(--blue-text)]"
               />{" "}
               or call{" "}

@@ -1,15 +1,24 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { BookOpen, Compass, Phone, UserPlus } from "lucide-react";
+import { RegistrationBucketDrawer } from "@/components/register/RegistrationBucketDrawer";
 import { siteConfig } from "@/config/site";
+import type { EventItem } from "@/data/events";
+
+const HelpDeskWidget = dynamic(
+  () => import("@/components/helpdesk/HelpDeskWidget").then((mod) => mod.HelpDeskWidget),
+  { ssr: false }
+);
 
 export function FloatingFestUtilities({
-  enableRegistration = false,
+  enableRegistration: _enableRegistration = true,
+  events = [],
 }: {
   enableRegistration?: boolean;
+  events?: EventItem[];
 }) {
-  const registerHref = enableRegistration ? "/register" : siteConfig.urls.registration;
   const rulebookHref = siteConfig.urls.rulebook;
 
   return (
@@ -19,25 +28,13 @@ export function FloatingFestUtilities({
         aria-label="Mobile quick fest bar"
         className="no-print dark-surface fixed inset-x-0 bottom-0 z-[var(--z-sticky)] grid grid-cols-3 gap-2 border-t border-[var(--gold)]/35 bg-[var(--night-deep)] px-3 py-2 text-[var(--ivory)] sm:hidden"
       >
-        {enableRegistration ? (
-          <Link
-            href="/register"
-            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--maroon)] px-2 text-xs font-extrabold text-[var(--cream)] hover:bg-[var(--maroon-bright)]"
-          >
-            <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Register</span>
-          </Link>
-        ) : (
-          <a
-            href={registerHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--maroon)] px-2 text-xs font-extrabold text-[var(--cream)] hover:bg-[var(--maroon-bright)]"
-          >
-            <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Register</span>
-          </a>
-        )}
+        <Link
+          href="/register"
+          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-[var(--radius-pill)] bg-[var(--maroon)] px-2 text-xs font-extrabold text-[var(--cream)] hover:bg-[var(--maroon-bright)]"
+        >
+          <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Register</span>
+        </Link>
 
         {rulebookHref ? (
           <a
@@ -90,6 +87,9 @@ export function FloatingFestUtilities({
           <span>Pass Lookup</span>
         </Link>
       </aside>
+
+      <RegistrationBucketDrawer events={events} />
+      <HelpDeskWidget />
     </>
   );
 }

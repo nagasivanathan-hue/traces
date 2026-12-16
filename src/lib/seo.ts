@@ -24,14 +24,14 @@ export function buildPageMetadata({
     openGraph: {
       type: "website",
       locale: "en_IN",
-      siteName: `${siteConfig.name} 2027`,
-      title: useDefaultTitle ? title : `${title} | ${siteConfig.name} 2027`,
+      siteName: siteConfig.name,
+      title: useDefaultTitle ? title : `${title} | ${siteConfig.name}`,
       description,
       url: normalizedPath,
     },
     twitter: {
       card: "summary_large_image",
-      title: useDefaultTitle ? title : `${title} | ${siteConfig.name} 2027`,
+      title: useDefaultTitle ? title : `${title} | ${siteConfig.name}`,
       description,
     },
   };
@@ -64,7 +64,7 @@ export function buildFestivalEventJsonLd(now: Date = new Date()) {
   return {
     "@context": "https://schema.org",
     "@type": "Festival",
-    name: `${siteConfig.name} 2027 — ${siteConfig.descriptor}`,
+    name: `${siteConfig.name} — ${siteConfig.descriptor}`,
     description: `${siteConfig.presentedBy} presents ${siteConfig.name} (${siteConfig.subtitle}) at ${siteConfig.venueFull}.`,
     startDate: siteConfig.dates.startIso,
     endDate: siteConfig.dates.endIso,
@@ -110,7 +110,7 @@ export function buildSingleEventJsonLd(event: EventItem, now: Date = new Date())
   const base: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "Event",
-    name: `${event.title} — ${siteConfig.name} 2027`,
+    name: `${event.title} — ${siteConfig.name}`,
     description: event.description,
     startDate: start,
     endDate: end,

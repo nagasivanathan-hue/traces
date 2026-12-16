@@ -5,7 +5,7 @@ import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Campus Guide",
-  description: `Navigate ${siteConfig.venueFull} during ${siteConfig.name} 2027 — auditoriums, check-in desk, facilities, and travel information.`,
+  description: `Navigate ${siteConfig.venueFull} during ${siteConfig.name} — auditoriums, check-in desk, facilities, and travel information.`,
   path: "/campus",
 });
 

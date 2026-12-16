@@ -261,6 +261,7 @@
   --font-display: var(--font-bricolage), var(--font-tamil), system-ui, sans-serif;
   --font-sans: var(--font-jakarta), var(--font-tamil), system-ui, sans-serif;
   --font-script: var(--font-kaushan), var(--font-tamil), cursive;
+  --font-brand-italic: var(--font-brand-italic), Georgia, serif;
   --font-mono: var(--font-jetbrains), var(--font-tamil), monospace;
 }
 

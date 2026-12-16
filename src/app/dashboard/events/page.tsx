@@ -10,7 +10,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "My Registered Events",
-    description: "View your registered competitions and team details for TRACES 2027.",
+    description: "View your registered competitions and team details for TRACES’27.",
     path: "/dashboard/events",
   }),
   robots: { index: false, follow: false },
@@ -27,7 +27,7 @@ export default async function DashboardEventsPage() {
       {registered.length === 0 ? (
         <EmptyState
           title="No registered events found"
-          description="Register via the official TRACES 2027 registration portal to see your competitions and team members here."
+          description="Register via the official TRACES’27 registration portal to see your competitions and team members here."
           action={
             <Link
               href="/events"

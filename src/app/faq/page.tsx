@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Frequently Asked Questions",
-  description: `Answers to common questions about ${siteConfig.name} 2027 at ${siteConfig.venueFull}.`,
+  description: `Answers to common questions about ${siteConfig.name} at ${siteConfig.venueFull}.`,
   path: "/faq",
 });
 
@@ -36,7 +36,7 @@ export default async function FaqPage() {
           </h1>
           <p className="mt-3 text-base text-[var(--text-muted)] sm:text-lg">
             Key details on participation, registration deadlines, and festival contacts for{" "}
-            {siteConfig.name} 2027. {buildFeeShortLine(flags.gstInclusive)}
+            {siteConfig.name}. {buildFeeShortLine(flags.gstInclusive)}
           </p>
 
           <div className="mt-10">
@@ -60,7 +60,7 @@ export default async function FaqPage() {
               </a>
               <span className="inline-flex items-center gap-2 font-semibold text-[var(--text)]">
                 <Mail className="h-4 w-4 text-[var(--magenta-text)]" aria-hidden="true" />
-                <EmailAddress subject={`${siteConfig.name} 2027 Enquiry`} />
+                <EmailAddress subject={`${siteConfig.name} Enquiry`} />
                 <CopyButton value={siteConfig.contact.email} label="official email" />
               </span>
               {siteConfig.contact.whatsapp.enabled ? (

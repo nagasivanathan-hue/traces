@@ -1,12 +1,15 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Trophy } from "lucide-react";
 import { EventsExplorerClient } from "@/components/events/EventsExplorerClient";
 import { PaintBlob, TornEdge } from "@/components/graphics";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge, Card } from "@/components/ui";
+import { REGISTRATION_FEE_DISPLAY, MAX_EVENTS_PER_PARTICIPANT } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 import { eventsData } from "@/data/events";
+import { computePrizePoolSummary } from "@/lib/prizes";
 import { loadPublicEvents } from "@/lib/public-data";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
@@ -14,12 +17,13 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Events & Competitions",
-  description: `Browse ${eventsData.length} competitions across five cultural clusters of ${siteConfig.name} 2027 at ${siteConfig.venueFull}.`,
+  description: `Browse ${eventsData.length} competitions across five cultural clusters of ${siteConfig.name} at ${siteConfig.venueFull}.`,
   path: "/events",
 });
 
 export default async function EventsPage() {
   const events = await loadPublicEvents();
+  const prizeSummary = computePrizePoolSummary(events);
   const counts: Record<string, number> = {};
   for (const cat of siteConfig.categories) counts[cat.slug] = 0;
   for (const ev of events) {
@@ -38,14 +42,53 @@ export default async function EventsPage() {
         <section className="cream-surface border-b border-[var(--ink)]/12 bg-[var(--cream)] py-14 text-[var(--ink)] sm:py-20">
           <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-8">
             <div className="max-w-3xl">
-              <Badge tone="blue">5 Clusters · {siteConfig.prizePool} Prize Pool</Badge>
+              <Badge tone="blue">
+                5 Clusters · {REGISTRATION_FEE_DISPLAY} · Max {MAX_EVENTS_PER_PARTICIPANT} Events
+              </Badge>
               <h1 className="text-display-lg mt-4 text-[var(--ink)]">
                 Events &amp; Competitions
               </h1>
               <p className="mt-3 text-base text-[var(--ink)]/85 sm:text-lg">
-                Choose a cultural cluster or search directly across {events.length} official{" "}
-                {siteConfig.name} 2027 competitions on {siteConfig.dates.display} at {siteConfig.venue}.
+                Choose a cultural cluster or filter across {events.length} official{" "}
+                {siteConfig.name} competitions on {siteConfig.dates.display} at {siteConfig.venue}.
               </p>
+            </div>
+
+            {/* Server-Computed Prize Pool Summary */}
+            <div
+              data-testid="events-prize-summary"
+              className="rounded-[var(--radius-lg)] border border-[var(--ink)]/15 bg-white/80 p-5 shadow-[var(--shadow-1)]"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Trophy className="h-5 w-5 text-[var(--maroon)]" aria-hidden="true" />
+                  <div>
+                    <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-wider text-[var(--maroon)] uppercase">
+                      Official Prize Pool Summary
+                    </p>
+                    <p className="font-[family-name:var(--font-display)] text-xl font-extrabold text-[var(--ink)]">
+                      {prizeSummary.displayLabel}
+                    </p>
+                  </div>
+                </div>
+                <span className="text-xs font-semibold text-[var(--ink)]/75">
+                  {prizeSummary.eventsWithPrizesCount} of {prizeSummary.totalEventsCount} events announced
+                </span>
+              </div>
+
+              <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+                {prizeSummary.perCluster.map((cluster) => (
+                  <div
+                    key={cluster.categorySlug}
+                    className="rounded-[var(--radius-md)] border border-[var(--ink)]/12 bg-[var(--cream)] px-3.5 py-2.5"
+                  >
+                    <p className="text-xs font-bold text-[var(--ink)]">{cluster.categoryShortName}</p>
+                    <p className="mt-0.5 font-[family-name:var(--font-mono)] text-xs font-extrabold text-[var(--maroon)]">
+                      {cluster.displayLabel}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Cluster Cards Showcase */}
@@ -85,7 +128,9 @@ export default async function EventsPage() {
         <TornEdge fill="var(--cream)" flip />
 
         <div className="mx-auto mt-10 max-w-6xl px-4 pb-12 sm:px-8 sm:pb-16">
-          <EventsExplorerClient events={events} />
+          <Suspense fallback={null}>
+            <EventsExplorerClient events={events} />
+          </Suspense>
         </div>
 
         <TornEdge fill="var(--cream)" />

@@ -20,7 +20,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "College Delegation Dashboard",
-    description: `College coordinator delegation management portal for ${siteConfig.name} 2027.`,
+    description: `College coordinator delegation management portal for ${siteConfig.name}.`,
     path: "/college-dashboard",
   }),
   robots: { index: false, follow: false },

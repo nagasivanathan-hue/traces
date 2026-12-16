@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Code of Conduct",
-  description: `Participant code of conduct and campus guidelines for ${siteConfig.name} 2027 at ${siteConfig.college}.`,
+  description: `Participant code of conduct and campus guidelines for ${siteConfig.name} at ${siteConfig.college}.`,
   path: "/legal/code-of-conduct",
 });
 
@@ -27,7 +27,7 @@ export default function CodeOfConductPage() {
           <Badge tone="ink">Campus Guidelines</Badge>
           <h1 className="text-display-lg mt-3 text-[var(--text)]">Code of Conduct</h1>
           <p className="mt-2 text-sm text-[var(--text-muted)]">
-            {siteConfig.name} 2027 · {siteConfig.presentedBy}, {siteConfig.college}
+            {siteConfig.name} · {siteConfig.presentedBy}, {siteConfig.college}
           </p>
         </div>
 

@@ -1,11 +1,17 @@
 import { unstable_cache } from "next/cache";
-import { asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { buildFeeFaqAnswer } from "@/config/pricing";
+import {
+  ACCOMMODATION_COORDINATOR_NAME,
+  DEFAULT_ACCOMMODATION_CONFIG,
+  type AccommodationConfigData,
+} from "@/config/accommodation";
 import { siteConfig } from "@/config/site";
 import { announcementsData, type AnnouncementItem } from "@/data/announcements";
 import { eventsData, type EventItem, type EventLifecycleStatus, withCoordinatorPhonePolicy } from "@/data/events";
 import { faqData, type FaqCategory, type FaqEntry } from "@/data/faq";
 import { scheduleData, type ScheduleSlot } from "@/data/schedule";
+import { DEFAULT_CLUB_REPRESENTATIVES, type ClubRepresentative } from "@/data/team";
 import { isDatabaseConfigured } from "@/db";
 import { withRlsContext } from "@/db/rls";
 import * as schema from "@/db/schema";
@@ -118,6 +124,11 @@ async function _loadPublicEvents(): Promise<PublicEventItem[]> {
             : undefined),
         coordinators: withCoordinatorPhonePolicy(staticMatch?.coordinators ?? []),
         feeInr: row.feeInr,
+        prizeFirst: row.prizeFirst ?? null,
+        prizeSecond: row.prizeSecond ?? null,
+        prizeThird: row.prizeThird ?? null,
+        prizeNotes: row.prizeNotes ?? null,
+        registrationClosesAt: row.registrationClosesAt?.toISOString() ?? null,
         status: row.eventStatus as EventLifecycleStatus,
         maxParticipants: row.maxParticipants ?? row.maxCapacity ?? null,
         registrationOpen: row.registrationOpen,
@@ -227,7 +238,7 @@ async function _loadParticipatingColleges(): Promise<ParticipatingCollegeItem[]>
           city: schema.colleges.city,
         })
         .from(schema.colleges)
-        .where(eq(schema.colleges.status, "approved"))
+        .where(and(eq(schema.colleges.status, "approved"), eq(schema.colleges.active, true)))
         .orderBy(asc(schema.colleges.name))
     );
   } catch {
@@ -346,5 +357,69 @@ async function _loadPublicFaqs(gstInclusive = false): Promise<FaqEntry[]> {
       ...item,
       answer: canonicalById[item.id] ?? item.answer,
     }));
+  }
+}
+
+export async function loadClubRepresentatives(): Promise<ClubRepresentative[]> {
+  return runCachedCatalog("club-reps", _loadClubRepresentatives);
+}
+
+async function _loadClubRepresentatives(): Promise<ClubRepresentative[]> {
+  if (!isDatabaseConfigured()) return DEFAULT_CLUB_REPRESENTATIVES;
+  try {
+    const rows = await withRlsContext({ role: "anon" }, (tx) =>
+      tx
+        .select()
+        .from(schema.clubRepresentatives)
+        .where(eq(schema.clubRepresentatives.active, true))
+        .orderBy(asc(schema.clubRepresentatives.displayOrder), asc(schema.clubRepresentatives.club))
+    );
+    if (rows.length === 0) return DEFAULT_CLUB_REPRESENTATIVES;
+    return rows.map((r) => ({
+      id: r.id,
+      club: r.club,
+      name: r.name,
+      designation: r.designation,
+      photoUrl: r.photoUrl,
+      displayOrder: r.displayOrder,
+      active: r.active,
+    }));
+  } catch {
+    return DEFAULT_CLUB_REPRESENTATIVES;
+  }
+}
+
+export async function loadAccommodationConfig(): Promise<AccommodationConfigData> {
+  return runCachedCatalog("accommodation", _loadAccommodationConfig);
+}
+
+async function _loadAccommodationConfig(): Promise<AccommodationConfigData> {
+  if (!isDatabaseConfigured()) return DEFAULT_ACCOMMODATION_CONFIG;
+  try {
+    const [row] = await withRlsContext({ role: "anon" }, (tx) =>
+      tx
+        .select()
+        .from(schema.accommodationConfig)
+        .where(eq(schema.accommodationConfig.key, "default"))
+        .limit(1)
+    );
+    if (!row) return DEFAULT_ACCOMMODATION_CONFIG;
+    return {
+      coordinatorName: ACCOMMODATION_COORDINATOR_NAME,
+      phoneDisplay: siteConfig.contact.enquiryPhone.display,
+      phoneTel: siteConfig.contact.enquiryPhone.tel,
+      whatsappUrl: `https://wa.me/${siteConfig.contact.enquiryPhone.e164.replace(/^\+/, "")}`,
+      availabilityStatus: row.availabilityStatus ?? null,
+      roomsNote: row.roomsNote ?? null,
+      feeNote: row.feeNote ?? null,
+      checkinTimings: row.checkinTimings ?? null,
+      rules: Array.isArray(row.rulesJson) ? row.rulesJson : [],
+      instructions:
+        Array.isArray(row.instructionsJson) && row.instructionsJson.length > 0
+          ? row.instructionsJson
+          : DEFAULT_ACCOMMODATION_CONFIG.instructions,
+    };
+  } catch {
+    return DEFAULT_ACCOMMODATION_CONFIG;
   }
 }

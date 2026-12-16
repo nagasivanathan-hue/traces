@@ -15,7 +15,7 @@ export function MaintenanceScreen() {
         </div>
         <Badge tone="gold">Scheduled Maintenance</Badge>
         <h1 className="text-display-md mt-4 text-[var(--text)]">
-          {siteConfig.name} 2027 is refreshing right now
+          {siteConfig.name} is refreshing right now
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-[var(--text-body)] sm:text-base">
           We are making quick updates to the festival portal. Please check back shortly, or

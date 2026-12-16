@@ -10,7 +10,7 @@ import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Privacy Notice",
-  description: `DPDP Act 2023 compliant privacy notice, data retention schedule, and self-serve erasure queue for ${siteConfig.name} 2027.`,
+  description: `DPDP Act 2023 compliant privacy notice, data retention schedule, and self-serve erasure queue for ${siteConfig.name}.`,
   path: "/legal/privacy",
 });
 
@@ -36,7 +36,7 @@ export default function PrivacyPage() {
           <Badge tone="ink">DPDP Act 2023 · Owner-Reviewed Template</Badge>
           <h1 className="text-display-lg mt-3 text-[var(--text)]">Privacy Notice</h1>
           <p className="mt-2 text-sm text-[var(--text-muted)]">
-            {siteConfig.name} 2027 · {siteConfig.presentedBy}, {siteConfig.college}
+            {siteConfig.name} · {siteConfig.presentedBy}, {siteConfig.college}
           </p>
         </div>
 
@@ -98,7 +98,7 @@ export default function PrivacyPage() {
               5. Grievance &amp; Privacy Contact
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-              For privacy inquiries regarding {siteConfig.name} 2027, email{" "}
+              For privacy inquiries regarding {siteConfig.name}, email{" "}
               <EmailAddress className="font-semibold text-[var(--text)]" /> or call{" "}
               <a
                 href={siteConfig.contact.enquiryPhone.tel}

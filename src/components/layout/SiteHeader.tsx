@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Menu } from "lucide-react";
-import { TracesWordmark } from "@/components/graphics";
+import { BrandWordmark, TceLogo, TracesWordmark } from "@/components/graphics";
 import { Badge, Drawer, Marquee } from "@/components/ui";
+import { BRAND } from "@/config/brand";
 import { isRegistrationClosed, siteConfig } from "@/config/site";
 import { cn } from "@/lib/cn";
 
@@ -17,6 +18,7 @@ const DESKTOP_NAV = [
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/team", label: "Team" },
   { href: "/hospitality", label: "Hospitality" },
+  { href: "/accommodation", label: "Accommodation" },
   { href: "/lookup", label: "Lookup" },
 ] as const;
 
@@ -29,6 +31,9 @@ const DRAWER_PUBLIC_LINKS = [
   { href: "/leaderboard", label: "Leaderboard & Results" },
   { href: "/team", label: "Organising Team" },
   { href: "/hospitality", label: "Hospitality & Rules" },
+  { href: "/accommodation", label: "Accommodation" },
+  { href: "/acknowledgements/music", label: "Music Acknowledgements" },
+  { href: "/acknowledgements/dance", label: "Dance Acknowledgements" },
   { href: "/sponsors", label: "Sponsors & Partners" },
   { href: "/gallery", label: "Gallery" },
   { href: "/faq", label: "FAQ" },
@@ -42,14 +47,18 @@ const DRAWER_PORTAL_LINKS = [
 
 export interface SiteHeaderProps {
   enableRegistration?: boolean;
+  prizeBannerText?: string;
 }
 
-export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
+export function SiteHeader({
+  enableRegistration = false,
+  prizeBannerText,
+}: SiteHeaderProps) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const closed = isRegistrationClosed();
 
-  const registerHref = enableRegistration ? "/register" : siteConfig.urls.registration;
+  const registerHref = enableRegistration ? "/register" : "/register";
 
   return (
     <>
@@ -60,13 +69,13 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
       <div className="dark-surface border-b border-[var(--border-soft)] bg-[var(--night-deep)] px-3 text-xs font-semibold text-[var(--ivory)]">
         <Marquee className="py-1.5">
           <span className="inline-flex items-center gap-2">
-            <span className="rounded-[var(--radius-pill)] bg-[var(--gold)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-[10px] font-extrabold text-[var(--night)] uppercase">
-              TRACES &apos;27
+            <span className="rounded-[var(--radius-pill)] bg-[var(--gold)] px-2 py-0.5 font-[family-name:var(--font-brand-italic)] italic text-[11px] font-extrabold text-[var(--night)]">
+              {BRAND.name}
             </span>
             <span>{siteConfig.dates.display} · {siteConfig.venueFull}</span>
           </span>
           <span aria-hidden="true">•</span>
-          <span>{siteConfig.prizePool} Prize Pool across 22 Competitions</span>
+          <span>{prizeBannerText || siteConfig.prizePool} across 22 Competitions</span>
           <span aria-hidden="true">•</span>
           <span>
             {siteConfig.registrationFee.note} · Deadline {siteConfig.registrationDeadline.display}
@@ -81,15 +90,14 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 sm:px-6 xl:px-8">
           <Link
             href="/"
-            aria-label={`${siteConfig.name} 2027 Home`}
-            className="flex min-w-0 shrink items-center gap-2 rounded-[var(--radius-md)] px-1 py-1 transition-colors"
+            aria-label={`${BRAND.name} Home`}
+            className="flex min-w-0 shrink items-center gap-2.5 rounded-[var(--radius-md)] px-1 py-1 transition-colors"
           >
-            <div className="w-[104px] max-w-full sm:w-28">
-              <TracesWordmark textured={false} sizes="112px" label={`${siteConfig.name} 2027`} />
+            <TceLogo size="sm" className="hidden xs:inline-flex sm:inline-flex" />
+            <div className="w-[96px] max-w-full sm:w-28">
+              <TracesWordmark textured={false} sizes="112px" label={BRAND.name} />
             </div>
-            <span className="hidden rounded-[var(--radius-pill)] border border-[var(--border-strong)]/50 bg-[var(--raised)] px-2 py-0.5 font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--ivory)] sm:inline-block">
-              2027
-            </span>
+            <BrandWordmark size="sm" tone="gold" className="hidden sm:inline-block" />
           </Link>
 
           <nav
@@ -127,23 +135,13 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
               <Badge tone="crimson" className="hidden sm:inline-flex">
                 Registrations Closed
               </Badge>
-            ) : enableRegistration ? (
+            ) : (
               <Link
                 href={registerHref}
                 className="hidden min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--cream)]/25 bg-[var(--maroon)] px-4 py-2 text-sm font-extrabold text-[var(--cream)] shadow-[var(--shadow-blue)] transition-colors hover:bg-[var(--maroon-bright)] sm:inline-flex"
               >
                 <span>Register Now</span>
               </Link>
-            ) : (
-              <a
-                href={registerHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hidden min-h-11 items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--cream)]/25 bg-[var(--maroon)] px-4 py-2 text-sm font-extrabold text-[var(--cream)] shadow-[var(--shadow-blue)] transition-colors hover:bg-[var(--maroon-bright)] sm:inline-flex"
-              >
-                <span>Register Now</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
             )}
 
             <button
@@ -162,7 +160,7 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
       <Drawer
           open={drawerOpen}
           onClose={() => setDrawerOpen(false)}
-          title={`${siteConfig.name} '27 Directory`}
+          title={`${BRAND.name} Directory`}
         >
           <nav aria-label="Full navigation directory" className="flex flex-col gap-1">
             {DRAWER_PUBLIC_LINKS.map((item) => {
@@ -219,7 +217,7 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
           <div className="mt-5 space-y-2.5 border-t border-[var(--border-soft)] pt-4">
             {closed ? (
               <Badge tone="crimson">Registrations Closed</Badge>
-            ) : enableRegistration ? (
+            ) : (
               <Link
                 href={registerHref}
                 onClick={() => setDrawerOpen(false)}
@@ -227,16 +225,6 @@ export function SiteHeader({ enableRegistration = false }: SiteHeaderProps) {
               >
                 <span>Register for {siteConfig.name}</span>
               </Link>
-            ) : (
-              <a
-                href={registerHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-pill)] bg-[var(--maroon)] px-5 py-2.5 text-sm font-extrabold text-[var(--cream)] hover:bg-[var(--maroon-bright)]"
-              >
-                <span>Register Now</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
             )}
             {siteConfig.urls.rulebook ? (
               <a

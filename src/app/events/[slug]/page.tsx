@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { Suspense, type CSSProperties } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,6 +11,8 @@ import {
   FileText,
   MapPin,
   Phone,
+  Trophy,
+  User,
   Users,
 } from "lucide-react";
 import { ClusterEventTabs } from "@/components/events/ClusterEventTabs";
@@ -22,7 +24,9 @@ import { Badge, Card } from "@/components/ui";
 import { buildFeeShortLine } from "@/config/pricing";
 import { isRegistrationClosed, siteConfig } from "@/config/site";
 import { EVENT_STATUS_LABELS, eventsData, getEventStatus } from "@/data/events";
+import { evaluateEventRegistrationAvailability } from "@/lib/deadlines";
 import { getFeatureFlags } from "@/lib/flags";
+import { formatInrAmount, hasEventPrizeData } from "@/lib/prizes";
 import { loadPublicEvents } from "@/lib/public-data";
 import {
   buildBreadcrumbJsonLd,
@@ -49,7 +53,7 @@ export async function generateMetadata({ params }: EventSlugPageProps): Promise<
   if (category) {
     return buildPageMetadata({
       title: category.name,
-      description: `${category.name} competitions at ${siteConfig.name} 2027 (${siteConfig.dates.display}) — ${category.tagline}.`,
+      description: `${category.name} competitions at ${siteConfig.name} (${siteConfig.dates.display}) — ${category.tagline}.`,
       path: `/events/${category.slug}`,
     });
   }
@@ -113,11 +117,13 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
             </div>
 
             <div className="mt-8">
-              <EventsExplorerClient
-                events={categoryEvents}
-                initialCategorySlug={category.slug}
-                hideCategoryFilter
-              />
+              <Suspense fallback={null}>
+                <EventsExplorerClient
+                  events={categoryEvents}
+                  initialCategorySlug={category.slug}
+                  hideCategoryFilter
+                />
+              </Suspense>
             </div>
 
             <section aria-labelledby="other-categories" className="mt-16 border-t border-[var(--border-strong)]/12 pt-10">
@@ -160,6 +166,8 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
   const flags = getFeatureFlags();
   const eventStatus = getEventStatus(event);
   const siblingEvents = allEvents.filter((e) => e.categorySlug === event.categorySlug);
+  const availability = evaluateEventRegistrationAvailability(event);
+  const hasPrizes = hasEventPrizeData(event);
 
   return (
     <>
@@ -225,11 +233,17 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
               </Link>
             ) : null}
             <div className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)] px-4 py-2 text-sm font-semibold text-[var(--text)]">
-              <Users className="h-4 w-4 text-[var(--teal)]" aria-hidden="true" />
+              {event.mode === "solo" ? (
+                <User className="h-4 w-4 text-[var(--teal)]" aria-hidden="true" />
+              ) : (
+                <Users className="h-4 w-4 text-[var(--teal)]" aria-hidden="true" />
+              )}
               <span>
                 {event.mode === "solo"
-                  ? "Solo"
-                  : `Team (${event.teamSize.min}–${event.teamSize.max} members)`}
+                  ? "Individual"
+                  : event.mode === "team"
+                    ? `Group · ${event.teamSize.min}–${event.teamSize.max} members`
+                    : `Individual or Group · ${event.teamSize.min}–${event.teamSize.max} members`}
               </span>
             </div>
             {event.maxParticipants ? (
@@ -240,28 +254,76 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            {!closed ? (
-              flags.newRegistration ? (
-                <Link
-                  href={`/register?event=${event.slug}`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-[var(--cream)] shadow-[var(--shadow-1)] hover:opacity-95"
-                >
-                  <span>Register for this Event</span>
-                </Link>
-              ) : (
-                <a
-                  href={siteConfig.urls.registration}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-[var(--cream)] shadow-[var(--shadow-1)] hover:opacity-95"
-                >
-                  <span>Register for this Event</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-              )
+            {!closed && availability.open ? (
+              <Link
+                href={`/register?event=${event.slug}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-6 py-2.5 text-sm font-semibold text-[var(--cream)] shadow-[var(--shadow-1)] hover:opacity-95"
+              >
+                <span>Register for this Event</span>
+              </Link>
+            ) : null}
+            {event.rulebooks && event.rulebooks.length > 0 ? (
+              <a
+                href={event.rulebooks[0]?.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--gold)] bg-[var(--surface)] px-5 py-2 text-sm font-bold text-[var(--gold)] hover:bg-[var(--raised)]"
+              >
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                <span>Download Rulebook (PDF)</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
             ) : null}
             <EventActionsClient event={event} />
           </div>
+
+          <Card accentVar="var(--gold)" className="mt-6 bg-[var(--surface)] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Trophy className="h-5 w-5 text-[var(--gold)]" aria-hidden="true" />
+                <h2 className="font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ivory)]">
+                  Prize Money
+                </h2>
+              </div>
+              {availability.closesAt ? (
+                <span className="text-xs font-semibold text-[var(--soft)]">
+                  Registration closes: {availability.closesAtIst}
+                </span>
+              ) : null}
+            </div>
+            {hasPrizes ? (
+              <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+                {typeof event.prizeFirst === "number" && event.prizeFirst > 0 ? (
+                  <div className="rounded-[var(--radius-md)] border border-[var(--border-soft)] bg-[var(--night-deep)]/60 px-4 py-3">
+                    <dt className="text-xs font-bold text-[var(--gold)] uppercase">1st Prize</dt>
+                    <dd className="mt-0.5 font-[family-name:var(--font-mono)] text-xl font-extrabold text-[var(--ivory)]">
+                      {formatInrAmount(event.prizeFirst)}
+                    </dd>
+                  </div>
+                ) : null}
+                {typeof event.prizeSecond === "number" && event.prizeSecond > 0 ? (
+                  <div className="rounded-[var(--radius-md)] border border-[var(--border-soft)] bg-[var(--night-deep)]/60 px-4 py-3">
+                    <dt className="text-xs font-bold text-[var(--soft)] uppercase">2nd Prize</dt>
+                    <dd className="mt-0.5 font-[family-name:var(--font-mono)] text-xl font-extrabold text-[var(--ivory)]">
+                      {formatInrAmount(event.prizeSecond)}
+                    </dd>
+                  </div>
+                ) : null}
+                {typeof event.prizeThird === "number" && event.prizeThird > 0 ? (
+                  <div className="rounded-[var(--radius-md)] border border-[var(--border-soft)] bg-[var(--night-deep)]/60 px-4 py-3">
+                    <dt className="text-xs font-bold text-[var(--dim)] uppercase">3rd Prize</dt>
+                    <dd className="mt-0.5 font-[family-name:var(--font-mono)] text-xl font-extrabold text-[var(--ivory)]">
+                      {formatInrAmount(event.prizeThird)}
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+            ) : (
+              <p className="mt-2 text-sm text-[var(--soft)]">
+                {event.prizeNotes?.trim() || "Prize details to be announced"}
+              </p>
+            )}
+          </Card>
 
           <div className="mt-10 grid gap-6 md:grid-cols-12">
             <Card className="p-6 md:col-span-8">
@@ -296,7 +358,7 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
                   <p className="mt-1 text-sm text-[var(--text-muted)]">
                     Report at {event.venue ?? "the designated venue"} at least 30 minutes prior to{" "}
                     {event.timeDisplay ?? "the scheduled stage slot"} with your valid College ID
-                    card and TRACESTONE_27 verification ID.
+                    card and {siteConfig.name} Registration ID.
                   </p>
                 </div>
                 <div className="rounded-[var(--radius-md)] border border-[var(--border-strong)]/12 bg-[var(--bg-alt)] p-4">
@@ -360,16 +422,21 @@ export default async function EventSlugPage({ params }: EventSlugPageProps) {
 
               {event.rulebooks && event.rulebooks.length > 0 ? (
                 <div className="mt-6 flex flex-wrap gap-3 border-t border-[var(--border-strong)]/10 pt-5">
-                  {event.rulebooks.map((rb) => (
+                  {event.rulebooks.map((rb, idx) => (
                     <a
                       key={rb.url}
                       href={rb.url}
+                      download
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--border-strong)] px-5 py-2 text-sm font-semibold text-[var(--text)] hover:bg-[var(--blue)] hover:text-[var(--cream)]"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--amber)]/60 bg-[var(--bg-alt)] px-5 py-2 text-sm font-bold text-[var(--text)] hover:bg-[var(--amber)] hover:text-[var(--night)]"
                     >
                       <FileText className="h-4 w-4" aria-hidden="true" />
-                      <span>{rb.label} (PDF)</span>
+                      <span>
+                        {event.rulebooks!.length === 1 && idx === 0
+                          ? "Download Rulebook (PDF)"
+                          : `Download Rulebook (PDF) · ${rb.label}`}
+                      </span>
                       <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     </a>
                   ))}

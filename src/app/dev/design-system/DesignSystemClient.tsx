@@ -25,6 +25,7 @@ import {
   Input,
   Marquee,
   QRCard,
+  RegistrationQrCard,
   Ribbon,
   Select,
   Skeleton,
@@ -81,7 +82,7 @@ export function DesignSystemClient() {
               <Badge tone="magenta">Living Style Guide</Badge>
             </div>
             <h1 className="text-display-lg mt-2 text-[var(--text)]">
-              TRACES 2027 Design System
+              TRACES’27 Design System
             </h1>
             <p className="mt-1 text-sm text-[var(--text-muted)]">
               Tokens, typography, signature graphics, and interactive component states.
@@ -314,7 +315,7 @@ export function DesignSystemClient() {
               className="sm:col-span-2"
             />
             <Checkbox
-              label="I accept the TRACES 2027 Code of Conduct and privacy policy"
+              label="I accept the TRACES’27 Code of Conduct and privacy policy"
               checked={agree}
               onChange={(e) => setAgree(e.target.checked)}
               error={!agree ? "Consent is required before submission" : undefined}
@@ -372,7 +373,7 @@ export function DesignSystemClient() {
               items={[
                 {
                   id: "q1",
-                  question: "When is TRACES 2027 taking place?",
+                  question: "When is TRACES’27 taking place?",
                   answer: `${siteConfig.dates.display} at ${siteConfig.venue}.`,
                 },
                 {
@@ -427,10 +428,9 @@ export function DesignSystemClient() {
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-3">
-            <QRCard
-              value={siteConfig.urls.registration}
+            <RegistrationQrCard
+              value={siteConfig.urls.qrRegistration}
               caption="SCAN TO REGISTER"
-              ctaLabel="Open Registration"
             />
             <EmptyState
               title="Sponsors announcing soon"

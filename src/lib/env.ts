@@ -16,12 +16,27 @@ const envSchema = z.object({
   NEXT_PUBLIC_REGISTRATION_URL: z
     .string()
     .url()
-    .default("https://forms.gle/A482mAVn6yXdbnBt6"),
+    .default("https://goi.to/8jfcm75d"),
+  NEXT_PUBLIC_QR_REGISTRATION_URL: z
+    .string()
+    .url()
+    .default("https://goi.to/8jfcm75d"),
   NEXT_PUBLIC_RULEBOOK_URL: z.string().optional().default(""),
 
-  // Pricing & ID Governance (L1, L2, L3)
-  ID_DIGITS: z.coerce.number().int().min(6).max(12).default(8),
-  MAX_EVENTS_PER_PARTICIPANT: z.coerce.number().int().min(1).max(22).default(10),
+  // Pricing, Deadlines & ID Governance
+  REGISTRATION_FEE: z.coerce.number().int().positive().default(531),
+  ID_DIGITS: z.coerce.number().int().min(4).max(12).default(8),
+  MAX_EVENTS_PER_PARTICIPANT: z.coerce.number().int().min(1).max(4).default(4),
+  REGISTRATION_GLOBAL_DEADLINE_IST: z
+    .string()
+    .optional()
+    .default("2027-01-15T23:59:59+05:30")
+    .refine((v) => !Number.isNaN(Date.parse(v)), {
+      message: "REGISTRATION_GLOBAL_DEADLINE_IST must be a valid ISO 8601 timestamp.",
+    }),
+  INDIVIDUAL_CLOSE_MODE: z
+    .enum(["global_deadline", "event_start_minus_offset"])
+    .default("global_deadline"),
   PRICING_CUTOVER_AT: z
     .string()
     .optional()
@@ -93,6 +108,9 @@ const envSchema = z.object({
   TURNSTILE_SECRET_KEY: z.string().optional().default(""),
   UPSTASH_REDIS_REST_URL: z.string().optional().default(""),
   UPSTASH_REDIS_REST_TOKEN: z.string().optional().default(""),
+
+  // Optional Help Desk LLM Phrasing Key (server-side only; deterministic fallback when unset)
+  GEMINI_API_KEY: z.string().optional().default(""),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
@@ -105,9 +123,13 @@ export function getEnv(): AppEnv {
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || undefined,
     NEXT_PUBLIC_REGISTRATION_URL: process.env.NEXT_PUBLIC_REGISTRATION_URL || undefined,
+    NEXT_PUBLIC_QR_REGISTRATION_URL: process.env.NEXT_PUBLIC_QR_REGISTRATION_URL || undefined,
     NEXT_PUBLIC_RULEBOOK_URL: process.env.NEXT_PUBLIC_RULEBOOK_URL || undefined,
+    REGISTRATION_FEE: process.env.REGISTRATION_FEE || undefined,
     ID_DIGITS: process.env.ID_DIGITS || undefined,
     MAX_EVENTS_PER_PARTICIPANT: process.env.MAX_EVENTS_PER_PARTICIPANT || undefined,
+    REGISTRATION_GLOBAL_DEADLINE_IST: process.env.REGISTRATION_GLOBAL_DEADLINE_IST || undefined,
+    INDIVIDUAL_CLOSE_MODE: process.env.INDIVIDUAL_CLOSE_MODE || undefined,
     PRICING_CUTOVER_AT: process.env.PRICING_CUTOVER_AT || undefined,
     GST_INCLUSIVE: process.env.GST_INCLUSIVE || undefined,
     DATA_RETENTION_DAYS: process.env.DATA_RETENTION_DAYS || undefined,
@@ -150,6 +172,7 @@ export function getEnv(): AppEnv {
     TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
     UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
   });
 
   if (!parsed.success) {

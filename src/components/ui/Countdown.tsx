@@ -73,7 +73,7 @@ export function Countdown({
   endIso,
   initialNowMs,
   liveLabel = "TRACES is live",
-  completedLabel = "TRACES 2027 Concluded",
+  completedLabel = "TRACES’27 Concluded",
   className,
 }: CountdownProps) {
   const [parts, setParts] = useState<CountdownParts>(() =>
@@ -126,7 +126,7 @@ export function Countdown({
 
   return (
     <div
-      aria-label="Countdown to TRACES 2027"
+      aria-label="Countdown to TRACES’27"
       className={cn("inline-flex max-w-full flex-wrap items-center justify-center gap-2 sm:gap-3", className)}
     >
       {cells.map((cell) => (

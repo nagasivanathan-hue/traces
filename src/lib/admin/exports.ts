@@ -20,6 +20,9 @@ export async function renderParticipantIdCardPdf(
   card: AdminParticipantCardPayload
 ): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
+  doc.setAuthor(siteConfig.orgName);
+  doc.setCreator(siteConfig.orgName);
+  doc.setTitle(`${siteConfig.name} Official Participant Card — ${card.publicId}`);
   const page = doc.addPage([600, 360]);
   const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
   const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
@@ -30,14 +33,14 @@ export async function renderParticipantIdCardPdf(
   page.drawRectangle({ x: 0, y: 344, width: 600, height: 16, color: rgb(0.114, 0.176, 0.729) });
   page.drawRectangle({ x: 0, y: 339, width: 600, height: 5, color: rgb(0.957, 0.722, 0.118) });
 
-  page.drawText(`${siteConfig.name} '27 — OFFICIAL PARTICIPANT CARD`, {
+  page.drawText(`${siteConfig.name} — OFFICIAL PARTICIPANT CARD`, {
     x: 28,
     y: 310,
     size: 14,
     font: fontBold,
     color: rgb(0.078, 0.102, 0.235),
   });
-  page.drawText(`${siteConfig.presentedBy} · ${siteConfig.college}`, {
+  page.drawText(`${siteConfig.orgName} · ${siteConfig.presentedBy} · ${siteConfig.college}`, {
     x: 28,
     y: 292,
     size: 9,
@@ -79,7 +82,7 @@ export async function renderParticipantIdCardPdf(
   const packageLabel =
     card.entitlement === "all_events"
       ? "Legacy pass (all events)"
-      : "Tiered event registration";
+      : "Standard pass (up to 4 events)";
   page.drawText(`Package: ${packageLabel} · Status: ${card.paymentStatus.toUpperCase()}`, {
     x: 28,
     y: 155,
@@ -129,7 +132,7 @@ export function renderParticipantIdCardPng(card: AdminParticipantCardPayload): B
   canvas.fillRect(0, 20, 880, 6, DESIGN_PALETTE.gold);
   canvas.fillRect(0, 26, 880, 92, DESIGN_PALETTE.paper);
 
-  canvas.drawText(`${siteConfig.name} 2027 - OFFICIAL PARTICIPANT PASS`, 32, 52, 3, DESIGN_PALETTE.ink);
+  canvas.drawText(`${siteConfig.name} - OFFICIAL PARTICIPANT PASS`, 32, 52, 3, DESIGN_PALETTE.ink);
   canvas.drawText(`${siteConfig.dates.displayShort} - ${siteConfig.venue}`, 32, 86, 2, DESIGN_PALETTE.muted);
 
   canvas.drawText(card.publicId, 32, 152, 4, DESIGN_PALETTE.maroonBright);
@@ -155,6 +158,9 @@ export async function renderAdminTablePdf(options: {
   rows: string[][];
 }): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
+  doc.setAuthor(siteConfig.orgName);
+  doc.setCreator(siteConfig.orgName);
+  doc.setTitle(options.title);
   const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
   const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
 

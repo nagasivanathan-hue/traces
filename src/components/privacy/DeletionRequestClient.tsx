@@ -87,7 +87,7 @@ export function DeletionRequestClient({
           maxLength={500}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          placeholder="e.g., Remove my personal contact details after TRACES '27 concludes."
+          placeholder="e.g., Remove my personal contact details after TRACES’27 concludes."
           className="w-full rounded-[var(--radius-md)] border border-[var(--border-strong)] bg-[var(--raised)] px-4 py-2.5 text-sm text-[var(--ivory)] placeholder:text-[var(--dim)]"
         />
       </label>

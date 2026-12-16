@@ -33,7 +33,7 @@ export const faqData: FaqEntry[] = [
   {
     id: "eligibility",
     category: "Eligibility",
-    question: "Who can participate in TRACES 2027?",
+    question: `Who can participate in ${siteConfig.name}?`,
     answer: [
       `${siteConfig.name} is a ${siteConfig.subtitle.toLowerCase()}`,
       siteConfig.faqPolicies.openAcrossIndia.verified
@@ -53,7 +53,7 @@ export const faqData: FaqEntry[] = [
   {
     id: "when-where",
     category: "Schedule",
-    question: "When and where is TRACES 2027 held?",
+    question: `When and where is ${siteConfig.name} held?`,
     answer: siteConfig.faqPolicies.checkInTimePlace.verified
       ? `${siteConfig.name} takes place on ${siteConfig.dates.display} at ${siteConfig.venueFull}. Day 1 registration check-in opens at ${siteConfig.faqPolicies.checkInTimePlace.time} at ${siteConfig.faqPolicies.checkInTimePlace.place}.`
       : `${siteConfig.name} takes place on ${siteConfig.dates.display} at ${siteConfig.venueFull}. Gate check-in timing and desk location will be confirmed by ${siteConfig.presentedBy}.`,
@@ -69,6 +69,13 @@ export const faqData: FaqEntry[] = [
     category: "Registration",
     question: "What is the registration deadline?",
     answer: `Registrations close on ${siteConfig.registrationDeadline.display} (end of day IST).`,
+  },
+  {
+    id: "registration-id",
+    category: "Registration",
+    question: "What is the Registration / Participant ID format?",
+    answer:
+      "Your confirmed Registration ID starts with TB (Boy), TG (Girl), or TU (Prefer not to say) depending on the option selected at registration, followed by four digits (for example, TB5821). Legacy participant IDs issued earlier remain valid on Participant Lookup.",
   },
   {
     id: "enquiries",

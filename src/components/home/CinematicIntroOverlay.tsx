@@ -174,7 +174,7 @@ export function CinematicIntroOverlay({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="TRACES 2027 Cinematic Introduction"
+      aria-label="TRACES’27 Cinematic Introduction"
       data-testid="cinematic-intro-overlay"
       className={`fixed inset-0 z-[var(--z-modal)] flex flex-col items-center justify-between overflow-hidden bg-[var(--night)] px-6 py-8 text-[var(--ivory)] transition-opacity duration-[600ms] ${
         exiting ? "pointer-events-none opacity-0" : "opacity-100"
@@ -286,7 +286,7 @@ export function CinematicIntroOverlay({
       </div>
 
       <p className="relative z-10 font-mono text-[11px] text-[var(--dim)]">
-        Press Esc or Enter to skip straight to TRACES &apos;27
+        Press Esc or Enter to skip straight to TRACES’27
       </p>
     </div>
   );

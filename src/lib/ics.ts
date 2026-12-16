@@ -31,7 +31,7 @@ export function buildIcsCalendar(events: IcsEventInput[]): string {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//TRACES 2027//TCE Madurai//EN",
+    `PRODID:-//${siteConfig.name}//TCE Madurai//EN`,
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
   ];
@@ -58,7 +58,7 @@ export function buildFestivalIcs(): string {
   return buildIcsCalendar([
     {
       uid: "traces-2027-festival",
-      title: `${siteConfig.name} 2027 — ${siteConfig.descriptor}`,
+      title: `${siteConfig.name} — ${siteConfig.descriptor}`,
       description: `${siteConfig.presentedBy} presents ${siteConfig.name}. ${siteConfig.tagline}. Enquiries: ${siteConfig.contact.enquiryPhone.display}`,
       location: siteConfig.venueFull,
       startIso: siteConfig.dates.startIso,
@@ -76,7 +76,7 @@ export function buildSingleEventIcs(event: EventItem): string {
   return buildIcsCalendar([
     {
       uid: `traces-2027-${event.slug}`,
-      title: `${event.title} — ${siteConfig.name} 2027`,
+      title: `${event.title} — ${siteConfig.name}`,
       description: event.description,
       location: event.venue ? `${event.venue}, ${siteConfig.venueFull}` : siteConfig.venueFull,
       startIso: event.startIso ?? fallbackStart,

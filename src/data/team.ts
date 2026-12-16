@@ -9,6 +9,42 @@ export interface OrganiserMember {
   instagramHandle?: string;
 }
 
+export const CLUB_NAMES = [
+  "Dance",
+  "Drama",
+  "English",
+  "Fine Arts",
+  "Music",
+  "Photons",
+  "Quizzard",
+  "Tamil",
+  "Visual Arts",
+] as const;
+
+export type ClubName = (typeof CLUB_NAMES)[number];
+
+export interface ClubRepresentative {
+  id: number;
+  club: string;
+  name: string;
+  designation: string;
+  photoUrl: string | null;
+  displayOrder: number;
+  active: boolean;
+}
+
+export const DEFAULT_CLUB_REPRESENTATIVES: ClubRepresentative[] = CLUB_NAMES.map(
+  (club, idx) => ({
+    id: idx + 1,
+    club,
+    name: "To be announced",
+    designation: `${club} Club Representative`,
+    photoUrl: null,
+    displayOrder: idx + 1,
+    active: true,
+  })
+);
+
 export const teamData: OrganiserMember[] = [
   {
     id: "faculty-pm-devie",

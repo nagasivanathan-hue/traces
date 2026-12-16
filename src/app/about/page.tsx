@@ -9,7 +9,7 @@ import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "About & Organising Team",
-  description: `Learn about ${siteConfig.name} 2027, ${siteConfig.presentedBy}, and ${siteConfig.college} (Since ${siteConfig.since}).`,
+  description: `Learn about ${siteConfig.name}, ${siteConfig.presentedBy}, and ${siteConfig.college} (Since ${siteConfig.since}).`,
   path: "/about",
 });
 
@@ -29,7 +29,7 @@ export default function AboutPage() {
           <section className="max-w-3xl">
             <Badge tone="ink">{siteConfig.presentedBy}</Badge>
             <h1 className="text-display-lg mt-4 text-[var(--text)]">
-              About {siteConfig.name} 2027
+              About {siteConfig.name}
             </h1>
             <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
               {siteConfig.name} is {siteConfig.descriptor.toLowerCase()} — a{" "}

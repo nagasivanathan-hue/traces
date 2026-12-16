@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Schedule",
-  description: `Two-day festival schedule for ${siteConfig.name} 2027 (${siteConfig.dates.display}) at ${siteConfig.venueFull}.`,
+  description: `Two-day festival schedule for ${siteConfig.name} (${siteConfig.dates.display}) at ${siteConfig.venueFull}.`,
   path: "/schedule",
 });
 

@@ -1,7 +1,12 @@
+import {
+  ACCOMMODATION_COORDINATOR_NAME,
+  DEFAULT_ACCOMMODATION_CONFIG,
+} from "@/config/accommodation";
 import { siteConfig } from "@/config/site";
 import { eventsData, getEventStatus } from "@/data/events";
 import { faqData } from "@/data/faq";
 import { scheduleData } from "@/data/schedule";
+import { CLUB_NAMES } from "@/data/team";
 import { getDb } from "./index";
 import * as schema from "./schema";
 
@@ -60,7 +65,7 @@ export async function seedDatabase() {
       .values({
         name: venueName,
         slug,
-        description: `Verified TCE campus venue for TRACES '27 events.`,
+        description: `Verified TCE campus venue for TRACES’27 events.`,
       })
       .onConflictDoUpdate({
         target: schema.venues.name,
@@ -205,4 +210,36 @@ export async function seedDatabase() {
         },
       });
   }
+
+  for (let i = 0; i < CLUB_NAMES.length; i += 1) {
+    const club = CLUB_NAMES[i]!;
+    await db
+      .insert(schema.clubRepresentatives)
+      .values({
+        club,
+        name: "To be announced",
+        designation: `${club} Club Representative`,
+        photoUrl: null,
+        displayOrder: i + 1,
+        active: true,
+      })
+      .onConflictDoNothing({ target: schema.clubRepresentatives.club });
+  }
+
+  await db
+    .insert(schema.accommodationConfig)
+    .values({
+      key: "default",
+      coordinatorName: ACCOMMODATION_COORDINATOR_NAME,
+      phoneDisplay: siteConfig.contact.enquiryPhone.display,
+      phoneE164: siteConfig.contact.enquiryPhone.e164,
+      whatsappE164: siteConfig.contact.enquiryPhone.e164.replace(/^\+/, ""),
+      availabilityStatus: DEFAULT_ACCOMMODATION_CONFIG.availabilityStatus,
+      roomsNote: DEFAULT_ACCOMMODATION_CONFIG.roomsNote,
+      feeNote: DEFAULT_ACCOMMODATION_CONFIG.feeNote,
+      checkinTimings: DEFAULT_ACCOMMODATION_CONFIG.checkinTimings,
+      rulesJson: DEFAULT_ACCOMMODATION_CONFIG.rules,
+      instructionsJson: DEFAULT_ACCOMMODATION_CONFIG.instructions,
+    })
+    .onConflictDoNothing({ target: schema.accommodationConfig.key });
 }

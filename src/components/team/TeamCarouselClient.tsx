@@ -82,7 +82,7 @@ export function TeamCarouselClient({
     {
       id: "students",
       title: "Student Coordinators",
-      subtitle: "Student Office Bearers leading TRACES '27 execution",
+      subtitle: "Student Office Bearers leading TRACES’27 execution",
       members: students.map((s) => ({
         id: s.id,
         name: s.name,

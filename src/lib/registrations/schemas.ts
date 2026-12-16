@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DEFAULT_MAX_EVENTS_PER_PARTICIPANT } from "@/config/pricing";
+import { MAX_EVENTS_PER_PARTICIPANT } from "@/config/pricing";
 
 export const CONSENT_VERSION = "2027-v1";
 export const ORDER_HOLD_MINUTES = 15;
@@ -25,6 +25,10 @@ export function normalizeDob(raw: string): string | null {
   return trimmed;
 }
 
+export const registrationGenderSchema = z.enum(["male", "female", "prefer_not_to_say"], {
+  error: "Please select an option (Male, Female, or Prefer not to say)",
+});
+
 export const p2TeamMemberSchema = z.object({
   fullName: z.string().trim().min(2, "Member name required").max(120),
   mobile: z
@@ -34,44 +38,56 @@ export const p2TeamMemberSchema = z.object({
   collegeName: z.string().trim().max(180).optional(),
 });
 
-export const createOrderPayloadSchema = z
-  .object({
-    fullName: z.string().trim().min(2, "Full name is required").max(120),
-    dob: z
-      .string()
-      .trim()
-      .refine((v) => Boolean(normalizeDob(v)), "Enter a valid date of birth (YYYY-MM-DD)"),
-    mobile: z
-      .string()
-      .trim()
-      .refine((v) => Boolean(normalizeIndianMobile(v)), "Enter a valid 10-digit +91 mobile number"),
-    email: z
-      .string()
-      .trim()
-      .email("Enter a valid email address")
-      .max(180)
-      .optional()
-      .or(z.literal("")),
-    collegeId: z.number().int().positive().nullable().optional(),
-    collegeOther: z.string().trim().max(180).optional(),
-    department: z.string().trim().min(2, "Department is required").max(120),
-    yearOfStudy: z.string().trim().min(1, "Year of study is required").max(40),
-    eventSlugs: z
-      .array(z.string().trim().min(1))
-      .min(1, "Select at least 1 event")
-      .max(DEFAULT_MAX_EVENTS_PER_PARTICIPANT, `Maximum ${DEFAULT_MAX_EVENTS_PER_PARTICIPANT} events per participant`),
-    teamName: z.string().trim().max(120).optional(),
-    teamMembers: z.array(p2TeamMemberSchema).max(14).optional().default([]),
-    consentAccepted: z.literal(true, {
-      error: "Consent to Terms, Privacy, and Refund Policy is required",
+export const createOrderPayloadSchema = z.object({
+  fullName: z.string().trim().min(2, "Full name is required").max(120),
+  dob: z
+    .string()
+    .trim()
+    .refine((v) => Boolean(normalizeDob(v)), "Enter a valid date of birth (YYYY-MM-DD)"),
+  mobile: z
+    .string()
+    .trim()
+    .refine((v) => Boolean(normalizeIndianMobile(v)), "Enter a valid 10-digit +91 mobile number"),
+  gender: registrationGenderSchema,
+  email: z
+    .string()
+    .trim()
+    .email("Enter a valid email address")
+    .max(180)
+    .optional()
+    .or(z.literal("")),
+  collegeId: z
+    .number({ error: "Select an approved college from the list." })
+    .int()
+    .positive("Select an approved college from the list."),
+  department: z.string().trim().min(2, "Department is required").max(120),
+  yearOfStudy: z.string().trim().min(1, "Year of study is required").max(40),
+  registerNumber: z.string().trim().max(40).optional().or(z.literal("")),
+  photoPath: z.string().trim().max(500).optional().or(z.literal("")),
+  photoGrant: z.string().trim().max(400).optional().or(z.literal("")),
+  eventSlugs: z
+    .array(z.string().trim().min(1))
+    .min(1, "Select at least 1 event")
+    .max(
+      MAX_EVENTS_PER_PARTICIPANT,
+      `Maximum ${MAX_EVENTS_PER_PARTICIPANT} events per participant`
+    )
+    .refine((arr) => new Set(arr).size === arr.length, {
+      message: "Each competition can only be selected once.",
     }),
-    consentVersion: z.literal(CONSENT_VERSION),
-    turnstileToken: z.string().trim().optional(),
-  })
-  .refine(
-    (v) => Boolean(v.collegeId || (v.collegeOther && v.collegeOther.trim().length >= 2)),
-    { message: "Select a college or enter your college name under Other.", path: ["collegeOther"] }
-  );
+  eventModes: z
+    .record(z.string(), z.enum(["individual", "group"]))
+    .optional()
+    .default({}),
+  teamName: z.string().trim().max(120).optional(),
+  teamMembers: z.array(p2TeamMemberSchema).max(14).optional().default([]),
+  consentAccepted: z.literal(true, {
+    error: "Consent to Terms, Privacy, and Refund Policy is required",
+  }),
+  consentVersion: z.literal(CONSENT_VERSION),
+  idempotencyKey: z.string().trim().min(8).max(120).optional(),
+  turnstileToken: z.string().trim().optional(),
+});
 
 export type CreateOrderPayload = z.infer<typeof createOrderPayloadSchema>;
 

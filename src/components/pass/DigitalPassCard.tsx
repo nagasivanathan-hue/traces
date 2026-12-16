@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
-import { TracesWordmark } from "@/components/graphics";
+import { BrandWordmark, TceLogo, TracesWordmark } from "@/components/graphics";
 import { Badge, Card } from "@/components/ui";
+import { BRAND } from "@/config/brand";
 import { siteConfig } from "@/config/site";
 import { DESIGN_PALETTE } from "@/lib/contrast";
 
@@ -54,15 +55,16 @@ export function DigitalPassCard({ pass }: { pass: DigitalPassData }) {
       <div className="border-b border-[var(--ink)]/12 bg-[var(--paper)] px-6 py-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
+            <TceLogo size="sm" />
             <div className="w-28">
-              <TracesWordmark textured={false} label={`${siteConfig.name} 2027`} />
+              <TracesWordmark textured={false} label={BRAND.name} />
             </div>
             <div>
               <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-widest text-[var(--blue)] uppercase">
-                Official Participant Pass
+                Official Participant Pass · <BrandWordmark size="sm" tone="ink" />
               </p>
               <p className="text-xs text-[var(--muted)]">
-                {siteConfig.presentedBy} · {siteConfig.collegeShort}
+                {BRAND.org} · {siteConfig.presentedBy} · {siteConfig.collegeShort}
               </p>
             </div>
           </div>
@@ -120,7 +122,7 @@ export function DigitalPassCard({ pass }: { pass: DigitalPassData }) {
             />
           ) : (
             <div className="flex h-44 w-44 items-center justify-center text-xs text-[var(--muted)]">
-              TRACES &apos;27 QR Pass
+              {BRAND.name} QR Pass
             </div>
           )}
           <span className="mt-2 font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--ink)]">

@@ -16,7 +16,7 @@ export function LiveFestModeStrip({
     announcements.length > 0
       ? announcements.map((a) => `${a.title}: ${a.message}`)
       : [
-          `${siteConfig.name} 2027 LIVE at ${siteConfig.venue}`,
+          `${siteConfig.name} LIVE at ${siteConfig.venue}`,
           `Check-in desk & campus reporting open — Helpline ${siteConfig.contact.enquiryPhone.display}`,
         ];
 

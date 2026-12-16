@@ -8,7 +8,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = {
   ...buildPageMetadata({
     title: "View-Only Verification Pass",
-    description: "Display your official view-only TRACES 2027 QR verification pass at campus check-in.",
+    description: "Display your official view-only TRACES’27 QR verification pass at campus check-in.",
     path: "/dashboard/pass",
   }),
   robots: { index: false, follow: false },

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Building2, Download, FileSpreadsheet, History, Merge, Users } from "lucide-react";
+import { AdminAcknowledgementsCard } from "@/components/admin/AdminAcknowledgementsCard";
+import { AdminClubRepsCard } from "@/components/admin/AdminClubRepsCard";
 import { AdminPrivacyQueueCard } from "@/components/admin/AdminPrivacyQueueCard";
 import { Badge, Card, Input, useToast } from "@/components/ui";
 
@@ -10,6 +12,7 @@ export interface AdminCollegeRow {
   name: string;
   city: string | null;
   status: string;
+  active?: boolean;
 }
 
 export interface AdminAuditEntry {
@@ -46,6 +49,8 @@ export function AdminP3OperationsPanel({
 }) {
   const { pushToast } = useToast();
   const [collegeRows, setCollegeRows] = useState(initialColleges);
+  const [collegeCsv, setCollegeCsv] = useState("");
+  const [busyCollegeImport, setBusyCollegeImport] = useState(false);
   const [mergeSourceId, setMergeSourceId] = useState<string>("");
   const [mergeTargetId, setMergeTargetId] = useState<string>("");
 
@@ -72,6 +77,49 @@ export function AdminP3OperationsPanel({
       prev.map((c) => (c.id === collegeId ? { ...c, status: "approved" } : c))
     );
     pushToast("College approved.", "success");
+  };
+
+  const importCollegesCsv = async () => {
+    if (!collegeCsv.trim()) {
+      pushToast("Paste college CSV rows (name,city,state,code).", "warning");
+      return;
+    }
+    setBusyCollegeImport(true);
+    try {
+      const res = await fetch("/api/admin/colleges", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: "csv", csvText: collegeCsv }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        importedCount?: number;
+        error?: string;
+      };
+      if (!res.ok) {
+        pushToast(json.error ?? "College CSV import failed.", "error");
+        return;
+      }
+      setCollegeCsv("");
+      pushToast(`Imported/updated ${json.importedCount ?? 0} approved college(s).`, "success");
+    } finally {
+      setBusyCollegeImport(false);
+    }
+  };
+
+  const toggleCollegeActive = async (collegeId: number, active: boolean) => {
+    const res = await fetch("/api/admin/colleges", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "toggle_active", collegeId, active }),
+    });
+    if (!res.ok) {
+      pushToast("Failed to update college active state.", "error");
+      return;
+    }
+    setCollegeRows((prev) =>
+      prev.map((c) => (c.id === collegeId ? { ...c, active } : c))
+    );
+    pushToast(active ? "College activated." : "College deactivated.", "success");
   };
 
   const mergeColleges = async (e: React.FormEvent) => {
@@ -285,17 +333,26 @@ export function AdminP3OperationsPanel({
                     {col.city || "City pending"} · {col.status}
                   </p>
                 </div>
-                {col.status !== "approved" ? (
+                <div className="flex items-center gap-2">
+                  {col.status !== "approved" ? (
+                    <button
+                      type="button"
+                      onClick={() => void approveCollege(col.id)}
+                      className="min-h-8 rounded-[var(--radius-pill)] bg-[var(--teal-deep)] px-3 py-1 text-xs font-bold text-white"
+                    >
+                      Approve
+                    </button>
+                  ) : (
+                    <Badge tone="teal">Approved</Badge>
+                  )}
                   <button
                     type="button"
-                    onClick={() => void approveCollege(col.id)}
-                    className="min-h-8 rounded-[var(--radius-pill)] bg-[var(--teal-deep)] px-3 py-1 text-xs font-bold text-white"
+                    onClick={() => void toggleCollegeActive(col.id, col.active === false)}
+                    className="min-h-8 rounded-[var(--radius-pill)] border border-[var(--border-strong)]/25 px-2.5 py-1 text-[11px] font-bold text-[var(--text)]"
                   >
-                    Approve
+                    {col.active === false ? "Activate" : "Deactivate"}
                   </button>
-                ) : (
-                  <Badge tone="teal">Approved</Badge>
-                )}
+                </div>
               </div>
             ))}
           </div>
@@ -338,6 +395,27 @@ export function AdminP3OperationsPanel({
               Merge &amp; Record Alias
             </button>
           </form>
+        </div>
+
+        <div className="space-y-2 border-t border-[var(--border-strong)]/12 pt-4">
+          <p className="text-xs font-bold text-[var(--text)] uppercase">
+            Bulk CSV Import Approved Colleges (`name,city,state,code`)
+          </p>
+          <textarea
+            rows={3}
+            value={collegeCsv}
+            onChange={(e) => setCollegeCsv(e.target.value)}
+            placeholder="name,city,state,code&#10;PSG College of Technology,Coimbatore,Tamil Nadu,PSG"
+            className="w-full rounded-[var(--radius-md)] border border-[var(--border-strong)]/25 bg-[var(--bg)] p-3 font-[family-name:var(--font-mono)] text-xs text-[var(--text)]"
+          />
+          <button
+            type="button"
+            disabled={busyCollegeImport}
+            onClick={() => void importCollegesCsv()}
+            className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-pill)] bg-[var(--blue)] px-4 py-2 text-xs font-bold text-[var(--cream)] disabled:opacity-50"
+          >
+            <span>{busyCollegeImport ? "Importing..." : "Import Approved Colleges CSV"}</span>
+          </button>
         </div>
       </Card>
 
@@ -445,6 +523,12 @@ export function AdminP3OperationsPanel({
           </ul>
         ) : null}
       </Card>
+
+      {/* Club Representatives (Meet Our Team) */}
+      <AdminClubRepsCard />
+
+      {/* Music & Dance Acknowledgements */}
+      <AdminAcknowledgementsCard />
 
       {/* DPDP Privacy Queue */}
       <AdminPrivacyQueueCard />
