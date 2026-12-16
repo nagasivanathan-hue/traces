@@ -6,7 +6,7 @@ import { EventsExplorerClient } from "@/components/events/EventsExplorerClient";
 import { PaintBlob, TornEdge } from "@/components/graphics";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Badge, Card } from "@/components/ui";
-import { REGISTRATION_FEE_DISPLAY, MAX_EVENTS_PER_PARTICIPANT } from "@/config/pricing";
+import { REGISTRATION_FEE_DISPLAY } from "@/config/pricing";
 import { siteConfig } from "@/config/site";
 import { eventsData } from "@/data/events";
 import { computePrizePoolSummary } from "@/lib/prizes";
@@ -43,7 +43,7 @@ export default async function EventsPage() {
           <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-8">
             <div className="max-w-3xl">
               <Badge tone="blue">
-                5 Clusters · {REGISTRATION_FEE_DISPLAY} · Max {MAX_EVENTS_PER_PARTICIPANT} Events
+                5 Clusters · {REGISTRATION_FEE_DISPLAY} · All Events Included
               </Badge>
               <h1 className="text-display-lg mt-4 text-[var(--ink)]">
                 Events &amp; Competitions

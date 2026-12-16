@@ -815,7 +815,7 @@ export function RegisterWizardClient({
         <Card className="space-y-6 p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-strong)]/10 pb-4">
             <div>
-              <Badge tone="purple">Step 2 · Max {effectiveMaxEvents} Events</Badge>
+              <Badge tone="purple">Step 2 · All Events Included</Badge>
               <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl font-extrabold text-[var(--text)]">
                 Select Competitions
               </h2>
@@ -826,7 +826,7 @@ export function RegisterWizardClient({
                 data-testid="bucket-counter-text"
                 className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--gold)]"
               >
-                {selectedSlugs.length} of {effectiveMaxEvents} events selected · {remainingEvents} remaining
+                {selectedSlugs.length} event{selectedSlugs.length === 1 ? "" : "s"} selected · All events covered
               </p>
               <p
                 data-testid="wizard-live-total"

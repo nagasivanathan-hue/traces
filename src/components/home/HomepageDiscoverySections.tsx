@@ -311,7 +311,7 @@ export function HomeTeamPreviewSection({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-[0.2em] text-[var(--aqua)] uppercase">
-              {siteConfig.presentedBy}
+              {BRAND.orgHost}
             </p>
             <h2 id="home-team-heading" className="text-display-md text-display-gradient mt-2">
               Meet Our Team
@@ -361,7 +361,7 @@ export function HomeTeamPreviewSection({
                 <h3 className="mt-1.5 truncate font-[family-name:var(--font-display)] text-lg font-extrabold text-[var(--ivory)]">
                   {coord.name}
                 </h3>
-                <p className="text-xs text-[var(--soft)]">{siteConfig.presentedBy}</p>
+                <p className="text-xs text-[var(--soft)]">{BRAND.orgHostShort}</p>
               </div>
             </Card>
           ))}

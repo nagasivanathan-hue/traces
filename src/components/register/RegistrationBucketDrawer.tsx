@@ -84,7 +84,6 @@ export function RegistrationBucketDrawer({
 
   if (!showTrigger) return null;
 
-  const remaining = Math.max(0, MAX_EVENTS_PER_PARTICIPANT - bucketItems.length);
   const hasClosed = bucketItems.some((i) => !i.availability.open);
 
   return (
@@ -101,7 +100,7 @@ export function RegistrationBucketDrawer({
         >
           <ShoppingBag className="h-4 w-4 text-[var(--gold)]" aria-hidden="true" />
           <span>
-            Bucket ({bucketItems.length}/{MAX_EVENTS_PER_PARTICIPANT})
+            Bucket ({bucketItems.length})
           </span>
           {hasClosed ? (
             <span className="h-2 w-2 rounded-full bg-[var(--rose)]" aria-hidden="true" />
@@ -132,7 +131,7 @@ export function RegistrationBucketDrawer({
                   Registration Bucket
                 </h2>
                 <p className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--gold)]">
-                  {bucketItems.length} of {MAX_EVENTS_PER_PARTICIPANT} events selected · {remaining} remaining
+                  {bucketItems.length} event{bucketItems.length === 1 ? "" : "s"} selected · {REGISTRATION_FEE_DISPLAY} (All Events)
                 </p>
               </div>
               <button
@@ -165,7 +164,7 @@ export function RegistrationBucketDrawer({
                 <div className="rounded-[var(--radius-lg)] border border-dashed border-[var(--border-strong)]/40 bg-[var(--night-deep)]/50 p-6 text-center">
                   <p className="text-sm font-bold text-[var(--ivory)]">Your bucket is empty</p>
                   <p className="mt-1 text-xs text-[var(--soft)]">
-                    Add up to {MAX_EVENTS_PER_PARTICIPANT} competitions from Events, all covered by{" "}
+                    Select any competitions from Events — all events are covered by{" "}
                     {REGISTRATION_FEE_DISPLAY}.
                   </p>
                   <Link

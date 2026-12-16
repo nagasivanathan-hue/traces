@@ -40,7 +40,7 @@ export async function renderParticipantIdCardPdf(
     font: fontBold,
     color: rgb(0.078, 0.102, 0.235),
   });
-  page.drawText(`${siteConfig.orgName} · ${siteConfig.presentedBy} · ${siteConfig.college}`, {
+  page.drawText(`${siteConfig.college} · ${siteConfig.presentedBy} · ${siteConfig.orgName}`, {
     x: 28,
     y: 292,
     size: 9,
@@ -82,7 +82,7 @@ export async function renderParticipantIdCardPdf(
   const packageLabel =
     card.entitlement === "all_events"
       ? "Legacy pass (all events)"
-      : "Standard pass (up to 4 events)";
+      : "All-events pass (INR 531 ONLY)";
   page.drawText(`Package: ${packageLabel} · Status: ${card.paymentStatus.toUpperCase()}`, {
     x: 28,
     y: 155,

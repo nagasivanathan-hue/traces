@@ -83,7 +83,7 @@ export const viewport: Viewport = {
 };
 
 const defaultTitle = `${siteConfig.name} — ${siteConfig.descriptor}`;
-const defaultDescription = `${siteConfig.presentedBy} presents ${siteConfig.name} — ${siteConfig.subtitle} at ${siteConfig.venue} on ${siteConfig.dates.display}. ${siteConfig.tagline}.`;
+const defaultDescription = `${siteConfig.college} · ${siteConfig.presentedBy} presents ${siteConfig.name} — ${siteConfig.subtitle} on ${siteConfig.dates.display}. ${siteConfig.tagline}.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.urls.site),

@@ -49,6 +49,7 @@ import {
   RegistrationQrCard,
   Ribbon,
 } from "@/components/ui";
+import { BRAND } from "@/config/brand";
 import { buildFeeShortLine, REGISTRATION_FEE_DISPLAY } from "@/config/pricing";
 import {
   formatCategoryList,
@@ -127,7 +128,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = buildPageMetadata({
   title: `${siteConfig.name} — ${siteConfig.descriptor}`,
-  description: `${siteConfig.presentedBy} presents ${siteConfig.name} — ${siteConfig.subtitle} at ${siteConfig.venue} on ${siteConfig.dates.display}. ${siteConfig.tagline}.`,
+  description: `${BRAND.orgHost} presents ${siteConfig.name} — ${siteConfig.subtitle} at ${siteConfig.venue} on ${siteConfig.dates.display}. ${siteConfig.tagline}.`,
   path: "/",
   useDefaultTitle: true,
 });
@@ -256,15 +257,15 @@ export default async function HomePage() {
           </div>
 
           <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center">
-            {/* Compact Institutional Crest Line (TCE Logo + Association) */}
+            {/* Compact Institutional Crest Line (TCE Name First, Then Shristhi) */}
             <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-[var(--radius-pill)] border border-[var(--gold)]/30 bg-[var(--surface)]/90 px-3 py-1 shadow-[var(--shadow-1)] backdrop-blur-xs sm:gap-3 sm:px-4 sm:py-1.5">
               <TceLogo size="sm" surface="pill" priority />
               <div className="text-center leading-tight sm:text-left">
                 <p className="font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-wider text-[var(--gold)] uppercase sm:text-[11px]">
-                  {siteConfig.presentedBy}
-                </p>
-                <p className="text-[10px] font-medium text-[var(--soft)] sm:text-[11px]">
                   {siteConfig.college} (Since {siteConfig.since}) · Madurai
+                </p>
+                <p className="text-[10px] font-semibold text-[var(--cream)]/90 sm:text-[11px]">
+                  {siteConfig.presentedBy}
                 </p>
               </div>
             </div>
@@ -287,8 +288,7 @@ export default async function HomePage() {
             </div>
 
             <h1 className="sr-only">
-              {siteConfig.name} — {siteConfig.descriptor} by {siteConfig.presentedBy} at{" "}
-              {siteConfig.college}
+              {siteConfig.name} — {siteConfig.descriptor} by {BRAND.orgHost}
             </h1>
             <p className="mt-2 max-w-2xl text-xs font-semibold tracking-[0.18em] text-[var(--soft)] uppercase sm:text-sm">
               {siteConfig.subtitle} · {publicEvents.length} Competitions Across{" "}
@@ -307,7 +307,7 @@ export default async function HomePage() {
               </div>
               <div className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-[var(--gold)]/45 bg-[var(--maroon)]/45 px-4 py-2 text-xs font-extrabold text-[var(--gold)] sm:text-sm">
                 <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{REGISTRATION_FEE_DISPLAY} · Max 4 Events</span>
+                <span>{REGISTRATION_FEE_DISPLAY} · All Events</span>
               </div>
             </div>
 
@@ -588,7 +588,7 @@ export default async function HomePage() {
           <div className="mx-auto max-w-6xl space-y-12 px-4 sm:px-8">
             <div className="mx-auto max-w-3xl text-center">
               <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-[0.22em] text-[var(--maroon)] uppercase">
-                {siteConfig.presentedBy} · {siteConfig.collegeShort} Madurai
+                {siteConfig.collegeShort} Madurai · {siteConfig.presentedBy}
               </p>
               <h2 id="what-awaits-heading" className="text-display-lg mt-2 text-[var(--ink)]">
                 What Awaits You at {siteConfig.name}

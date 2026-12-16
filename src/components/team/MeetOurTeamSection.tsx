@@ -48,7 +48,7 @@ export function MeetOurTeamSection({
             Meet Our Team — Club Representatives
           </h2>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
-            One dedicated student representative for each of the 9 Shristhi Cultural Association clubs.
+            One dedicated student representative for each of the 9 TCE · Shristhi Cultural Association clubs.
           </p>
         </div>
         <Badge tone="gold">{normalizedList.length} Clubs</Badge>

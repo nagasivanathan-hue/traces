@@ -88,7 +88,7 @@ export default async function AccommodationPage() {
                   {config.coordinatorName}
                 </h2>
                 <p className="text-sm text-[var(--text-muted)]">
-                  Student Coordinator · {BRAND.association} · Helpline{" "}
+                  Student Coordinator · {siteConfig.collegeShort} · {BRAND.association} · Helpline{" "}
                   <span className="font-mono font-bold text-[var(--text)]">
                     {config.phoneDisplay}
                   </span>

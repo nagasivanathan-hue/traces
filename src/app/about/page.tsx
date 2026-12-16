@@ -27,15 +27,16 @@ export default function AboutPage() {
       <main className="min-h-[70vh] bg-[var(--bg)] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl space-y-16 px-4 sm:px-8">
           <section className="max-w-3xl">
-            <Badge tone="ink">{siteConfig.presentedBy}</Badge>
+            <Badge tone="ink">{siteConfig.collegeShort} · {siteConfig.presentedBy}</Badge>
             <h1 className="text-display-lg mt-4 text-[var(--text)]">
               About {siteConfig.name}
             </h1>
             <p className="mt-4 text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
               {siteConfig.name} is {siteConfig.descriptor.toLowerCase()} — a{" "}
-              {siteConfig.subtitle.toLowerCase()} presented by {siteConfig.presentedBy} at{" "}
-              {siteConfig.college}, Madurai (Since {siteConfig.since}, guided by the motto{" "}
-              <span className="italic text-[var(--text)]">&ldquo;{siteConfig.motto}&rdquo;</span>).
+              {siteConfig.subtitle.toLowerCase()} hosted at {siteConfig.college}, Madurai (Since{" "}
+              {siteConfig.since}, guided by the motto{" "}
+              <span className="italic text-[var(--text)]">&ldquo;{siteConfig.motto}&rdquo;</span>) and
+              organised by {siteConfig.presentedBy}.
             </p>
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Stat value="2 Days" label={siteConfig.dates.display} />

@@ -64,7 +64,7 @@ test.describe("TRACES’27 Full Upgrade E2E, Responsive & API Verification", () 
     await expect(page.getByLabel("Filter by day")).toHaveValue("1");
   });
 
-  test("Test #1/#2/#8: Bucket allows adding up to 4 events, persists across reload, and blocks 5th event in UI & API", async ({
+  test("Test #1/#2/#8: Bucket allows adding 5+ events for ₹531 ONLY, persists across reload, and rejects duplicates/missing gender/unlisted college", async ({
     page,
     request,
   }) => {
@@ -73,19 +73,16 @@ test.describe("TRACES’27 Full Upgrade E2E, Responsive & API Verification", () 
     await page.reload({ waitUntil: "domcontentloaded" });
 
     const addButtons = page.locator("button", { hasText: "Add to bucket" });
-    for (let i = 0; i < 4; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       await addButtons.first().click();
     }
 
-    await expect(page.getByTestId("bucket-drawer-trigger")).toContainText("Bucket (4/4)");
+    await expect(page.getByTestId("bucket-drawer-trigger")).toContainText("Bucket (5)");
     await page.reload({ waitUntil: "domcontentloaded" });
-    await expect(page.getByTestId("bucket-drawer-trigger")).toContainText("Bucket (4/4)");
+    await expect(page.getByTestId("bucket-drawer-trigger")).toContainText("Bucket (5)");
 
-    // 5th add button is replaced by disabled "Bucket Full (4/4)"
-    await expect(page.getByRole("button", { name: "Bucket Full (4/4)" }).first()).toBeDisabled();
-
-    // Direct API rejection on >4 events and missing gender and unlisted college
-    const res5 = await request.post("/api/registrations/order", {
+    // Direct API rejection on duplicate events, missing gender, and unlisted college
+    const resDup = await request.post("/api/registrations/order", {
       data: {
         fullName: "Test Student",
         dob: "2005-04-10",
@@ -94,12 +91,12 @@ test.describe("TRACES’27 Full Upgrade E2E, Responsive & API Verification", () 
         collegeId: 1,
         department: "CSE",
         yearOfStudy: "3rd Year",
-        eventSlugs: ["solo-singing", "group-singing", "dynamix", "tarang", "connect-x"],
+        eventSlugs: ["solo-singing", "solo-singing"],
         consentAccepted: true,
         consentVersion: "2027-v1",
       },
     });
-    expect(res5.status()).toBe(400);
+    expect(resDup.status()).toBe(400);
 
     const resNoGender = await request.post("/api/registrations/order", {
       data: {
@@ -198,7 +195,7 @@ test.describe("TRACES’27 Full Upgrade E2E, Responsive & API Verification", () 
     const panel = page.getByTestId("helpdesk-panel");
     await expect(panel).toBeVisible();
 
-    await page.getByRole("button", { name: "Registration fee & max events?" }).click();
+    await page.getByRole("button", { name: "Registration fee for all events?" }).click();
     await expect(panel).toContainText("₹531 ONLY");
 
     await page.keyboard.press("Escape");

@@ -102,7 +102,7 @@ export function HomepageClubsSection({ events }: { events: PublicEventItem[] }) 
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-2xl">
             <p className="font-[family-name:var(--font-mono)] text-xs font-bold tracking-[0.2em] text-[var(--gold)] uppercase">
-              Shristhi Clubs · 9 Wings
+              TCE · Shristhi Clubs · 9 Wings
             </p>
             <h2 id="clubs-heading" className="text-display-md text-display-gradient mt-2">
               Explore Events by Club

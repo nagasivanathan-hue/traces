@@ -7,9 +7,9 @@ import { z } from "zod";
 
 export const REGISTRATION_FEE = 531; // ₹531 ONLY
 export const BASE_FEE_PAISE = REGISTRATION_FEE * 100; // 53100 paise
-export const INCLUDED_EVENTS = 4;
-export const MAX_EVENTS_PER_PARTICIPANT = 4;
-export const DEFAULT_MAX_EVENTS_PER_PARTICIPANT = 4;
+export const INCLUDED_EVENTS = 22;
+export const MAX_EVENTS_PER_PARTICIPANT = 22;
+export const DEFAULT_MAX_EVENTS_PER_PARTICIPANT = 22;
 export const REGISTRATION_FEE_DISPLAY = `₹${REGISTRATION_FEE} ONLY`;
 
 export const PARTICIPANT_PUBLIC_ID_PREFIX = "TRACESTONE_27_";
@@ -18,7 +18,7 @@ export const DEFAULT_ID_DIGITS = 8;
 export const pricingConfigSchema = z.object({
   baseFeePaise: z.number().int().positive(),
   includedEvents: z.number().int().positive(),
-  maxEventsPerParticipant: z.number().int().min(1).max(4),
+  maxEventsPerParticipant: z.number().int().min(1).max(30),
   idDigits: z.number().int().min(4).max(12),
   pricingCutoverAt: z
     .string()
@@ -100,7 +100,7 @@ export function getConfiguredIdDigits(override?: number): number {
 
 /**
  * Recomputes payable registration amount in integer paise strictly on the server.
- * Flat ₹531 ONLY for up to 4 events.
+ * Flat ₹531 ONLY covering all competitions per participant.
  */
 export function calculateRegistrationFeePaise(options: {
   eventCount: number;
@@ -135,13 +135,13 @@ export function formatInrFromPaise(paise: number): string {
 export function buildFeeShortLine(gstInclusive = false): string {
   const fee = formatInrFromPaise(getConfiguredRegistrationFeePaise());
   const suffix = gstInclusive ? " (inclusive of GST)" : "";
-  return `${fee} ONLY${suffix} · Maximum ${MAX_EVENTS_PER_PARTICIPANT} events per participant.`;
+  return `${fee} ONLY${suffix} · All events included.`;
 }
 
 export function buildFeeFaqAnswer(gstInclusive = false): string {
   const fee = formatInrFromPaise(getConfiguredRegistrationFeePaise());
   const gstNote = gstInclusive ? " (inclusive of GST)" : "";
-  return `Registration is a flat ${fee} ONLY${gstNote}, covering up to ${MAX_EVENTS_PER_PARTICIPANT} competitions per participant. Pay once online before the published deadline.`;
+  return `Registration is a flat ${fee} ONLY${gstNote}, covering all competitions per participant. Pay once online before the published deadline.`;
 }
 
 export function isAfterPricingCutover(now: Date = new Date(), cutoverIso?: string): boolean {

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { REGISTRATION_FEE_DISPLAY } from "@/config/pricing";
 import { Badge, Card } from "@/components/ui";
 import { siteConfig } from "@/config/site";
 
@@ -88,7 +89,7 @@ export function HighlightsCarousel({
     },
     {
       id: "participant-pass",
-      eyebrow: "₹531 ONLY · Max 4 Events",
+      eyebrow: `${REGISTRATION_FEE_DISPLAY} · All Events`,
       title: "Permanent TRACES’27 ID & Personal Schedule",
       description:
         "Register online, receive your permanent TB/TG/TU Registration ID, get schedule clash alerts automatically, and verify your pass via ID & DOB lookup.",

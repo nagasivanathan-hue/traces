@@ -338,7 +338,7 @@ export function EventsExplorerClient({
       return;
     }
     pushToast(
-      `Added "${ev.title}" (${bucketEntries.length + 1} of ${MAX_EVENTS_PER_PARTICIPANT}) to Registration Bucket`,
+      `Added "${ev.title}" (${bucketEntries.length + 1} selected) to Registration Bucket`,
       "success"
     );
   };
@@ -437,7 +437,7 @@ export function EventsExplorerClient({
 
         <div className="flex flex-wrap items-center gap-2 px-1">
           <span className="font-[family-name:var(--font-mono)] text-xs font-bold text-[var(--gold)]">
-            Bucket: {bucketEntries.length}/{MAX_EVENTS_PER_PARTICIPANT}
+            Bucket: {bucketEntries.length} selected
           </span>
           {activeFilterChips.length > 0 ? (
             <button
@@ -828,7 +828,7 @@ export function EventsExplorerClient({
                       ) : !availability.open ? (
                         <span>Registration Closed</span>
                       ) : bucketFull ? (
-                        <span>Bucket Full (4/{MAX_EVENTS_PER_PARTICIPANT})</span>
+                        <span>Bucket Full ({bucketEntries.length}/{MAX_EVENTS_PER_PARTICIPANT})</span>
                       ) : (
                         <>
                           <Plus className="h-4 w-4" aria-hidden="true" />

@@ -95,7 +95,7 @@ export function TeamCarouselClient({
     {
       id: "faculty",
       title: "Staff Coordinators",
-      subtitle: "Faculty & Staff advisors guiding Shristhi Cultural Association",
+      subtitle: "Faculty & Staff advisors at TCE guiding Shristhi Cultural Association",
       emptyNotice:
         staffProfiles.length === 0
           ? "Additional staff coordinator profiles (Google Form 5): To be announced once reviewed and published by organisers."

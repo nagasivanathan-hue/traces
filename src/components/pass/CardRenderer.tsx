@@ -574,7 +574,7 @@ function CardBackFace({
           <div style={{ fontSize: 11.5, color: "#C5CBE3", lineHeight: 1.4 }}>
             Carry your college ID card along with this pass.
             <br />
-            TRACES Cultural · {siteConfig.presentedBy} · {siteConfig.dates.displayShort}
+            {siteConfig.collegeShort} · {siteConfig.presentedBy} · TRACES Cultural · {siteConfig.dates.displayShort}
           </div>
           {/* Small geometric festival crest motif */}
           <svg aria-hidden="true" width="42" height="42" viewBox="0 0 42 42" style={{ flexShrink: 0 }}>

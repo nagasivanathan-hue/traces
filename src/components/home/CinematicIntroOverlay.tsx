@@ -269,10 +269,10 @@ export function CinematicIntroOverlay({
       <div className="relative z-10 my-auto flex flex-col items-center text-center">
         <span className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--gold)]/50 bg-[var(--surface)] px-3.5 py-1 font-mono text-xs font-bold text-[var(--gold)] uppercase">
           <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Shristhi Cultural Association · TCE Madurai</span>
+          <span>TCE Madurai · Shristhi Cultural Association</span>
         </span>
         <p className="mt-5 font-[family-name:var(--font-display)] text-5xl font-black tracking-tight text-[var(--ivory)] sm:text-7xl">
-          TRACES <span className="text-[var(--gold)]">&apos;27</span>
+          TRACES<span className="text-[var(--gold)]">&rsquo;27</span>
         </p>
         <p className="mt-2 font-[family-name:var(--font-script)] text-xl text-[var(--soft)] sm:text-2xl">
           {siteConfig.tagline}

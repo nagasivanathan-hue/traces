@@ -41,7 +41,7 @@ export default async function TeamPage() {
         <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-3xl">
-              <Badge tone="magenta">{siteConfig.presentedBy}</Badge>
+              <Badge tone="magenta">{siteConfig.collegeShort} · {siteConfig.presentedBy}</Badge>
               <h1 className="text-display-lg mt-4 text-[var(--text)]">
                 Our Team
               </h1>

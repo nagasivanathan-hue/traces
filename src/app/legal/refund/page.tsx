@@ -33,7 +33,7 @@ export default function RefundPolicyPage() {
             Refund &amp; Cancellation Policy
           </h1>
           <p className="mt-2 text-sm text-[var(--text-muted)]">
-            {siteConfig.name} · {siteConfig.presentedBy}, {siteConfig.college}
+            {siteConfig.name} · {siteConfig.college} · {siteConfig.presentedBy}
           </p>
         </div>
 

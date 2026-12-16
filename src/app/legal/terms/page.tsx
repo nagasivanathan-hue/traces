@@ -27,7 +27,7 @@ export default function TermsPage() {
           <Badge tone="ink">Legal · Owner-Reviewed Template</Badge>
           <h1 className="text-display-lg mt-3 text-[var(--text)]">Terms of Participation</h1>
           <p className="mt-2 text-sm text-[var(--text-muted)]">
-            {siteConfig.name} · {siteConfig.presentedBy}, {siteConfig.college}
+            {siteConfig.name} · {siteConfig.college} · {siteConfig.presentedBy}
           </p>
         </div>
 

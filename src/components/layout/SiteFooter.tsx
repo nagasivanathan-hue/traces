@@ -59,11 +59,13 @@ export function SiteFooter({
               </div>
               <BrandWordmark as="p" size="md" tone="gold" className="mt-2" />
               <p className="mt-4 text-sm font-bold text-[var(--cream)]">
-                {siteConfig.presentedBy}
+                {siteConfig.college} (Since {siteConfig.since})
               </p>
-              <p className="mt-1 text-sm text-[var(--cream)]/85">
-                {siteConfig.college} (Since {siteConfig.since}) —{" "}
-                <span className="italic">{siteConfig.motto}</span>
+              <p className="mt-0.5 text-xs italic text-[var(--cream)]/80">
+                {siteConfig.motto}
+              </p>
+              <p className="mt-1.5 text-sm font-semibold text-[var(--cream)]/90">
+                {siteConfig.presentedBy}
               </p>
               <p className="mt-3 text-sm font-semibold text-[var(--gold)]">
                 {siteConfig.dates.display} · {siteConfig.venue}
@@ -291,7 +293,7 @@ export function SiteFooter({
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--ivory)]/15 pt-6 text-xs text-[var(--ivory)]/75">
           <p>
-            © 2027 {BRAND.org} ({siteConfig.presentedBy}, {siteConfig.college}). All rights reserved.
+            © 2027 {siteConfig.college} · {siteConfig.presentedBy} ({BRAND.org}). All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <p>

@@ -41,7 +41,7 @@ export function buildOrganizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: `${siteConfig.presentedBy} — ${siteConfig.college}`,
+    name: `${siteConfig.college} — ${siteConfig.presentedBy}`,
     url: siteConfig.urls.site,
     email: siteConfig.contact.email,
     sameAs: [siteConfig.contact.instagram.url],
@@ -65,7 +65,7 @@ export function buildFestivalEventJsonLd(now: Date = new Date()) {
     "@context": "https://schema.org",
     "@type": "Festival",
     name: `${siteConfig.name} — ${siteConfig.descriptor}`,
-    description: `${siteConfig.presentedBy} presents ${siteConfig.name} (${siteConfig.subtitle}) at ${siteConfig.venueFull}.`,
+    description: `${siteConfig.college} · ${siteConfig.presentedBy} presents ${siteConfig.name} (${siteConfig.subtitle}).`,
     startDate: siteConfig.dates.startIso,
     endDate: siteConfig.dates.endIso,
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
@@ -82,7 +82,7 @@ export function buildFestivalEventJsonLd(now: Date = new Date()) {
     },
     organizer: {
       "@type": "Organization",
-      name: siteConfig.presentedBy,
+      name: `${siteConfig.college} · ${siteConfig.presentedBy}`,
       url: siteConfig.urls.site,
     },
     offers: {

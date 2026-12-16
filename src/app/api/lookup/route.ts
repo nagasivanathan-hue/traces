@@ -121,7 +121,7 @@ async function buildParticipantDashboardView(
     packageLabel:
       participant.entitlement === "all_events"
         ? "Legacy pass (all events)"
-        : "Standard pass (up to 4 events)",
+        : "All-events pass (₹531 ONLY)",
     paymentStatus: registration?.status ?? "pending",
     counters: {
       totalEvents: events.length,

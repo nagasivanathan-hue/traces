@@ -14,12 +14,13 @@ import {
   validatePricingConfig,
 } from "@/config/pricing";
 
-describe("Registration pricing engine (D1: flat ₹531 ONLY, max 4 events)", () => {
+describe("Registration pricing engine (flat ₹531 ONLY for all events)", () => {
   it.each([
     [1, 53100, "₹531"],
     [2, 53100, "₹531"],
-    [3, 53100, "₹531"],
     [4, 53100, "₹531"],
+    [8, 53100, "₹531"],
+    [22, 53100, "₹531"],
   ])("computes flat fee for %i event(s) = %i paise (%s)", (count, expectedPaise, expectedInr) => {
     const res = calculateRegistrationFeePaise({ eventCount: count, entitlement: "flat" });
     expect(res.totalPaise).toBe(expectedPaise);
@@ -28,13 +29,13 @@ describe("Registration pricing engine (D1: flat ₹531 ONLY, max 4 events)", () 
     expect(formatInrFromPaise(res.totalPaise)).toBe(expectedInr);
     expect(REGISTRATION_FEE).toBe(531);
     expect(REGISTRATION_FEE_DISPLAY).toBe("₹531 ONLY");
-    expect(MAX_EVENTS_PER_PARTICIPANT).toBe(4);
+    expect(MAX_EVENTS_PER_PARTICIPANT).toBe(22);
   });
 
-  it("rejects 0 events or exceeding 4 events", () => {
+  it("rejects 0 events or exceeding all 22 competitions", () => {
     expect(() => calculateRegistrationFeePaise({ eventCount: 0 })).toThrow();
     expect(() => calculateRegistrationFeePaise({ eventCount: -1 })).toThrow();
-    expect(() => calculateRegistrationFeePaise({ eventCount: 5 })).toThrow();
+    expect(() => calculateRegistrationFeePaise({ eventCount: 23 })).toThrow();
   });
 
   it("grandfathers legacy entitlement='all_events' payers at base fee", () => {
@@ -43,9 +44,9 @@ describe("Registration pricing engine (D1: flat ₹531 ONLY, max 4 events)", () 
   });
 
   it("generates canonical fee copy respecting GST_INCLUSIVE without ₹79 tiers", () => {
-    expect(buildFeeShortLine(false)).toBe("₹531 ONLY · Maximum 4 events per participant.");
+    expect(buildFeeShortLine(false)).toBe("₹531 ONLY · All events included.");
     expect(buildFeeShortLine(true)).toBe(
-      "₹531 ONLY (inclusive of GST) · Maximum 4 events per participant."
+      "₹531 ONLY (inclusive of GST) · All events included."
     );
     expect(buildFeeFaqAnswer(false)).toContain("₹531 ONLY");
     expect(buildFeeFaqAnswer(false)).not.toContain("79");
@@ -63,7 +64,7 @@ describe("Registration pricing engine (D1: flat ₹531 ONLY, max 4 events)", () 
   it("validates pricing & ID config with Zod", () => {
     const valid = validatePricingConfig({ pricingCutoverAt: "2026-12-26T00:00:00+05:30" });
     expect(valid.baseFeePaise).toBe(53100);
-    expect(valid.maxEventsPerParticipant).toBe(4);
+    expect(valid.maxEventsPerParticipant).toBe(22);
     expect(() => validatePricingConfig({ pricingCutoverAt: "not-a-date" })).toThrow();
     expect(() => validatePricingConfig({ idDigits: 3 })).toThrow();
   });

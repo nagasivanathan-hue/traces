@@ -26,7 +26,7 @@ const envSchema = z.object({
   // Pricing, Deadlines & ID Governance
   REGISTRATION_FEE: z.coerce.number().int().positive().default(531),
   ID_DIGITS: z.coerce.number().int().min(4).max(12).default(8),
-  MAX_EVENTS_PER_PARTICIPANT: z.coerce.number().int().min(1).max(4).default(4),
+  MAX_EVENTS_PER_PARTICIPANT: z.coerce.number().int().min(1).max(30).default(22),
   REGISTRATION_GLOBAL_DEADLINE_IST: z
     .string()
     .optional()

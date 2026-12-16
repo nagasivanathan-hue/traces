@@ -64,7 +64,7 @@ export function DigitalPassCard({ pass }: { pass: DigitalPassData }) {
                 Official Participant Pass · <BrandWordmark size="sm" tone="ink" />
               </p>
               <p className="text-xs text-[var(--muted)]">
-                {BRAND.org} · {siteConfig.presentedBy} · {siteConfig.collegeShort}
+                {siteConfig.collegeShort} · {siteConfig.presentedBy} · {BRAND.org}
               </p>
             </div>
           </div>

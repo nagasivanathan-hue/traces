@@ -17,7 +17,7 @@ interface ChatMessage {
 }
 
 const SUGGESTED_QUESTIONS = [
-  "Registration fee & max events?",
+  "Registration fee for all events?",
   "How do event deadlines work?",
   "Registration ID format (TB/TG/TU)?",
   "Accommodation coordinator contact?",

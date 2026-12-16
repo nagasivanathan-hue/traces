@@ -45,7 +45,7 @@ export async function sendOptionalConfirmationEmail(
         `Payment Reference: ${input.gatewayPaymentId}`,
         `Events: ${input.eventTitles.join(", ")}`,
         "",
-        `Issued by ${siteConfig.orgName} (${siteConfig.presentedBy}, ${siteConfig.college}).`,
+        `Issued by ${siteConfig.college} · ${siteConfig.presentedBy} (${siteConfig.orgName}).`,
         `Verify anytime at ${siteConfig.urls.site.replace(/\/$/, "")}/lookup using your Participant ID and Date of Birth.`,
       ].join("\n"),
     }),

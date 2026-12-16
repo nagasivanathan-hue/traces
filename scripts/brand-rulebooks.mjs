@@ -15,7 +15,7 @@ const SPLIT_DANCE_SPECS = [
 ];
 
 const FOOTER_LINE =
-  "Shristhi Cultural Association · Thiagarajar College of Engineering · 23 & 24 Jan 2027 · +91 90032 14100 · tracescultural@gmail.com";
+  "Thiagarajar College of Engineering · Shristhi Cultural Association · 23 & 24 Jan 2027 · +91 90032 14100 · tracescultural@gmail.com";
 
 const MAROON = rgb(0.18, 0.04, 0.07);
 const DEEP_BG = rgb(0.08, 0.03, 0.04);
@@ -50,7 +50,7 @@ async function stampRulebookPdf(sourceBytes, docTitle, tracesLogoBytes, tceLogoB
   const outDoc = await PDFDocument.create();
 
   outDoc.setAuthor("TRACES Cultural");
-  outDoc.setCreator("TRACES’27 · Shristhi Cultural Association");
+  outDoc.setCreator("Thiagarajar College of Engineering · Shristhi Cultural Association · TRACES’27");
   outDoc.setProducer("TRACES’27 Rulebook Pipeline");
   outDoc.setTitle(`TRACES’27 — ${docTitle}`);
   outDoc.setSubject("Official Competition Rulebook · 23 & 24 January 2027");

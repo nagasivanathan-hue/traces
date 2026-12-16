@@ -59,7 +59,7 @@ export function buildFestivalIcs(): string {
     {
       uid: "traces-2027-festival",
       title: `${siteConfig.name} — ${siteConfig.descriptor}`,
-      description: `${siteConfig.presentedBy} presents ${siteConfig.name}. ${siteConfig.tagline}. Enquiries: ${siteConfig.contact.enquiryPhone.display}`,
+      description: `${siteConfig.college} · ${siteConfig.presentedBy} presents ${siteConfig.name}. ${siteConfig.tagline}. Enquiries: ${siteConfig.contact.enquiryPhone.display}`,
       location: siteConfig.venueFull,
       startIso: siteConfig.dates.startIso,
       endIso: siteConfig.dates.endIso,

@@ -50,10 +50,10 @@ function collectSourceFiles(dir: string): string[] {
 }
 
 describe("TRACES’27 Upgrade Verification Suite", () => {
-  it("D1 & Test #3/#22: Enforces flat ₹531 ONLY, max 4 events, and zero legacy TRACES 2027 / ₹79 text in src/", () => {
+  it("Enforces flat ₹531 ONLY for all 22 events and zero legacy TRACES 2027 / ₹79 text in src/", () => {
     expect(REGISTRATION_FEE).toBe(531);
     expect(REGISTRATION_FEE_DISPLAY).toBe("₹531 ONLY");
-    expect(MAX_EVENTS_PER_PARTICIPANT).toBe(4);
+    expect(MAX_EVENTS_PER_PARTICIPANT).toBe(22);
     expect(BRAND.name).toBe("TRACES’27");
 
     const srcRoot = path.join(process.cwd(), "src");
@@ -77,7 +77,7 @@ describe("TRACES’27 Upgrade Verification Suite", () => {
     expect(forbiddenMatches).toEqual([]);
   });
 
-  it("Test #1/#2/#4/#6/#7: Enforces max 4 events, duplicate-event check, required gender, approved collegeId, and optional email", () => {
+  it("Test #1/#2/#4/#6/#7: Allows 5+ events for ₹531 ONLY, rejects duplicates/missing gender/unlisted college, and allows optional email", () => {
     const basePayload = {
       fullName: "Meenakshi Sundaram",
       dob: "2005-05-12",
@@ -91,15 +91,8 @@ describe("TRACES’27 Upgrade Verification Suite", () => {
       consentVersion: "2027-v1",
     };
 
-    // 4 events valid
-    const fourOk = createOrderPayloadSchema.safeParse({
-      ...basePayload,
-      eventSlugs: ["solo-singing", "group-singing", "dynamix", "connect-x"],
-    });
-    expect(fourOk.success).toBe(true);
-
-    // 5th event rejected
-    const fiveErr = createOrderPayloadSchema.safeParse({
+    // 5+ events valid for ₹531 all-events pass
+    const fiveOk = createOrderPayloadSchema.safeParse({
       ...basePayload,
       eventSlugs: [
         "solo-singing",
@@ -109,7 +102,7 @@ describe("TRACES’27 Upgrade Verification Suite", () => {
         "face-painting",
       ],
     });
-    expect(fiveErr.success).toBe(false);
+    expect(fiveOk.success).toBe(true);
 
     // Duplicate event rejected
     const dupErr = createOrderPayloadSchema.safeParse({
@@ -241,11 +234,10 @@ describe("TRACES’27 Upgrade Verification Suite", () => {
   });
 
   it("Test #18: Help Desk answers from grounded data deterministically, blocks PII, and refuses unknown facts", async () => {
-    const feeRes = await answerHelpDeskQuestion("What is the registration fee and max events limit?", {
+    const feeRes = await answerHelpDeskQuestion("What is the registration fee for all events?", {
       disableLlm: true,
     });
     expect(feeRes.answer).toContain("₹531 ONLY");
-    expect(feeRes.answer).toContain("4");
     expect(feeRes.refusalOrFallback).toBe(false);
 
     const accRes = await answerHelpDeskQuestion("Who is the accommodation coordinator phone?", {
