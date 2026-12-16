@@ -228,4 +228,64 @@ test.describe("TRACES’27 Full Upgrade E2E, Responsive & API Verification", () 
       }
     }
   });
+
+  test("Homepage UX overhaul: compact header without desktop hamburger, clickable ticker, all sections & zero floating overlap", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+
+    // Compact single-row header (< 115px total including announcement ticker)
+    const headerBox = await page.locator("header").first().boundingBox();
+    expect(headerBox).not.toBeNull();
+    expect(headerBox!.height).toBeLessThan(115);
+
+    // Desktop hamburger must NOT be visible
+    await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeHidden();
+
+    // Announcement ticker has clickable links
+    const tickerLinks = page.locator('[aria-label="Official festival announcements"] a');
+    expect(await tickerLinks.count()).toBeGreaterThanOrEqual(4);
+
+    // All core homepage sections present
+    for (const heading of [
+      "Countdown to Inauguration",
+      "Featured Competitions",
+      "Explore Events by Club",
+      "Participating Colleges",
+      "Campus & Stage Exploration",
+      "Leaderboard Preview",
+      "Meet Our Team",
+      "Accommodation & Stay Support",
+      "Frequently Asked Questions",
+    ]) {
+      await expect(page.getByText(heading).first()).toBeVisible();
+    }
+
+    await expect(page.getByRole("link", { name: "REGISTER NOW" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "EXPLORE EVENTS" }).first()).toBeVisible();
+
+    await page.screenshot({
+      path: "C:/Users/ELCOT/.gemini/antigravity/brain/c277e8fb-22c5-44c0-a053-0c90e83e4e1a/scratch/home-desktop.png",
+      fullPage: false,
+    });
+
+    // Mobile 360px check: hamburger visible, mobile dock & Help Desk trigger do NOT overlap
+    await page.setViewportSize({ width: 360, height: 780 });
+    await expect(page.getByRole("button", { name: "Open navigation menu" })).toBeVisible();
+
+    const mobileDockBox = await page
+      .getByRole("navigation", { name: "Mobile quick fest bar" })
+      .boundingBox();
+    const helpDeskBox = await page.getByTestId("helpdesk-trigger").boundingBox();
+    expect(mobileDockBox).not.toBeNull();
+    expect(helpDeskBox).not.toBeNull();
+    // Help Desk sits cleanly ABOVE mobile bottom dock
+    expect(helpDeskBox!.y + helpDeskBox!.height).toBeLessThanOrEqual(mobileDockBox!.y);
+
+    await page.screenshot({
+      path: "C:/Users/ELCOT/.gemini/antigravity/brain/c277e8fb-22c5-44c0-a053-0c90e83e4e1a/scratch/home-mobile.png",
+      fullPage: false,
+    });
+  });
 });

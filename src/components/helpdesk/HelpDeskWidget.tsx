@@ -168,17 +168,22 @@ export function HelpDeskWidget() {
   return (
     <>
       {!open ? (
-        <div className="no-print fixed right-4 bottom-16 z-[var(--z-sticky)] sm:right-6 sm:bottom-20">
+        <div className="no-print fixed right-3 bottom-[68px] z-[var(--z-sticky)] sm:right-5 sm:bottom-[72px]">
           <button
             ref={triggerRef}
             type="button"
             onClick={() => setOpen(true)}
             aria-label={`Open ${BRAND.name} Help Desk chat`}
             data-testid="helpdesk-trigger"
-            className="dark-surface inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--gold)] bg-[var(--maroon)] px-4 py-2 text-xs font-extrabold text-[var(--ivory)] shadow-[var(--glow-gold)] transition-transform hover:scale-105 hover:bg-[var(--maroon-bright)]"
+            className="dark-surface inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-pill)] border-2 border-[var(--gold)] bg-[var(--maroon)] px-3.5 py-2 text-xs font-extrabold text-[var(--ivory)] shadow-[var(--glow-gold)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[var(--maroon-bright)] sm:px-4"
           >
+            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+              <span className="absolute inline-flex h-full w-full rounded-full bg-[var(--teal)] opacity-75 motion-safe:animate-ping" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--teal)]" />
+            </span>
             <MessageSquareHeart className="h-4 w-4 text-[var(--gold)]" aria-hidden="true" />
-            <span>{BRAND.name} Help Desk</span>
+            <span className="sm:hidden">Help Desk</span>
+            <span className="hidden sm:inline">{BRAND.name} Help Desk</span>
           </button>
         </div>
       ) : null}

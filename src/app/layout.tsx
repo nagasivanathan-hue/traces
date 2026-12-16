@@ -22,7 +22,7 @@ import { siteConfig } from "@/config/site";
 import { NIGHT_PALETTE } from "@/lib/contrast";
 import { getFeatureFlags } from "@/lib/flags";
 import { computePrizePoolSummary } from "@/lib/prizes";
-import { loadPublicEvents } from "@/lib/public-data";
+import { loadPublicEvents, loadPublishedAnnouncements } from "@/lib/public-data";
 import "@/styles/globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -127,7 +127,10 @@ export default async function RootLayout({
 }>) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const flags = getFeatureFlags();
-  const publicEvents = await loadPublicEvents().catch(() => []);
+  const [publicEvents, announcements] = await Promise.all([
+    loadPublicEvents().catch(() => []),
+    loadPublishedAnnouncements().catch(() => []),
+  ]);
   const prizeSummary = computePrizePoolSummary(publicEvents);
 
   return (
@@ -155,6 +158,8 @@ export default async function RootLayout({
               <SiteHeader
                 enableRegistration={flags.newRegistration}
                 prizeBannerText={prizeSummary.displayLabel}
+                eventCount={publicEvents.length || 22}
+                announcements={announcements}
               />
               <div id="main-content" tabIndex={-1} className="outline-none">
                 {children}

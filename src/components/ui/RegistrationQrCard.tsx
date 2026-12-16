@@ -93,7 +93,7 @@ export function RegistrationQrCard({
       data-testid="registration-qr-card"
       data-qr-target={value}
       className={cn(
-        "inline-flex min-w-0 max-w-full flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--gold)]/45 bg-[var(--surface-card)] p-4 text-center shadow-[var(--shadow-1)] sm:p-5",
+        "dark-surface inline-flex min-w-0 max-w-full flex-col items-center gap-3 rounded-[var(--radius-lg)] border border-[var(--gold)]/45 bg-[var(--surface)] p-4 text-center text-[var(--ivory)] shadow-[var(--shadow-2)] sm:p-5",
         className
       )}
     >

@@ -89,8 +89,8 @@ export function RegistrationBucketDrawer({
 
   return (
     <>
-      {/* Persistent Trigger Pill (bottom-left above mobile bar) */}
-      <div className="no-print fixed bottom-16 left-4 z-[var(--z-sticky)] sm:bottom-20 sm:left-6">
+      {/* Persistent Trigger Pill (bottom-left above mobile dock / desktop contact pill) */}
+      <div className="no-print fixed bottom-[68px] left-3 z-[var(--z-sticky)] sm:bottom-[72px] sm:left-5">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
